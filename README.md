@@ -1,35 +1,5 @@
-# knob
+# Knob
 
-A lightweight terminal interface for managing system audio devices. The initial bootstrap provides the interactive TUI; no audio device or audio service is required.
+Knob is a read-only terminal listing of audio devices for Linux sessions using PipeWire through `pipewire-pulse`. It requires `pactl` with JSON output support.
 
-## Requirements
-
-- Go 1.25.0 or newer
-
-## Development
-
-Build the executable:
-
-```sh
-go build -o ./knob ./cmd/knob
-```
-
-Run the built executable:
-
-```sh
-./knob
-```
-
-Or run directly with Go:
-
-```sh
-go run ./cmd/knob
-```
-
-Run the test suite:
-
-```sh
-go test ./...
-```
-
-Press `q` or `Ctrl+C` to quit the TUI.
+Run with `go run ./cmd/knob`. Use `j`/`k` to navigate, `Tab` to switch between outputs and inputs, and `q` to quit. The `50% (example)` volume and `Unmuted (example)` mute labels are fixed illustrative examples; Knob does not read or change device state.
