@@ -2,10 +2,16 @@ package tui
 
 import (
 	"fmt"
-	"github.com/JVitoroliv3ira/knob/internal/audio"
-	"github.com/charmbracelet/x/ansi"
 	"strings"
 	"unicode"
+
+	"github.com/charmbracelet/x/ansi"
+)
+
+const (
+	compactDeviceRows  = 3
+	standardDeviceRows = 2
+	standardRowGap     = 1
 )
 
 func cleanText(s string) string {
@@ -17,106 +23,137 @@ func cleanText(s string) string {
 		return r
 	}, s)
 }
-func fit(s string, w int) string {
-	if w < 1 {
+
+func fit(s string, width int) string {
+	if width < 1 {
 		return ""
 	}
-	if ansi.StringWidth(s) <= w {
+	if ansi.StringWidth(s) <= width {
 		return s
 	}
-	if w == 1 {
-		return "…"
-	}
-	return ansi.Truncate(s, w-1, "…")
+	return ansi.Truncate(s, width, "…")
 }
-func render(backend string, outputs, inputs []audio.Device, tab int, selected [2]int, loading bool, failure error) string {
-	return renderSized(backend, outputs, inputs, tab, selected, loading, failure, 80, 24, 0)
-}
-func renderSized(backend string, outputs, inputs []audio.Device, tab int, selected [2]int, loading bool, failure error, width, height, offset int) string {
-	if width < 1 {
-		width = 1
+
+func renderView(m model) string {
+	l := layoutFor(m.width, m.height)
+	if l.tooSmall() {
+		return renderFrame(l, "", "", "")
 	}
-	if height < 1 {
-		height = 1
-	}
-	if backend == "" {
+	backend := cleanText(m.snapshot.BackendLabel)
+	if backend == "" && !m.loading && m.failure == nil {
 		backend = "Backend unavailable"
 	}
-	backend = cleanText(backend)
-	lines := []string{"knob", backend}
-	if loading {
-		lines = append(lines, "Loading audio devices…")
-	} else if failure != nil {
-		lines = append(lines, "Discovery failed: "+cleanText(failure.Error()))
+	header := wordmarkStyle.Padding(0, 1).Render("Knob")
+	shortcuts := "j/k Navigate   Tab Switch   q / Ctrl+C Quit"
+	if l.width < standardBreakpoint {
+		shortcuts = "j/k Move · Tab · q Quit"
+	}
+	if m.loading || m.failure != nil {
+		shortcuts = "q / Ctrl+C Quit"
+	}
+	footer := renderFooter(l, shortcuts, backend)
+	body := ""
+	if m.loading {
+		body = "Loading audio devices…"
+	} else if m.failure != nil {
+		body = "Discovery failed: " + cleanText(m.failure.Error())
 	} else {
-		lines = append(lines, fmt.Sprintf("[ Outputs (%d) ]   Inputs (%d)", len(outputs), len(inputs)))
-		if tab == 1 {
-			lines[len(lines)-1] = fmt.Sprintf("Outputs (%d)   [ Inputs (%d) ]", len(outputs), len(inputs))
-		}
-		devices := outputs
-		if tab == 1 {
-			devices = inputs
-		}
-		if len(devices) == 0 {
-			if tab == 0 {
-				lines = append(lines, "No output devices")
-			} else {
-				lines = append(lines, "No input devices")
-			}
-		} else {
-			compact := width < 32
-			per := 2
-			if compact {
-				per = 3
-			}
-			fixed := len(lines) + 1
-			avail := height - fixed
-			if avail < per {
-				per = 1
-			}
-			if avail < 1 {
-				avail = 1
-			}
-			capacity := avail / per
-			if capacity < 1 {
-				capacity = 1
-			}
-			start := selected[tab] - capacity/2
-			if start < 0 {
-				start = 0
-			}
-			if start+capacity > len(devices) {
-				start = len(devices) - capacity
-			}
-			if start < 0 {
-				start = 0
-			}
-			end := start + capacity
-			if end > len(devices) {
-				end = len(devices)
-			}
-			for i := start; i < end; i++ {
-				d := cleanText(devices[i].Name)
-				marker := "  "
-				if i == selected[tab] {
-					marker = "❯ "
-				}
-				if width >= 32 {
-					lines = append(lines, fit(marker+d, width)+"    Unmuted (example)", "  ██████████░░░░░░░░░░    50% (example)")
-				} else if width >= 9 {
-					lines = append(lines, fit(marker+d, width), fit("Unmuted (example)", width), fit("50% (example)", width))
-				} else {
-					lines = append(lines, fit(marker+d, width), fit("50% (example)", width))
-				}
-			}
-		}
-		lines = append(lines, "j/k Navigate    Tab Switch    q Quit")
+		body = renderListing(m, l, l.bodyRows(header, footer))
 	}
-	if len(lines) > height {
-		lines = lines[:height]
+	return renderFrame(l, header, body, footer)
+}
+
+func renderFooter(l frameLayout, shortcuts, backend string) string {
+	shortcutsWidth := ansi.StringWidth(shortcuts)
+	shortcutStart := (l.width - shortcutsWidth) / 2
+	centeredShortcuts := strings.Repeat(" ", max(0, shortcutStart)) + shortcuts
+	if backend == "" {
+		return centeredShortcuts
 	}
-	for i := range lines {
-		lines[i] = fit(lines[i], width)
+	badgeText := fit(backend, l.width-2)
+	badge := backendBadgeStyle.Render(badgeText)
+	badgeWidth := ansi.StringWidth(badge)
+	if badgeWidth < shortcutStart {
+		return badge + strings.Repeat(" ", shortcutStart-badgeWidth) + shortcuts
+	}
+	return badge + "\n" + centeredShortcuts
+}
+
+// renderListing renders the tabs and the visible device window without mutating the model.
+func renderListing(m model, l frameLayout, rows int) string {
+	outputs, inputs := m.outputs, m.inputs
+	tabWidth := l.panelWidth
+	active := m.tab
+	compact := l.width < standardBreakpoint
+	var tabs []string
+	if active == 0 {
+		tabs = []string{fmt.Sprintf("[Outputs (%d)]", len(outputs)), fmt.Sprintf("Inputs (%d)", len(inputs))}
+	} else {
+		tabs = []string{fmt.Sprintf("Outputs (%d)", len(outputs)), fmt.Sprintf("[Inputs (%d)]", len(inputs))}
+	}
+	separator := "   "
+	tabLine := tabs[0] + separator + tabs[1]
+	tabRows := []string{tabLine}
+	if compact && ansi.StringWidth(tabLine) > tabWidth {
+		tabRows = tabs
+	}
+	devices := outputs
+	if active == 1 {
+		devices = inputs
+	}
+	if len(devices) == 0 {
+		message := "No output devices"
+		if active == 1 {
+			message = "No input devices"
+		}
+		return strings.Join(append(tabRows, message), "\n")
+	}
+
+	available := rows - len(tabRows)
+	capacity := 1
+	if compact {
+		capacity = available / compactDeviceRows
+	} else {
+		capacity = (available + standardRowGap) / (standardDeviceRows + standardRowGap)
+	}
+	if capacity < 1 {
+		capacity = 1
+	}
+	if capacity > len(devices) {
+		capacity = len(devices)
+	}
+	start := m.selected[active] - capacity/2
+	if start < 0 {
+		start = 0
+	}
+	if start+capacity > len(devices) {
+		start = len(devices) - capacity
+	}
+	end := start + capacity
+	lines := append([]string(nil), tabRows...)
+	for index := start; index < end; index++ {
+		device := devices[index]
+		marker := "  "
+		if index == m.selected[active] {
+			marker = "❯ "
+		}
+		name := cleanText(device.Name)
+		if compact {
+			nameWidth := tabWidth - ansi.StringWidth(marker)
+			lines = append(lines, marker+fit(name, nameWidth), fit("Unmuted (example)", tabWidth), fit("50% (example)", tabWidth))
+			continue
+		}
+		statusWidth := ansi.StringWidth("Unmuted (example)")
+		statusColumn := tabWidth - statusWidth
+		nameColumn := statusColumn - 2
+		nameText := fit(marker+name, nameColumn)
+		lines = append(lines,
+			nameText+strings.Repeat(" ", max(0, nameColumn-ansi.StringWidth(nameText)))+"  "+standardStatusStyle.Render("Unmuted (example)"),
+			"  "+standardVolumeStyle.Render("██████████░░░░░░░░░░")+strings.Repeat(" ", max(0, statusColumn-22))+standardStatusStyle.Render("50% (example)"),
+		)
+		if index < end-1 {
+			lines = append(lines, "")
+		}
 	}
 	return strings.Join(lines, "\n")
 }

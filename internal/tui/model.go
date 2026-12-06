@@ -2,7 +2,6 @@ package tui
 
 import (
 	"context"
-	"errors"
 	"github.com/JVitoroliv3ira/knob/internal/audio"
 	tea "github.com/charmbracelet/bubbletea"
 )
@@ -70,7 +69,7 @@ func (m model) Update(message tea.Msg) (tea.Model, tea.Cmd) {
 		if msg.Type == tea.KeyCtrlC || (msg.Type == tea.KeyRunes && len(msg.Runes) == 1 && msg.Runes[0] == 'q') {
 			return m, tea.Quit
 		}
-		if m.loading || m.failure != nil {
+		if layoutFor(m.width, m.height).tooSmall() || m.loading || m.failure != nil {
 			return m, nil
 		}
 		switch msg.Type {
@@ -94,7 +93,5 @@ func (m model) Update(message tea.Msg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 func (m model) View() string {
-	return renderSized(m.snapshot.BackendLabel, m.outputs, m.inputs, m.tab, m.selected, m.loading, m.failure, m.width, m.height, 0)
+	return renderView(m)
 }
-
-var _ = errors.Is
