@@ -10,7 +10,9 @@ const (
 
 // Device is a normalized audio endpoint exposed by a backend.
 type Device struct {
-	ID        string
-	Name      string
-	Direction Direction
+	ID           string
+	Name         string
+	Direction    Direction
+	LevelPercent *float64
+	Muted        *bool
 }

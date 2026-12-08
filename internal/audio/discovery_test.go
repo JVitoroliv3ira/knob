@@ -15,6 +15,44 @@ var (
 	infoFixture   = []byte(`{"server_name":"PulseAudio (on PipeWire 1.2.7)"}`)
 )
 
+func TestDiscoverDefaultDevices(t *testing.T) {
+	info := []byte(`{"server_name":"PulseAudio (on PipeWire 1.2.7)","default_sink_name":"sink-b","default_source_name":"shared"}`)
+	sinks := []byte(`[{"name":"sink-a","description":"Same"},{"name":"sink-b","description":"Same"}]`)
+	sources := []byte(`[{"name":"shared","description":"Same","monitor_source":""},{"name":"sink-b","description":"Same","monitor_source":""}]`)
+	responses := [][]byte{info, sinks, sources}
+	call := 0
+	snapshot, err := discover(context.Background(), "linux", time.Second, func(context.Context, ...string) ([]byte, error) {
+		result := responses[call]
+		call++
+		return result, nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if snapshot.DefaultOutputID != "pactl:output:sink-b" || snapshot.DefaultInputID != "pactl:input:shared" {
+		t.Fatalf("defaults: %#v", snapshot)
+	}
+}
+
+func TestDiscoverUnresolvedDefaults(t *testing.T) {
+	for _, tc := range []struct{ info, wantOutput, wantInput string }{
+		{`{"server_name":"PulseAudio (on PipeWire 1.2.7)","default_sink_name":"gone","default_source_name":"source"}`, "", "pactl:input:source"},
+		{`{"server_name":"PulseAudio (on PipeWire 1.2.7)","default_sink_name":"sink","default_source_name":null}`, "pactl:output:sink", ""},
+	} {
+		t.Run(tc.info, func(t *testing.T) {
+			responses := [][]byte{[]byte(tc.info), sinkFixture, sourceFixture}
+			i := 0
+			snapshot, err := discover(context.Background(), "linux", time.Second, func(context.Context, ...string) ([]byte, error) { v := responses[i]; i++; return v, nil })
+			if err != nil {
+				t.Fatal(err)
+			}
+			if snapshot.DefaultOutputID != tc.wantOutput || snapshot.DefaultInputID != tc.wantInput {
+				t.Fatalf("defaults: %#v", snapshot)
+			}
+		})
+	}
+}
+
 func TestDiscoverBackendIdentification(t *testing.T) {
 	for _, tt := range []struct {
 		name    string

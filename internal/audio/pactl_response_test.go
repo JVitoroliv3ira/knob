@@ -54,6 +54,80 @@ func TestDecodePactlListDevices(t *testing.T) {
 	}
 }
 
+func TestDecodePactlListDeviceState(t *testing.T) {
+	data := []byte(`[
+		{"name":"single","volume":{"front-left":{"value_percent":"25%"}},"mute":false},
+		{"name":"loud","volume":{"a":{"value_percent":"80%"},"b":{"value_percent":"140%"}}},
+		{"name":"fraction","volume":{"a":{"value_percent":"40%"},"b":{"value_percent":"41%"}}},
+		{"name":"muted-input","monitor_source":"","volume":{"a":{"value_percent":"40%"},"b":{"value_percent":"60%"}},"mute":true},
+		{"name":"zero-input","monitor_source":"","volume":{"a":{"value_percent":"0%"}},"mute":false},
+		{"name":"muted-output","volume":{"a":{"value_percent":"70%"}},"mute":true},
+		{"name":"bad-level","volume":{"a":{"value_percent":"40%"},"b":{}},"mute":true},
+		{"name":"no-level","mute":false},
+		{"name":"bad-mute","volume":{"a":{"value_percent":"10%"}},"mute":"false"}
+	]`)
+	outputs, err := decodePactlList(context.Background(), data, Output)
+	if err != nil {
+		t.Fatal(err)
+	}
+	checks := map[string]struct {
+		level *float64
+		muted *bool
+	}{
+		"single": {floatPtr(25), boolPtr(false)}, "loud": {floatPtr(110), nil},
+		"fraction": {floatPtr(40.5), nil}, "muted-output": {floatPtr(70), boolPtr(true)},
+		"bad-level": {nil, boolPtr(true)}, "no-level": {nil, boolPtr(false)},
+		"bad-mute": {floatPtr(10), nil},
+	}
+	assertState := func(devices []Device, name string, want struct {
+		level *float64
+		muted *bool
+	}) {
+		t.Helper()
+		for _, device := range devices {
+			if device.ID == "pactl:output:"+name || device.ID == "pactl:input:"+name {
+				if !sameFloat(device.LevelPercent, want.level) || !sameBool(device.Muted, want.muted) {
+					t.Errorf("%s state=(%v,%v), want (%v,%v)", name, device.LevelPercent, device.Muted, want.level, want.muted)
+				}
+				return
+			}
+		}
+		t.Errorf("device %q missing", name)
+	}
+	for name, want := range checks {
+		assertState(outputs, name, want)
+	}
+	inputs, err := decodePactlList(context.Background(), data, Input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertState(inputs, "muted-input", struct {
+		level *float64
+		muted *bool
+	}{floatPtr(50), boolPtr(true)})
+	assertState(inputs, "zero-input", struct {
+		level *float64
+		muted *bool
+	}{floatPtr(0), boolPtr(false)})
+}
+
+func TestDecodePactlListUnknownState(t *testing.T) {
+	for _, state := range []string{`{"name":"device"}`, `{"name":"device","volume":null,"mute":null}`, `{"name":"device","volume":{},"mute":1}`} {
+		devices, err := decodePactlList(context.Background(), []byte("["+state+"]"), Output)
+		if err != nil {
+			t.Fatalf("state %s: %v", state, err)
+		}
+		if len(devices) != 1 || devices[0].LevelPercent != nil || devices[0].Muted != nil {
+			t.Errorf("state %s produced %#v", state, devices)
+		}
+	}
+}
+
+func floatPtr(v float64) *float64  { return &v }
+func boolPtr(v bool) *bool         { return &v }
+func sameFloat(a, b *float64) bool { return a == nil && b == nil || a != nil && b != nil && *a == *b }
+func sameBool(a, b *bool) bool     { return a == nil && b == nil || a != nil && b != nil && *a == *b }
+
 func TestDecodePactlListMonitors(t *testing.T) {
 	data := []byte(`[
 		{"name":"ordinary.endpoint","description":"Studio","monitor_source":"sink.backend"},

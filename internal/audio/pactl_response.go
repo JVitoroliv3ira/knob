@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 )
 
@@ -63,18 +64,59 @@ func decodePactlList(ctx context.Context, data []byte, direction Direction) ([]D
 			}
 		}
 
-		id := fmt.Sprintf("pactl:%s:%s", direction, backendName)
+		id := pactlDeviceID(direction, backendName)
+		level := parseLevel(fields["volume"])
+		muted := parseMute(fields["mute"])
 		if _, exists := seenIDs[id]; exists {
 			return nil, invalidResponse("duplicate device ID %q", id)
 		}
 		seenIDs[id] = struct{}{}
-		devices = append(devices, Device{ID: id, Name: description, Direction: direction})
+		devices = append(devices, Device{ID: id, Name: description, Direction: direction, LevelPercent: level, Muted: muted})
 	}
 
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
 	return devices, nil
+}
+
+func parseLevel(raw json.RawMessage) *float64 {
+	var channels map[string]json.RawMessage
+	if len(raw) == 0 || json.Unmarshal(raw, &channels) != nil || len(channels) == 0 {
+		return nil
+	}
+	total := 0.0
+	for _, channel := range channels {
+		var values map[string]json.RawMessage
+		if json.Unmarshal(channel, &values) != nil {
+			return nil
+		}
+		var text string
+		if json.Unmarshal(values["value_percent"], &text) != nil {
+			return nil
+		}
+		text = strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(text), "%"))
+		value, err := strconv.ParseFloat(text, 64)
+		if err != nil {
+			return nil
+		}
+		total += value
+	}
+	average := total / float64(len(channels))
+	return &average
+}
+
+func parseMute(raw json.RawMessage) *bool {
+	var value bool
+	trimmed := bytes.TrimSpace(raw)
+	if len(trimmed) == 0 || bytes.Equal(trimmed, []byte("null")) || json.Unmarshal(trimmed, &value) != nil {
+		return nil
+	}
+	return &value
+}
+
+func pactlDeviceID(direction Direction, backendName string) string {
+	return fmt.Sprintf("pactl:%s:%s", direction, backendName)
 }
 
 func requiredString(fields map[string]json.RawMessage, name string) (string, error) {

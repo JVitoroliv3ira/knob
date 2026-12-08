@@ -19,8 +19,10 @@ var (
 const discoveryTimeout = 5 * time.Second
 
 type Snapshot struct {
-	BackendLabel string
-	Devices      []Device
+	BackendLabel    string
+	Devices         []Device
+	DefaultOutputID string
+	DefaultInputID  string
 }
 
 func Discover(ctx context.Context) (Snapshot, error) {
@@ -65,14 +67,14 @@ func discover(ctx context.Context, goos string, timeout time.Duration, run pactl
 	if err != nil {
 		return Snapshot{}, classifyDiscoveryError("query pactl info", err)
 	}
-	label, err := decodePactlBackend(info)
+	decodedInfo, err := decodePactlInfo(info)
 	if ctxErr := requestCtx.Err(); ctxErr != nil {
 		return Snapshot{}, ctxErr
 	}
 	if err != nil {
 		return Snapshot{}, fmt.Errorf("decode pactl info: %w", err)
 	}
-	snapshot := Snapshot{BackendLabel: label}
+	snapshot := Snapshot{BackendLabel: decodedInfo.backendLabel}
 	queryList := func(direction Direction, args ...string) ([]Device, error) {
 		data, err := query(args...)
 		if err != nil {
@@ -101,6 +103,18 @@ func discover(ctx context.Context, goos string, timeout time.Duration, run pactl
 	snapshot.Devices = make([]Device, 0, len(sinks)+len(sources))
 	snapshot.Devices = append(snapshot.Devices, sinks...)
 	snapshot.Devices = append(snapshot.Devices, sources...)
+	for _, device := range sinks {
+		if device.ID == pactlDeviceID(Output, decodedInfo.defaultSinkName) {
+			snapshot.DefaultOutputID = device.ID
+			break
+		}
+	}
+	for _, device := range sources {
+		if device.ID == pactlDeviceID(Input, decodedInfo.defaultSourceName) {
+			snapshot.DefaultInputID = device.ID
+			break
+		}
+	}
 	return snapshot, nil
 }
 
