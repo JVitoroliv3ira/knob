@@ -2,9 +2,12 @@ package tui
 
 import (
 	"fmt"
+	"math"
+	"strconv"
 	"strings"
 	"unicode"
 
+	"github.com/JVitoroliv3ira/knob/internal/audio"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -80,6 +83,40 @@ func renderFooter(l frameLayout, shortcuts, backend string) string {
 }
 
 // renderListing renders the tabs and the visible device window without mutating the model.
+func deviceLevelLabel(device audio.Device) string {
+	label := "Volume: "
+	if device.Direction == audio.Input {
+		label = "Gain: "
+	}
+	if device.LevelPercent == nil || math.IsNaN(*device.LevelPercent) || math.IsInf(*device.LevelPercent, 0) || *device.LevelPercent < 0 {
+		return label + "unknown"
+	}
+	value := *device.LevelPercent
+	if value == 0 {
+		value = 0
+	}
+	return label + strconv.FormatFloat(value, 'g', 6, 64) + "%"
+}
+
+func deviceMuteLabel(muted *bool) string {
+	if muted == nil {
+		return "Mute unknown"
+	}
+	if *muted {
+		return "Muted"
+	}
+	return "Unmuted"
+}
+
+func deviceLevelBar(level *float64) string {
+	if level == nil || math.IsNaN(*level) || math.IsInf(*level, 0) || *level < 0 {
+		return ""
+	}
+	value := math.Min(*level, 100)
+	filled := int(math.Round(value / 5))
+	return strings.Repeat("█", filled) + strings.Repeat("░", 20-filled)
+}
+
 func renderListing(m model, l frameLayout, rows int) string {
 	outputs, inputs := m.outputs, m.inputs
 	tabWidth := l.panelWidth
@@ -98,8 +135,10 @@ func renderListing(m model, l frameLayout, rows int) string {
 		tabRows = tabs
 	}
 	devices := outputs
+	defaultID := m.snapshot.DefaultOutputID
 	if active == 1 {
 		devices = inputs
+		defaultID = m.snapshot.DefaultInputID
 	}
 	if len(devices) == 0 {
 		message := "No output devices"
@@ -130,26 +169,44 @@ func renderListing(m model, l frameLayout, rows int) string {
 		start = len(devices) - capacity
 	}
 	end := start + capacity
+	statusWidth := 21
+	for index := start; index < end; index++ {
+		width := max(ansi.StringWidth(deviceMuteLabel(devices[index].Muted)), ansi.StringWidth(deviceLevelLabel(devices[index])))
+		statusWidth = max(statusWidth, width)
+	}
+	statusColumn := tabWidth - statusWidth
+	if statusColumn < 0 {
+		statusColumn = 0
+	}
 	lines := append([]string(nil), tabRows...)
 	for index := start; index < end; index++ {
 		device := devices[index]
-		marker := "  "
+		focusMarker := "  "
 		if index == m.selected[active] {
-			marker = "❯ "
+			focusMarker = "❯ "
 		}
+		defaultMarker := ""
+		if defaultID != "" && device.ID == defaultID {
+			defaultMarker = "[Default] "
+		}
+		prefix := focusMarker + defaultMarker
 		name := cleanText(device.Name)
 		if compact {
-			nameWidth := tabWidth - ansi.StringWidth(marker)
-			lines = append(lines, marker+fit(name, nameWidth), fit("Unmuted (example)", tabWidth), fit("50% (example)", tabWidth))
+			nameWidth := max(0, tabWidth-ansi.StringWidth(prefix))
+			lines = append(lines, prefix+fit(name, nameWidth), fit(deviceMuteLabel(device.Muted), tabWidth), fit(deviceLevelLabel(device), tabWidth))
 			continue
 		}
-		statusWidth := ansi.StringWidth("Unmuted (example)")
-		statusColumn := tabWidth - statusWidth
 		nameColumn := statusColumn - 2
-		nameText := fit(marker+name, nameColumn)
+		if nameColumn < 0 {
+			nameColumn = 0
+		}
+		nameText := prefix + fit(name, max(0, nameColumn-ansi.StringWidth(prefix)))
+		muteLabel := deviceMuteLabel(device.Muted)
+		levelLabel := deviceLevelLabel(device)
+		bar := deviceLevelBar(device.LevelPercent)
 		lines = append(lines,
-			nameText+strings.Repeat(" ", max(0, nameColumn-ansi.StringWidth(nameText)))+"  "+standardStatusStyle.Render("Unmuted (example)"),
-			"  "+standardVolumeStyle.Render("██████████░░░░░░░░░░")+strings.Repeat(" ", max(0, statusColumn-22))+standardStatusStyle.Render("50% (example)"),
+			fit(nameText, nameColumn)+strings.Repeat(" ", max(0, nameColumn-ansi.StringWidth(nameText)))+"  "+standardStatusStyle.Render(muteLabel),
+			"  "+standardVolumeStyle.Render(bar)+strings.Repeat(" ", max(0, statusColumn-2-ansi.StringWidth(bar)))+standardStatusStyle.Render(levelLabel),
 		)
 		if index < end-1 {
 			lines = append(lines, "")

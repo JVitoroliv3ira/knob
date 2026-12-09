@@ -5,9 +5,68 @@ import (
 	"errors"
 	"github.com/JVitoroliv3ira/knob/internal/audio"
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/x/ansi"
 	"strings"
 	"testing"
 )
+
+func TestLoadedDeviceState(t *testing.T) {
+	calls := 0
+	m := New(context.Background(), func(context.Context) (audio.Snapshot, error) {
+		calls++
+		return audio.Snapshot{BackendLabel: "PipeWire", DefaultOutputID: "speakers", DefaultInputID: "desk", Devices: []audio.Device{
+			{ID: "headphones", Name: "Headphones", Direction: audio.Output, LevelPercent: floatPtr(25), Muted: boolPtr(false)},
+			{ID: "speakers", Name: "Speakers", Direction: audio.Output, LevelPercent: floatPtr(110), Muted: boolPtr(true)},
+			{ID: "webcam", Name: "Webcam mic", Direction: audio.Input},
+			{ID: "desk", Name: "Desk mic", Direction: audio.Input, LevelPercent: floatPtr(40.5), Muted: boolPtr(false)},
+		}}, nil
+	}).(model)
+	updated, _ := m.Update(m.Init()())
+	m = updated.(model)
+	plain := ansi.Strip(m.View())
+	for _, want := range []string{"❯ Headphones", "[Default] Speakers", "Volume: 25%", "Volume: 110%", "Unmuted", "Muted"} {
+		if !strings.Contains(plain, want) {
+			t.Errorf("missing output state %q: %q", want, plain)
+		}
+	}
+	updated, cmd := m.Update(keyRune('j'))
+	m = updated.(model)
+	if cmd != nil || !strings.Contains(ansi.Strip(m.View()), "❯ [Default] Speakers") || strings.Count(ansi.Strip(m.View()), "[Default]") != 1 {
+		t.Errorf("focused default not rendered uniquely: %q", ansi.Strip(m.View()))
+	}
+	updated, cmd = m.Update(tea.KeyMsg{Type: tea.KeyTab})
+	m = updated.(model)
+	if cmd != nil {
+		t.Error("Tab returned a command")
+	}
+	plain = ansi.Strip(m.View())
+	for _, want := range []string{"❯ Webcam mic", "[Default] Desk mic", "Gain: 40.5%", "Gain: unknown", "Mute unknown"} {
+		if !strings.Contains(plain, want) {
+			t.Errorf("missing input state %q: %q", want, plain)
+		}
+	}
+	updated, cmd = m.Update(keyRune('j'))
+	m = updated.(model)
+	if cmd != nil {
+		t.Error("j returned a command")
+	}
+	updated, cmd = m.Update(tea.WindowSizeMsg{Width: 31, Height: 10})
+	m = updated.(model)
+	if cmd != nil || !strings.Contains(m.View(), "Terminal too small") {
+		t.Errorf("small resize: %q", m.View())
+	}
+	updated, cmd = m.Update(tea.WindowSizeMsg{Width: 32, Height: 10})
+	m = updated.(model)
+	plain = ansi.Strip(m.View())
+	for _, want := range []string{"Inputs (2)", "❯ [Default] Desk mic", "Gain: 40.5%", "Unmuted"} {
+		if !strings.Contains(plain, want) {
+			t.Errorf("missing resized input %q: %q", want, plain)
+		}
+	}
+	if cmd != nil || calls != 1 {
+		t.Errorf("resize command=%v discovery calls=%d", cmd, calls)
+	}
+}
 
 func TestListingLoadStates(t *testing.T) {
 	calls := 0
