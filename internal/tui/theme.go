@@ -10,7 +10,9 @@ const (
 )
 
 // palette holds the colors of one variant, as hex strings.
-type palette struct{ background, text, accent, secondary string }
+// level and failure color the volume bar. Level is the normal fill and failure
+// marks a volume above 100%.
+type palette struct{ background, text, accent, secondary, level, failure string }
 
 func (v variant) palette() palette {
 	if v == light {
@@ -19,6 +21,8 @@ func (v variant) palette() palette {
 			text:       "#26242C",
 			accent:     "#B0245F",
 			secondary:  "#5C5C66",
+			level:      "#0B6B45",
+			failure:    "#B3261E",
 		}
 	}
 	return palette{
@@ -26,6 +30,8 @@ func (v variant) palette() palette {
 		text:       "#ECEAF0",
 		accent:     "#FF79B0",
 		secondary:  "#A0A0AB",
+		level:      "#5FD7A0",
+		failure:    "#FF8080",
 	}
 }
 

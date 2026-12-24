@@ -36,7 +36,7 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 
 **Produz:** `cleanText`, `deviceState`, `filledCells`, `renderBar`, `renderDevice` e as cores Nível e Erro
 
-- [ ] Escrever `TestCleanText`:
+- [x] Escrever `TestCleanText`:
 
 | Entrada | Resultado |
 | --- | --- |
@@ -46,14 +46,14 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 | `A\nB\tC` | `A B C` |
 | `A\u202eB` | `AB` |
 
-- [ ] Escrever `TestDeviceState` com as nove combinações de `Default` e `Muted` em `true`, `false` e `nil`. Exemplos: vazio, `default`, `muted`, `default · muted` e `default unknown · mute unknown`.
-- [ ] Escrever `TestFilledCells`, com largura 49: 0 → 0, 1 → 1, 40 → 20, 99 → 48, 100 → 49 e 108 → 49.
-- [ ] Escrever `TestRenderDevice` sem cores, em 58 e 72 colunas. Toda linha respeita a largura, e:
+- [x] Escrever `TestDeviceState` com as nove combinações de `Default` e `Muted` em `true`, `false` e `nil`. Exemplos: vazio, `default`, `muted`, `default · muted` e `default unknown · mute unknown`.
+- [x] Escrever `TestFilledCells`, com largura 49: 0 → 0, 1 → 1, 40 → 20, 99 → 48, 100 → 49 e 108 → 49.
+- [x] Escrever `TestRenderDevice` sem cores, em 58 e 72 colunas. Toda linha respeita a largura, e:
   - o selecionado começa com `❯ `, e os demais, com dois espaços;
   - o estado termina na última coluna, assim como a porcentagem, como `40%` e `108%`;
   - um nome de 100 letras e outro com 60 caracteres `音` terminam em `…`, com pelo menos 2 espaços antes do estado;
   - volume `nil` mostra `unknown`, sem `█`, `░` nem `%`.
-- [ ] Escrever `TestRenderBarColors`, nas duas versões do tema:
+- [x] Escrever `TestRenderBarColors`, nas duas versões do tema:
 
 | Cenário | Cor da parte cheia |
 | --- | --- |
@@ -62,11 +62,11 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 | 108%, mudo | Só Secundário |
 | 108%, sem suporte a cores | Nenhuma sequência `38;` |
 
-- [ ] Ampliar `TestPaletteContrast` com `level`, `failure` e os 63 tons do gradiente, com pelo menos 4,5.
-- [ ] Rodar `go test ./internal/tui` e confirmar a falha por `renderDevice` não existir.
-- [ ] Implementar `device.go` e as cores do RF-012 da subentrega 01: Nível `#5FD7A0` e `#0B6B45`, Erro `#FF8080` e `#B3261E` (escuro e claro). A parte vazia da barra usa Secundário.
-- [ ] Rodar `go mod tidy` e confirmar com `git diff go.mod go.sum` que só `x/ansi` mudou, de indireta para direta.
-- [ ] Rodar `go test ./internal/tui` e confirmar que passa.
+- [x] Ampliar `TestPaletteContrast` com `level`, `failure` e os 63 tons do gradiente, com pelo menos 4,5.
+- [x] Rodar `go test ./internal/tui` e confirmar a falha por `renderDevice` não existir.
+- [x] Implementar `device.go` e as cores do RF-012 da subentrega 01: Nível `#5FD7A0` e `#0B6B45`, Erro `#FF8080` e `#B3261E` (escuro e claro). A parte vazia da barra usa Secundário.
+- [x] Rodar `go mod tidy` e confirmar com `git diff go.mod go.sum` que só `x/ansi` mudou, de indireta para direta.
+- [x] Rodar `go test ./internal/tui` e confirmar que passa.
 - [ ] Commit: `feat: Adiciona aparência dos dispositivos`
 
 ## Task 3: consulta e tela

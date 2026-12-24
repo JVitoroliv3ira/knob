@@ -93,9 +93,16 @@ func TestPaletteContrast(t *testing.T) {
 				"text":      p.text,
 				"accent":    p.accent,
 				"secondary": p.secondary,
+				"level":     p.level,
+				"failure":   p.failure,
 			} {
 				if got := contrast(t, fg, p.background); got < minContrast {
 					t.Errorf("%s contrast = %.2f, want at least %.1f", role, got, minContrast)
+				}
+			}
+			for i, c := range newStyles(theme{colors: true, variant: tt.variant}).gradient(63) {
+				if got := contrast(t, hex(c.GetForeground()), p.background); got < minContrast {
+					t.Errorf("gradient step %d contrast = %.2f, want at least %.1f", i, got, minContrast)
 				}
 			}
 		})
