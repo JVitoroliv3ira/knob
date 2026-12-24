@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -129,5 +130,86 @@ func TestRunWaitsForWatch(t *testing.T) {
 				t.Error("run() returned before the watch stopped")
 			}
 		})
+	}
+}
+
+// TestRunWaitsForChange checks that run returns only after a change in progress
+// has ended. The change ends when the watch stops, so run must cancel the watch
+// before it waits for the change.
+func TestRunWaitsForChange(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), runTimeout)
+	defer cancel()
+
+	volume, isDefault, muted := 50, true, false
+	speakers := audio.Device{
+		ID: "output:spk", Name: "Speakers", Direction: audio.Output,
+		Volume: &volume, Default: &isDefault, Muted: &muted,
+	}
+	list := audio.Update{Devices: []audio.Device{speakers}}
+	sized := make(chan struct{})
+	sizedOnce := sync.OnceFunc(func() { close(sized) })
+	listed := make(chan struct{})
+	started := make(chan struct{})
+	watchStopped := make(chan struct{})
+	var changeEnded atomic.Bool
+	var startOnce sync.Once
+
+	watch := func(ctx context.Context) <-chan audio.Update {
+		updates := make(chan audio.Update)
+		go func() {
+			// The second send is accepted only once the first list has been
+			// handled, so the device is shown before the key is pressed.
+			updates <- list
+			updates <- list
+			close(listed)
+			<-ctx.Done()
+			close(watchStopped)
+			close(updates)
+		}()
+		return updates
+	}
+	changeVolume := func(_ context.Context, _ string, _ int) error {
+		startOnce.Do(func() { close(started) })
+		<-watchStopped
+		changeEnded.Store(true)
+		return nil
+	}
+
+	input, writer := io.Pipe()
+	defer func() { _ = writer.Close() }()
+	var code int
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		code = run(io.Discard, audioSystem{watch: watch, changeVolume: changeVolume},
+			tea.WithContext(ctx),
+			tea.WithInput(input),
+			tea.WithOutput(io.Discard),
+			tea.WithWindowSize(80, 24),
+			tea.WithFilter(func(m tea.Model, msg tea.Msg) tea.Msg {
+				if _, ok := msg.(tea.WindowSizeMsg); ok {
+					sizedOnce()
+				}
+				return msg
+			}),
+		)
+	}()
+
+	<-sized
+	<-listed
+	if _, err := writer.Write([]byte("l")); err != nil {
+		t.Fatalf("write key: %v", err)
+	}
+	<-started
+	if _, err := writer.Write([]byte("q")); err != nil {
+		t.Fatalf("write quit: %v", err)
+	}
+	<-done
+
+	if code != 0 {
+		t.Errorf("run() = %d, want 0", code)
+	}
+	if !changeEnded.Load() {
+		t.Error("run() returned before the change ended")
 	}
 }

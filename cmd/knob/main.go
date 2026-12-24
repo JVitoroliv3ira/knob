@@ -26,16 +26,21 @@ type audioSystem struct {
 
 // run starts the interface and returns the process exit code. Failures go to
 // stderr instead of a panic, so the user sees the cause. When the interface
-// ends, the watch is canceled and run waits for it to stop, so no audio query
-// outlives the program.
+// ends, the watch is canceled and run waits for it to stop. Then it waits for
+// the changes in progress, which end or expire on their own, so no audio
+// process outlives the program. A change does not share the watch's context,
+// because the watch stops first and the change must still finish.
 func run(stderr io.Writer, system audioSystem, opts ...tea.ProgramOption) int {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
 	updates := system.watch(ctx)
+	var running changes
 	actions := tui.Actions{
 		ChangeVolume: func(id string, delta int) error {
-			return system.changeVolume(ctx, id, delta)
+			return running.do(func() error {
+				return system.changeVolume(context.Background(), id, delta)
+			})
 		},
 	}
 	program := tea.NewProgram(tui.New(updates, actions), opts...)
@@ -45,6 +50,7 @@ func run(stderr io.Writer, system audioSystem, opts ...tea.ProgramOption) int {
 	for range updates {
 		// Reading until the channel closes is what waits for the watch to stop.
 	}
+	running.close()
 	if err != nil {
 		// A failed write to stderr has nowhere left to be reported; the exit
 		// code 1 still signals the failure.

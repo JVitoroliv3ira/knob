@@ -152,19 +152,19 @@ Os testes usam um `Actions` falso, que registra as chamadas e devolve o erro def
 
 **Produz:** `changes`
 
-- [ ] Escrever `TestChanges`, com `synctest`:
+- [x] Escrever `TestChanges`, com `synctest`:
   - `do` executa a alteração e devolve o erro dela;
   - `close` não retorna enquanto uma alteração está em andamento, e retorna quando ela termina;
   - depois de `close`, `do` devolve erro sem executar a alteração.
-- [ ] Escrever `TestRunWaitsForChange`, com `tea.WithWindowSize(80, 24)` e a entrada por `io.Pipe`:
+- [x] Escrever `TestRunWaitsForChange`, com `tea.WithWindowSize(80, 24)` e a entrada por `io.Pipe`:
   - um `tea.WithFilter` avisa quando o `tea.WindowSizeMsg` chega, porque o Bubble Tea o envia em paralelo, sem ordem garantida;
   - o `watch` falso envia a mesma lista duas vezes por um canal sem buffer. O segundo envio aceito mostra que a primeira lista foi tratada. Só depois dos dois sinais o teste escreve `l`;
   - o `changeVolume` falso avisa que começou, espera o cancelamento do `watch` e marca que terminou;
   - depois do aviso, o teste escreve `q`. `run` devolve 0, e a marca está ligada.
-- [ ] Rodar `go test ./cmd/knob` e confirmar a falha por `changes` não existir.
-- [ ] Implementar `changes`. Em `run`, passar as alterações por `do` e, depois que o canal do `watch` fechar, chamar `close`.
-- [ ] Rodar `go test -race ./cmd/knob` e confirmar que passa.
-- [ ] Commit: `feat: Espera a alteração em andamento ao sair`
+- [x] Rodar `go test ./cmd/knob` e confirmar a falha por `changes` não existir.
+- [x] Implementar `changes`. Em `run`, passar as alterações por `do` e, depois que o canal do `watch` fechar, chamar `close`.
+- [x] Rodar `go test -race ./cmd/knob` e confirmar que passa.
+- [x] Commit: `feat: Espera a alteração em andamento ao sair`
 
 ## Task 6: verificação e conclusão
 
