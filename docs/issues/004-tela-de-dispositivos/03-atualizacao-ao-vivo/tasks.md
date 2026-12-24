@@ -37,9 +37,9 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 
 **Arquivos:** `internal/audio/pipewire.go`, `pipewire_test.go`
 
-**Produz:** `streamCommand` e `streamPipeWire`
+**Produz:** `streamCommand`. `streamPipeWire` fica com a task 3, a primeira a usá-la, para não deixar código sem uso no commit.
 
-- [ ] Escrever `TestStreamCommand`, com scripts criados por `writeScript`:
+- [x] Escrever `TestStreamCommand`, com scripts criados por `writeScript`:
 
 | Cenário | Lotes | Erro |
 | --- | --- | --- |
@@ -50,11 +50,11 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 | Comando inexistente | Nenhum | `ErrToolNotFound`, com o nome |
 | Contexto já cancelado | Nenhum | `context.Canceled` |
 
-- [ ] Escrever `TestStreamCommandStops`: o script grava seu PID em um arquivo, escreve `[1]` e `[2` e executa `exec sleep 60`. Depois do primeiro lote, o teste cancela o contexto. O erro é `context.Canceled`, e `syscall.Kill(pid, 0)` devolve `ESRCH` assim que `streamCommand` retorna.
-- [ ] Escrever `TestStreamCommandStopsWhileBlocked`: ninguém lê `batches`, e o cancelamento ainda encerra a função.
-- [ ] Rodar `go test ./internal/audio` e confirmar a falha por `streamCommand` não existir.
-- [ ] Implementar `streamCommand`, reusando `commandError` e `waitDelay`. Um JSON inválido encerra o processo antes de retornar. O cancelamento tem prioridade sobre qualquer outra falha.
-- [ ] Rodar `go test -race ./internal/audio` e confirmar que passa.
+- [x] Escrever `TestStreamCommandStops`: o script grava seu PID em um arquivo, escreve `[1]` e `[2` e executa `exec sleep 60`. Depois do primeiro lote, o teste cancela o contexto. O erro é `context.Canceled`, e `syscall.Kill(pid, 0)` devolve `ESRCH` assim que `streamCommand` retorna.
+- [x] Escrever `TestStreamCommandStopsWhileBlocked`: ninguém lê `batches`, e o cancelamento ainda encerra a função.
+- [x] Rodar `go test ./internal/audio` e confirmar a falha por `streamCommand` não existir.
+- [x] Implementar `streamCommand`, reusando `commandError` e `waitDelay`. Um JSON inválido encerra o processo antes de retornar. O cancelamento tem prioridade sobre qualquer outra falha.
+- [x] Rodar `go test -race ./internal/audio` e confirmar que passa.
 - [ ] Commit: `feat: Acompanha as mudanças do PipeWire`
 
 ## Task 3: `Watch`
