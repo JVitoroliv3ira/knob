@@ -1,0 +1,20 @@
+package audio
+
+import (
+	"context"
+	"time"
+)
+
+// controlTimeout bounds one change. The system answers at once, so a longer
+// wait means the change is stuck, and the interface can move on.
+const controlTimeout = 2 * time.Second
+
+// ChangeVolume adds delta percentage points to the volume of a device. It
+// keeps the balance between channels and does not limit the result.
+func ChangeVolume(ctx context.Context, id string, delta int) error {
+	direction, name, err := parseDeviceID(id)
+	if err != nil {
+		return err
+	}
+	return runControl(ctx, controlTimeout, pactl, volumeArgs(direction, name, delta)...)
+}

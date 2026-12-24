@@ -42,7 +42,7 @@ func streamCommand(ctx context.Context, batches chan<- []byte, name string, args
 	cmd.Stderr = &stderr
 	cmd.WaitDelay = waitDelay
 	if err := cmd.Start(); err != nil {
-		return commandError(name, err, "")
+		return commandError(ErrServiceUnavailable, name, err, "")
 	}
 	exited := make(chan error, 1)
 	go func() {
@@ -64,7 +64,7 @@ func streamCommand(ctx context.Context, batches chan<- []byte, name string, args
 		return readErr
 	}
 	if waitErr != nil {
-		return commandError(name, waitErr, stderr.String())
+		return commandError(ErrServiceUnavailable, name, waitErr, stderr.String())
 	}
 	return endedError(name, stderr.String())
 }
@@ -101,9 +101,10 @@ func endedError(name, stderr string) error {
 	return fmt.Errorf("%w: %s: %s", ErrServiceUnavailable, name, cause)
 }
 
-// commandError classifies a failed command by the error type. The message
-// names the tool and its own stderr, so the user knows what to fix.
-func commandError(name string, err error, stderr string) error {
+// commandError classifies a failed command. A missing tool is always
+// ErrToolNotFound; any other failure gets kind. The message names the tool and
+// its own stderr, so the user knows what to fix.
+func commandError(kind error, name string, err error, stderr string) error {
 	var execErr *exec.Error
 	if errors.As(err, &execErr) && errors.Is(execErr.Err, exec.ErrNotFound) {
 		return fmt.Errorf("%w: %s", ErrToolNotFound, name)
@@ -113,5 +114,5 @@ func commandError(name string, err error, stderr string) error {
 	if cause == "" {
 		cause = err.Error()
 	}
-	return fmt.Errorf("%w: %s: %s", ErrServiceUnavailable, name, cause)
+	return fmt.Errorf("%w: %s: %s", kind, name, cause)
 }

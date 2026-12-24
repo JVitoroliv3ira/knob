@@ -190,7 +190,7 @@ func (s dumpState) endpoints() ([]endpoint, error) {
 	endpoints := make([]endpoint, 0, len(s.nodes))
 	for _, node := range s.nodes {
 		for _, direction := range node.directions {
-			id := string(direction) + ":" + node.info.Props.Name
+			id := deviceID(direction, node.info.Props.Name)
 			if _, dup := seen[id]; dup {
 				return nil, invalidResponse("duplicate device ID %q", id)
 			}

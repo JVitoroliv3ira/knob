@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"strconv"
 	"strings"
 	"syscall"
 	"testing"
@@ -155,14 +154,7 @@ func TestStreamCommandStops(t *testing.T) {
 		t.Fatalf("streamCommand() error = %v, want context.Canceled", err)
 	}
 
-	data, err := os.ReadFile(pidFile)
-	if err != nil {
-		t.Fatalf("read pid: %v", err)
-	}
-	pid, err := strconv.Atoi(strings.TrimSpace(string(data)))
-	if err != nil {
-		t.Fatalf("parse pid: %v", err)
-	}
+	pid := readPID(t, pidFile)
 	if err := syscall.Kill(pid, 0); !errors.Is(err, syscall.ESRCH) {
 		t.Errorf("process %d still exists after streamCommand returned: %v", pid, err)
 	}

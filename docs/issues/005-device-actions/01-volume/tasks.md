@@ -10,7 +10,7 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 
 **Produz:** `ChangeVolume`, `ErrRefused`, `parseDeviceID` e `runControl`
 
-- [ ] Escrever `TestParseDeviceID`:
+- [x] Escrever `TestParseDeviceID`:
 
 | ID | Direção | Nome |
 | --- | --- | --- |
@@ -18,7 +18,7 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 | `input:bluez_input.F4:9D` | `Input` | `bluez_input.F4:9D` |
 | `alsa_output.pci`, `other:x`, `output:` e vazio | Erro | |
 
-- [ ] Escrever `TestChangeVolume`. Um `pactl` falso, em um diretório temporário que substitui o `PATH`, grava um argumento por linha e o valor de `LC_ALL`:
+- [x] Escrever `TestChangeVolume`. Um `pactl` falso, em um diretório temporário que substitui o `PATH`, grava um argumento por linha e o valor de `LC_ALL`:
 
 | ID | Pontos | Argumentos |
 | --- | --- | --- |
@@ -27,8 +27,8 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 | `input:mic` | 2 | `--`, `set-source-volume`, `mic`, `+2%` |
 
   Em todos, `LC_ALL` é `C`. Um ID inválido devolve erro sem executar o `pactl`.
-- [ ] Escrever `TestChangeVolumeToolNotFound`: com o `PATH` em um diretório vazio, o erro é `ErrToolNotFound` e o texto é `audio tool not found: pactl`.
-- [ ] Escrever `TestRunControl`:
+- [x] Escrever `TestChangeVolumeToolNotFound`: com o `PATH` em um diretório vazio, o erro é `ErrToolNotFound` e o texto é `audio tool not found: pactl`.
+- [x] Escrever `TestRunControl`:
 
 | Cenário | Erro |
 | --- | --- |
@@ -38,11 +38,11 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 | Prazo 0 | `ErrTimeout`, com o nome da ferramenta |
 | Contexto já cancelado | `context.Canceled` |
 
-- [ ] Escrever `TestRunControlStops`: o script grava seu PID e executa `exec sleep 60`. Depois que o PID existe, o teste cancela o contexto. Quando `runControl` retorna, `syscall.Kill(pid, 0)` devolve `ESRCH`. Extrair de `TestStreamCommandStops` a leitura do PID, para os dois testes usarem.
-- [ ] Rodar `go test ./internal/audio` e confirmar a falha por `ChangeVolume` não existir.
-- [ ] Implementar. `commandError` ganha o parâmetro `kind`, e as chamadas atuais passam `ErrServiceUnavailable`. `pipewire_decode.go` monta o ID com `deviceID`. `runControl` usa `waitDelay`. Mudar o texto de `ErrTimeout`.
-- [ ] Rodar `go test -race ./internal/audio` e confirmar que passa, sem mudar os cenários de `TestStreamCommand`.
-- [ ] Commit: `feat: Altera o volume de um dispositivo`
+- [x] Escrever `TestRunControlStops`: o script grava seu PID e executa `exec sleep 60`. Depois que o PID existe, o teste cancela o contexto. Quando `runControl` retorna, `syscall.Kill(pid, 0)` devolve `ESRCH`. Extrair de `TestStreamCommandStops` a leitura do PID, para os dois testes usarem.
+- [x] Rodar `go test ./internal/audio` e confirmar a falha por `ChangeVolume` não existir.
+- [x] Implementar. `commandError` ganha o parâmetro `kind`, e as chamadas atuais passam `ErrServiceUnavailable`. `pipewire_decode.go` monta o ID com `deviceID`. `runControl` usa `waitDelay`. Mudar o texto de `ErrTimeout`.
+- [x] Rodar `go test -race ./internal/audio` e confirmar que passa, sem mudar os cenários de `TestStreamCommand`.
+- [x] Commit: `feat: Altera o volume de um dispositivo`
 
 ## Task 2: cálculo dos pontos
 
