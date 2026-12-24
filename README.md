@@ -41,12 +41,27 @@ Os valores aceitos são `en` e `pt-BR`. O arquivo só é criado quando você tro
 - Para alterar volume, o `pactl` no `PATH`, com o `pipewire-pulse` ativo. Sem ele, a lista continua funcionando e só as alterações falham, com o nome da ferramenta no aviso.
 - Um compilador C, usado pelos testes com `-race`.
 
+## Instalação
+
+Na pasta do projeto, rode:
+
+```sh
+make install
+```
+
+O comando compila o código atual e grava o executável em `~/.local/bin/knob`, sem `sudo`. Se essa pasta estiver no `PATH`, `knob` funciona em qualquer terminal. Se não estiver, o comando avisa.
+
+- **Atualizar:** rode `make install` de novo. O programa instalado não acompanha as mudanças do código sozinho.
+- **Instalar em outra pasta:** use um caminho absoluto, como em `make install INSTALL_DIR=/outra/pasta`.
+- **Remover:** `rm ~/.local/bin/knob`. O idioma salvo continua em `~/.config/knob`, que também pode ser apagada.
+
 ## Comandos
 
 | Comando | Faz |
 | --- | --- |
 | `make` ou `make help` | Lista os comandos |
 | `make build` | Gera o binário `./knob` |
+| `make install` | Instala ou atualiza o `knob` em `~/.local/bin` |
 | `make run` | Executa a aplicação |
 | `make test` | Roda os testes |
 | `make test-race` | Roda os testes com detector de concorrência |
