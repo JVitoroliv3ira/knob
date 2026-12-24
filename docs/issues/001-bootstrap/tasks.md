@@ -10,9 +10,9 @@ Cada task termina em um commit que inclui seus checkboxes marcados.
 
 **Produz:** `tui.New() tea.Model`
 
-- [ ] Criar o módulo `github.com/JVitoroliv3ira/knob` com `go 1.26.0` e as duas dependências do plano.
-- [ ] Escrever `TestViewShowsNameAndQuitShortcut`: `New().View()` tem `Content` com `Knob` e `q quit`, e `AltScreen` verdadeiro.
-- [ ] Escrever `TestQuitKeys`, orientado a tabela, verificando se o comando devolvido por `Update` produz `tea.QuitMsg`:
+- [x] Criar o módulo `github.com/JVitoroliv3ira/knob` com `go 1.26.0` e as duas dependências do plano.
+- [x] Escrever `TestViewShowsNameAndQuitShortcut`: `New().View()` tem `Content` com `Knob` e `q quit`, e `AltScreen` verdadeiro.
+- [x] Escrever `TestQuitKeys`, orientado a tabela, verificando se o comando devolvido por `Update` produz `tea.QuitMsg`:
 
 | Mensagem | Encerra |
 | --- | --- |
@@ -21,10 +21,10 @@ Cada task termina em um commit que inclui seus checkboxes marcados.
 | `tea.KeyPressMsg{Code: 'x', Text: "x"}` | Não |
 | `tea.WindowSizeMsg{Width: 1, Height: 1}` | Não |
 
-- [ ] Rodar `go test ./internal/tui` e confirmar a falha por `New` não existir.
-- [ ] Implementar `New`, `Init`, `Update` e `View`, com o título em negrito definido em `styles.go`.
-- [ ] Rodar `go test ./internal/tui` e confirmar que passa.
-- [ ] Commit: `feat: Adiciona interface mínima`
+- [x] Rodar `go test ./internal/tui` e confirmar a falha por `New` não existir.
+- [x] Implementar `New`, `Init`, `Update` e `View`, com o título em negrito definido em `styles.go`.
+- [x] Rodar `go test ./internal/tui` e confirmar que passa.
+- [x] Commit: `feat: Adiciona interface mínima`
 
 ## Task 2: executável
 
