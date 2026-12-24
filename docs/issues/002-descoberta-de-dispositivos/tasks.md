@@ -14,7 +14,7 @@ Cada task termina em um commit que inclui seus checkboxes marcados. Todos os arq
 - `type endpoint struct { device Device; port string }`, com `port` vazio quando desconhecida
 - `finishDevices(endpoints []endpoint) []Device`
 
-- [ ] Escrever `TestFinishDevices`, orientado a tabela, comparando nomes, direções e IDs na ordem devolvida:
+- [x] Escrever `TestFinishDevices`, orientado a tabela, comparando nomes, direções e IDs na ordem devolvida:
 
 | Cenário | Entrada | Resultado |
 | --- | --- | --- |
@@ -26,10 +26,10 @@ Cada task termina em um commit que inclui seus checkboxes marcados. Todos os arq
 | Só um tem porta | Saídas `Fone`, portas vazia e `HDMI` | `Fone`, `Fone · HDMI` |
 | Mesmo nome em tipos diferentes | Saída e entrada `Fone`, ambas com porta | `Fone`, `Fone` |
 
-- [ ] Rodar `go test ./internal/audio` e confirmar a falha por `finishDevices` não existir.
-- [ ] Implementar os tipos, os erros e `finishDevices`. A comparação de nomes repetidos usa os nomes originais, antes de acrescentar portas.
-- [ ] Rodar `go test ./internal/audio` e confirmar que passa.
-- [ ] Commit: `feat: Adiciona tipos e nomes dos dispositivos de áudio`
+- [x] Rodar `go test ./internal/audio` e confirmar a falha por `finishDevices` não existir.
+- [x] Implementar os tipos, os erros e `finishDevices`. A comparação de nomes repetidos usa os nomes originais, antes de acrescentar portas.
+- [x] Rodar `go test ./internal/audio` e confirmar que passa.
+- [x] Commit: `feat: Adiciona tipos e nomes dos dispositivos de áudio`
 
 ## Task 2: interpretação da resposta
 
