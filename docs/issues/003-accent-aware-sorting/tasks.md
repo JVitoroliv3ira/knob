@@ -34,7 +34,7 @@ Cada task termina em um commit que inclui seus checkboxes marcados.
 
 ## Task 2: conclusão
 
-**Arquivos:** `docs/architecture/audio.md`, `docs/issues/003-ordenacao-com-acentos/status.md`, `docs/issues/002-descoberta-de-dispositivos/status.md`
+**Arquivos:** `docs/architecture/audio.md`, `docs/issues/003-accent-aware-sorting/status.md`, `docs/issues/002-device-discovery/status.md`
 
 - [x] Atualizar `docs/architecture/audio.md` com a regra de ordem e de idioma.
 - [x] Rodar `make check` (CA-004) e `go mod tidy -diff`, que deve estar vazio.

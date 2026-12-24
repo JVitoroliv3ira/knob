@@ -6,7 +6,7 @@
 
 **Objetivo:** manter a tela igual ao estado do sistema enquanto o Knob está aberto e recuperar a comunicação sozinho quando ela cair.
 
-**Pré-requisito:** a [subentrega 02](../02-listagem/plan.md) concluída. Este plano foi escrito antes do código dela e usa as interfaces lá definidas. Se a implementação divergir, atualize este plano antes da task 1.
+**Pré-requisito:** a [subentrega 02](../02-device-list/plan.md) concluída. Este plano foi escrito antes do código dela e usa as interfaces lá definidas. Se a implementação divergir, atualize este plano antes da task 1.
 
 ## Abordagem
 

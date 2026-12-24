@@ -12,8 +12,8 @@ Stack:
 
 ## Idioma
 
-- Arquivos `.md` e mensagens de commit: português do Brasil.
-- Código, identificadores, comentários e textos da interface: inglês.
+- Conteúdo dos arquivos `.md` e mensagens de commit: português do Brasil.
+- Código, identificadores, comentários, textos da interface e nomes de pastas e arquivos: inglês.
 
 ## Processo
 
@@ -27,13 +27,13 @@ Cada pasta em `docs/issues/` é uma entrega incremental, dividida em subentregas
 
 ```text
 docs/issues/
-└── 001-nome-da-entrega/
-    ├── 01-nome-da-subentrega/
+└── 001-delivery-name/
+    ├── 01-subdelivery-name/
     │   ├── spec.md
     │   ├── plan.md
     │   ├── tasks.md
     │   └── status.md
-    └── 02-outra-subentrega/
+    └── 02-another-subdelivery/
 ```
 
 Uma entrega pequena, sem subdivisão, guarda os quatro arquivos direto na própria pasta.

@@ -38,7 +38,7 @@ Mudanças que chegam do sistema, feitas pelo usuário em outro programa ou pelo 
 
 ## Decisões
 
-- **Sistema de áudio:** a camada de áudio acompanha o PipeWire pelo `pw-dump --monitor`, em modo somente leitura. Usar o aviso só para refazer a consulta não bastaria, porque cada consulta gera novos avisos. Por isso o estado é mantido no Knob. O motivo está no [plano da entrega 002](../issues/002-descoberta-de-dispositivos/plan.md). Outros backends entram dentro de `internal/audio`, sem mudar a interface pública.
+- **Sistema de áudio:** a camada de áudio acompanha o PipeWire pelo `pw-dump --monitor`, em modo somente leitura. Usar o aviso só para refazer a consulta não bastaria, porque cada consulta gera novos avisos. Por isso o estado é mantido no Knob. O motivo está no [plano da entrega 002](../issues/002-device-discovery/plan.md). Outros backends entram dentro de `internal/audio`, sem mudar a interface pública.
 
 ## Detalhes por camada
 
