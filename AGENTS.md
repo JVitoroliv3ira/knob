@@ -19,6 +19,8 @@ Stack:
 
 O projeto segue Spec-Driven Development (SDD): nenhum código é escrito antes de a spec, o plano e as tasks serem aprovados pelo usuário.
 
+Este é um projeto pessoal para aprender SDD: todo o trabalho acontece na `main`, sem gitflow.
+
 ### Estrutura das entregas
 
 Cada pasta em `docs/issues/` é uma entrega incremental, dividida em subentregas numeradas:
