@@ -42,18 +42,31 @@ func (m model) content(st styles) string {
 		name:    m.nameLine(st),
 		tabs:    m.tabs(st),
 		content: m.body(st),
+		actions: st.secondary.Render(m.actionsText()),
 		footer:  st.secondary.Render(m.shortcuts()),
 	})
 }
 
-// nameLine is the name of the program. While updates are paused, it also says
-// so, in the failure color. The words carry the meaning without color.
+// nameLine is the name of the program. While updates are paused, it says so,
+// in the failure color, and otherwise it shows the notice of a failed change.
+// The words carry the meaning without color.
 func (m model) nameLine(st styles) string {
 	line := st.accent.Render("Knob")
-	if m.paused {
+	switch {
+	case m.paused:
 		line += "  " + st.failure.Render("Updates paused · reconnecting…")
+	case m.actionErr != nil:
+		line += "  " + m.changeNotice(st)
 	}
 	return line
+}
+
+// changeNotice names the change that failed and its cause. It is cut with an
+// ellipsis to fit the row beside the name.
+func (m model) changeNotice(st styles) string {
+	text := "Could not change volume: " + cleanText(m.actionErr.Error())
+	room := m.size.width - margin - lipgloss.Width("Knob  ")
+	return st.failure.Render(ansi.Truncate(text, max(room, 0), "…"))
 }
 
 func (m model) noticeLines(st styles) []string {

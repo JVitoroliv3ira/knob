@@ -113,36 +113,36 @@ Os testes abaixo mudam porque a spec mudou o rodapé (RF-010 e RF-012).
 
 Os testes usam um `Actions` falso, que registra as chamadas e devolve o erro definido, e um canal de atualizações fechado, para que a espera termine sem mensagem. Uma função auxiliar executa o `tea.Cmd` devolvido, abre `tea.BatchMsg` e devolve as mensagens.
 
-- [ ] Trocar `New(noUpdates)` por `New(noUpdates, Actions{})` nos testes atuais, sem mudar o que eles esperam.
-- [ ] Escrever `TestVolumeKeys`, com o dispositivo selecionado em 50%:
+- [x] Trocar `New(noUpdates)` por `New(noUpdates, Actions{})` nos testes atuais, sem mudar o que eles esperam.
+- [x] Escrever `TestVolumeKeys`, com o dispositivo selecionado em 50%:
   - `l` pede `+5` e `h` pede `-5`, com o ID da saída selecionada e, em `Inputs`, o da entrada;
   - a tela continua em `50%` depois do comando e muda para `55%` só com a lista nova;
   - a partir de 148%, `l` pede `+2`; a partir de 150% e 160%, `l` não pede nada.
-- [ ] Escrever `TestVolumeHeldKey`:
+- [x] Escrever `TestVolumeHeldKey`:
   - quatro `l` seguidos pedem `+5`; depois do comando e da lista com 55%, pedem `+15`;
   - a lista que chega antes do fim do comando também libera o resto;
   - uma lista com o mesmo volume, por outra mudança, não libera o resto;
   - o resto é recalculado: em 140%, com `l l l` e a confirmação em 147%, o segundo pedido é `+3`;
   - sem lista nova, o resto é enviado 1 segundo depois do fim do comando (`synctest`);
   - um `volumeExpiredMsg` de uma alteração anterior não faz nada.
-- [ ] Escrever `TestVolumeChangeFollowsDevice`:
+- [x] Escrever `TestVolumeChangeFollowsDevice`:
   - `l l`, `j` e a confirmação: o resto vai para o primeiro dispositivo;
   - `l l`, `Tab` e a confirmação: idem;
   - `l`, `j`, `l`: cada dispositivo recebe o seu `+5`, sem esperar o outro;
   - `l l` e uma lista sem o dispositivo: nenhum outro pedido, e o fim do comando é ignorado.
-- [ ] Escrever `TestVolumeUnavailable`: `h` e `l` não pedem nada, e a linha de ações fica vazia, durante o carregamento, na tela de falha, com `Updates paused`, em uma aba vazia, em 59×15 e com volume desconhecido. No caso normal, a linha mostra `h/l volume` em `Outputs` e `h/l gain` em `Inputs`. Uma falha de atualização depois de `l l` descarta o resto.
-- [ ] Escrever `TestVolumeFailure`:
+- [x] Escrever `TestVolumeUnavailable`: `h` e `l` não pedem nada, e a linha de ações fica vazia, durante o carregamento, na tela de falha, com `Updates paused`, em uma aba vazia, em 59×15 e com volume desconhecido. No caso normal, a linha mostra `h/l volume` em `Outputs` e `h/l gain` em `Inputs`. Uma falha de atualização depois de `l l` descarta o resto.
+- [x] Escrever `TestVolumeFailure`:
   - com `ErrToolNotFound`, `ErrRefused` e `ErrTimeout`, a primeira linha mostra `Could not change volume: ` e a causa, na cor Erro, e a lista continua;
   - o texto `Could not change volume: audio tool not found: pactl` cabe inteiro em 60 colunas;
   - uma causa longa, com quebra de linha e sequência de controle, é limpa e cortada com `…` em 60 colunas;
   - depois de `l l` e da falha, nenhum outro pedido é feito;
   - `j` limpa o aviso e move a seleção, e `l` limpa o aviso e pede de novo;
   - com `Updates paused`, só esse aviso aparece.
-- [ ] Rodar `go test ./internal/tui` e confirmar que os cenários novos falham.
-- [ ] Implementar as mensagens em `volume.go`, as teclas em `model.go` e o aviso e a linha de ações em `view.go`. `received` passa a devolver também um `tea.Cmd`, unido a `nextUpdate` com `tea.Batch`. Percorrer os dispositivos em ordem de ID.
-- [ ] Adaptar `cmd/knob`: `run` recebe `audioSystem`, e `main` liga `audio.ChangeVolume` com `context.Background()`. Os testes atuais passam `audioSystem{watch: noUpdates}`.
-- [ ] Rodar `go test -race ./...` e confirmar que passa.
-- [ ] Commit: `feat: Muda volume e ganho com h e l`
+- [x] Rodar `go test ./internal/tui` e confirmar que os cenários novos falham.
+- [x] Implementar as mensagens em `volume.go`, as teclas em `model.go` e o aviso e a linha de ações em `view.go`. `received` passa a devolver também um `tea.Cmd`, unido a `nextUpdate` com `tea.Batch`. Percorrer os dispositivos em ordem de ID.
+- [x] Adaptar `cmd/knob`: `run` recebe `audioSystem`, e `main` liga `audio.ChangeVolume` com `context.Background()`. Os testes atuais passam `audioSystem{watch: noUpdates}`.
+- [x] Rodar `go test -race ./...` e confirmar que passa.
+- [x] Commit: `feat: Muda volume e ganho com h e l`
 
 ## Task 5: encerramento
 

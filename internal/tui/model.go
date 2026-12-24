@@ -20,6 +20,12 @@ const (
 // updateMsg carries an update of the device watch back to Update.
 type updateMsg audio.Update
 
+// Actions are the changes the interface asks the audio system for. Each one
+// waits for the system, so it runs in a command and not in Update.
+type Actions struct {
+	ChangeVolume func(id string, delta int) error
+}
+
 // model holds only state. The terminal's size, color support and background
 // arrive as messages, and so do the device updates, so nothing here is read
 // synchronously.
@@ -37,12 +43,21 @@ type model struct {
 	// outputs and inputs keep the selection of each tab, so it survives a
 	// switch of tab, a resize and the size notice.
 	outputs, inputs list
+
+	actions Actions
+	// volumes holds the changes in progress, by device ID.
+	volumes map[string]volumeChange
+	// volumeSeq numbers the commands, so a message of an older command is
+	// recognized. It only grows.
+	volumeSeq int
+	// actionErr is the failure of the last change. It stays until the next key.
+	actionErr error
 }
 
-// New returns the initial model of the interface. It opens on Outputs and
-// shows each update read from updates.
-func New(updates <-chan audio.Update) tea.Model {
-	return model{active: audio.Output, updates: updates}
+// New returns the initial model of the interface. It opens on Outputs, shows
+// each update read from updates, and asks actions for the changes.
+func New(updates <-chan audio.Update, actions Actions) tea.Model {
+	return model{active: audio.Output, updates: updates, actions: actions}
 }
 
 // Init asks the terminal for its background color and waits for the first
@@ -77,28 +92,40 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.BackgroundColorMsg:
 		m.theme = m.theme.detected(msg.IsDark())
 	case updateMsg:
-		m = m.received(audio.Update(msg))
-		return m, nextUpdate(m.updates)
+		var cmd tea.Cmd
+		m, cmd = m.received(audio.Update(msg))
+		return m, tea.Batch(cmd, nextUpdate(m.updates))
+	case volumeDoneMsg:
+		var cmd tea.Cmd
+		m, cmd = m.volumeDone(msg)
+		return m, cmd
+	case volumeExpiredMsg:
+		var cmd tea.Cmd
+		m, cmd = m.volumeExpired(msg)
+		return m, cmd
 	case tea.KeyPressMsg:
 		return m.handleKey(msg)
 	}
 	return m, nil
 }
 
-// received applies an update. A list replaces the lists on screen. A failure
-// keeps them under a notice when they are shown, and otherwise becomes the
-// failure screen.
-func (m model) received(update audio.Update) model {
+// received applies an update. A list replaces the lists on screen, and the
+// changes in progress follow it. A failure keeps the lists under a notice when
+// they are shown, and otherwise becomes the failure screen.
+func (m model) received(update audio.Update) (model, tea.Cmd) {
 	if update.Err != nil {
-		return m.failed(update.Err)
+		return m.failed(update.Err), nil
 	}
 	outputs, inputs := splitDevices(update.Devices)
 	m.status, m.paused, m.err = ready, false, nil
 	m.outputs, m.inputs = m.outputs.updated(outputs), m.inputs.updated(inputs)
-	return m
+	return m.settleAll()
 }
 
+// failed drops the changes in progress, because the volumes on screen can no
+// longer be trusted.
 func (m model) failed(err error) model {
+	m.volumes = nil
 	if m.status == ready {
 		m.paused = true
 		return m
@@ -120,9 +147,11 @@ func splitDevices(devices []audio.Device) (outputs, inputs []audio.Device) {
 }
 
 // handleKey quits on q and Ctrl+C, switches the theme on t and the tab on
-// Tab, and moves the selection on j and k. Tab does nothing while the notice
-// replaces the tabs.
+// Tab, moves the selection on j and k, and changes the volume on h and l. Tab
+// does nothing while the notice replaces the tabs. Any key clears the notice of
+// a failed change.
 func (m model) handleKey(key tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+	m.actionErr = nil
 	switch key.String() {
 	case "q", "ctrl+c":
 		return m, tea.Quit
@@ -136,6 +165,10 @@ func (m model) handleKey(key tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m = m.moved(1)
 	case "k":
 		m = m.moved(-1)
+	case "h":
+		return m.pressVolume(-volumeStep)
+	case "l":
+		return m.pressVolume(volumeStep)
 	}
 	return m, nil
 }
@@ -147,6 +180,15 @@ func (m model) moved(delta int) model {
 		return m
 	}
 	return m.withList(m.active, m.listOf(m.active).moved(delta))
+}
+
+// selectedDevice returns the device under the selection of the active tab.
+func (m model) selectedDevice() (audio.Device, bool) {
+	l := m.listOf(m.active)
+	if len(l.devices) == 0 {
+		return audio.Device{}, false
+	}
+	return l.devices[l.selected], true
 }
 
 // listOf returns the list of the tab d.

@@ -33,7 +33,7 @@ func resize(width, height int) tea.WindowSizeMsg {
 func TestInitRequestsBackground(t *testing.T) {
 	updates := make(chan audio.Update, 1)
 	updates <- audio.Update{}
-	cmd := New(updates).Init()
+	cmd := New(updates, Actions{}).Init()
 	if cmd == nil {
 		t.Fatal("Init() = nil, want a batch")
 	}
@@ -80,7 +80,7 @@ func TestQuitKeys(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			_, cmd := send(New(noUpdates), tt.size).Update(tt.msg)
+			_, cmd := send(New(noUpdates, Actions{}), tt.size).Update(tt.msg)
 
 			got := false
 			if cmd != nil {
@@ -108,7 +108,7 @@ func TestTabs(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			content := send(New(noUpdates), append([]tea.Msg{resize(80, 24)}, tt.keys...)...).View().Content
+			content := send(New(noUpdates, Actions{}), append([]tea.Msg{resize(80, 24)}, tt.keys...)...).View().Content
 
 			if !strings.Contains(content, "["+tt.wantActive+"]") {
 				t.Errorf("content = %q, want the active tab %q in brackets", content, "["+tt.wantActive+"]")
@@ -140,7 +140,7 @@ func TestSizeNotice(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			content := send(New(noUpdates), resize(80, 24), resize(59, 15), tt.size).View().Content
+			content := send(New(noUpdates, Actions{}), resize(80, 24), resize(59, 15), tt.size).View().Content
 			for _, want := range tt.want {
 				if !strings.Contains(content, want) {
 					t.Errorf("content = %q, want it to contain %q", content, want)
@@ -154,7 +154,7 @@ func TestSizeNotice(t *testing.T) {
 }
 
 func TestNoticeInTinyTerminal(t *testing.T) {
-	content := send(New(noUpdates), resize(10, 2)).View().Content
+	content := send(New(noUpdates, Actions{}), resize(10, 2)).View().Content
 
 	lines := strings.Split(content, "\n")
 	if len(lines) > 2 {
@@ -186,7 +186,7 @@ func TestNoticeKeepsTabAndSize(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			content := send(New(noUpdates), tt.msgs...).View().Content
+			content := send(New(noUpdates, Actions{}), tt.msgs...).View().Content
 			if !strings.Contains(content, tt.want) {
 				t.Errorf("content = %q, want it to contain %q", content, tt.want)
 			}
@@ -197,7 +197,7 @@ func TestNoticeKeepsTabAndSize(t *testing.T) {
 func TestThemeDuringNotice(t *testing.T) {
 	const light = "#FAF9FB"
 
-	m := send(New(noUpdates), colorProfile(colorprofile.TrueColor), backgroundMsg(true), resize(59, 15), key('t'))
+	m := send(New(noUpdates, Actions{}), colorProfile(colorprofile.TrueColor), backgroundMsg(true), resize(59, 15), key('t'))
 	if got := hex(m.View().BackgroundColor); got != light {
 		t.Errorf("background during the notice = %q, want %q right after t", got, light)
 	}
@@ -264,7 +264,7 @@ func TestSelection(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			msgs := append(session(twoTabDevices...), tt.msgs...)
-			content := send(New(noUpdates), msgs...).View().Content
+			content := send(New(noUpdates, Actions{}), msgs...).View().Content
 			if got := selectedName(content); got != tt.wantSelected {
 				t.Errorf("selected = %q, want %q", got, tt.wantSelected)
 			}
@@ -273,14 +273,14 @@ func TestSelection(t *testing.T) {
 }
 
 func TestSelectionKeysDuringLoadingDoNothing(t *testing.T) {
-	m := send(New(noUpdates), resize(80, 24), key('j'), key('k'), updateMsg{Devices: twoTabDevices})
+	m := send(New(noUpdates, Actions{}), resize(80, 24), key('j'), key('k'), updateMsg{Devices: twoTabDevices})
 	if got := selectedName(m.View().Content); got != "Headphones" {
 		t.Errorf("selected = %q, want the default %q", got, "Headphones")
 	}
 }
 
 func TestSelectionEmptyTabDoesNotAffectOther(t *testing.T) {
-	m := send(New(noUpdates), append(session(output("Speakers", false), output("TV", false)),
+	m := send(New(noUpdates, Actions{}), append(session(output("Speakers", false), output("TV", false)),
 		key('j'), tabKey, key('j'), key('k'), tabKey)...)
 	if got := selectedName(m.View().Content); got != "TV" {
 		t.Errorf("Outputs selected = %q, want %q kept after the empty Inputs tab", got, "TV")
@@ -297,7 +297,7 @@ func withVolume(d audio.Device, volume int) audio.Device {
 // that a closed channel ends the wait without a message.
 func TestUpdateReadsNext(t *testing.T) {
 	updates := make(chan audio.Update, 1)
-	m := New(updates)
+	m := New(updates, Actions{})
 
 	_, wait := m.Update(updateMsg{Devices: twoTabDevices})
 	if wait == nil {
@@ -318,7 +318,7 @@ func TestUpdateReadsNext(t *testing.T) {
 // TestLiveUpdates checks that the screen follows each update.
 func TestLiveUpdates(t *testing.T) {
 	t.Run("volume change appears", func(t *testing.T) {
-		m := send(New(noUpdates), session(output("Speakers", true))...)
+		m := send(New(noUpdates, Actions{}), session(output("Speakers", true))...)
 		m = send(m, updateMsg{Devices: []audio.Device{withVolume(output("Speakers", true), 80)}})
 		if got := ansi.Strip(m.View().Content); !strings.Contains(got, "80%") {
 			t.Errorf("content lacks the new volume:\n%s", got)
@@ -326,7 +326,7 @@ func TestLiveUpdates(t *testing.T) {
 	})
 
 	t.Run("connected input counts in Inputs", func(t *testing.T) {
-		m := send(New(noUpdates), session(output("Speakers", true))...)
+		m := send(New(noUpdates, Actions{}), session(output("Speakers", true))...)
 		if got := ansi.Strip(m.View().Content); !strings.Contains(got, "Outputs 1") || !strings.Contains(got, "Inputs 0") {
 			t.Fatalf("before connecting, tabs = %q", got)
 		}
@@ -338,7 +338,7 @@ func TestLiveUpdates(t *testing.T) {
 
 	t.Run("change received while too small appears with the selection kept", func(t *testing.T) {
 		devices := []audio.Device{output("Speakers", true), output("Headphones", false)}
-		m := send(New(noUpdates), resize(80, 24), updateMsg{Devices: devices}, key('j'), resize(59, 15))
+		m := send(New(noUpdates, Actions{}), resize(80, 24), updateMsg{Devices: devices}, key('j'), resize(59, 15))
 		m = send(m, updateMsg{Devices: []audio.Device{output("Speakers", true), withVolume(output("Headphones", false), 90)}})
 		m = send(m, resize(60, 15))
 		content := m.View().Content
@@ -358,7 +358,7 @@ func TestLiveUpdates(t *testing.T) {
 // notice, and that the notice fits in 60 columns.
 func TestFailureKeepsListsUnderNotice(t *testing.T) {
 	boom := errors.New("boom")
-	m := send(New(noUpdates), resize(60, 15), updateMsg{Devices: twoTabDevices}, updateMsg{Err: boom})
+	m := send(New(noUpdates, Actions{}), resize(60, 15), updateMsg{Devices: twoTabDevices}, updateMsg{Err: boom})
 	content := ansi.Strip(m.View().Content)
 	first := strings.Split(content, "\n")[0]
 	if !strings.Contains(first, "Knob") || !strings.Contains(first, "Updates paused · reconnecting…") {
@@ -376,7 +376,7 @@ func TestFailureKeepsListsUnderNotice(t *testing.T) {
 // the notice is shown.
 func TestKeysMoveWhilePaused(t *testing.T) {
 	boom := errors.New("boom")
-	m := send(New(noUpdates), resize(60, 15), updateMsg{Devices: twoTabDevices}, updateMsg{Err: boom})
+	m := send(New(noUpdates, Actions{}), resize(60, 15), updateMsg{Devices: twoTabDevices}, updateMsg{Err: boom})
 	before := selectedName(m.View().Content)
 	after := selectedName(send(m, key('j')).View().Content)
 	if before == after {
@@ -388,7 +388,7 @@ func TestKeysMoveWhilePaused(t *testing.T) {
 // keeps the screen and shows the notice.
 func TestFailureWithEmptyTabsShowsNotice(t *testing.T) {
 	boom := errors.New("boom")
-	m := send(New(noUpdates), resize(60, 15), updateMsg{Devices: nil}, updateMsg{Err: boom})
+	m := send(New(noUpdates, Actions{}), resize(60, 15), updateMsg{Devices: nil}, updateMsg{Err: boom})
 	content := ansi.Strip(m.View().Content)
 	if !strings.Contains(content, "Updates paused · reconnecting…") || !strings.Contains(content, "No output devices") {
 		t.Errorf("empty tabs with a notice expected:\n%s", content)
@@ -398,7 +398,7 @@ func TestFailureWithEmptyTabsShowsNotice(t *testing.T) {
 // TestNewListRemovesNotice checks that a new list removes the notice.
 func TestNewListRemovesNotice(t *testing.T) {
 	boom := errors.New("boom")
-	m := send(New(noUpdates), resize(60, 15), updateMsg{Devices: twoTabDevices}, updateMsg{Err: boom},
+	m := send(New(noUpdates, Actions{}), resize(60, 15), updateMsg{Devices: twoTabDevices}, updateMsg{Err: boom},
 		updateMsg{Devices: twoTabDevices})
 	if got := ansi.Strip(m.View().Content); strings.Contains(got, "Updates paused") {
 		t.Errorf("notice still shown after a new list:\n%s", got)
@@ -410,7 +410,7 @@ func TestNewListRemovesNotice(t *testing.T) {
 // list replaces it.
 func TestFailureBeforeListShowsFailureScreen(t *testing.T) {
 	boom := errors.New("boom")
-	m := send(New(noUpdates), resize(80, 24), updateMsg{Err: boom})
+	m := send(New(noUpdates, Actions{}), resize(80, 24), updateMsg{Err: boom})
 	if got := ansi.Strip(m.View().Content); !strings.Contains(got, "Could not read audio devices") {
 		t.Fatalf("failure screen expected:\n%s", got)
 	}
@@ -428,7 +428,7 @@ func TestFailureBeforeListShowsFailureScreen(t *testing.T) {
 // the first update.
 func TestLoadingTextNeverReturns(t *testing.T) {
 	boom := errors.New("boom")
-	m := send(New(noUpdates), resize(80, 24), updateMsg{Devices: twoTabDevices}, updateMsg{Err: boom})
+	m := send(New(noUpdates, Actions{}), resize(80, 24), updateMsg{Devices: twoTabDevices}, updateMsg{Err: boom})
 	m = send(m, updateMsg{Err: boom}, updateMsg{Devices: nil}, updateMsg{Err: boom})
 	if got := ansi.Strip(m.View().Content); strings.Contains(got, "Loading devices…") {
 		t.Errorf("loading text shown after a list:\n%s", got)
@@ -441,7 +441,7 @@ func TestInterruptionNoticeColor(t *testing.T) {
 	const darkFailure = "38;2;255;128;128" // the failure color of the dark theme, #FF8080
 
 	t.Run("colors use the failure color", func(t *testing.T) {
-		m := send(New(noUpdates), colorProfile(colorprofile.TrueColor), backgroundMsg(true),
+		m := send(New(noUpdates, Actions{}), colorProfile(colorprofile.TrueColor), backgroundMsg(true),
 			resize(60, 15), updateMsg{Devices: twoTabDevices}, updateMsg{Err: errors.New("boom")})
 		first := strings.Split(m.View().Content, "\n")[0]
 		i := strings.Index(first, "Updates paused")
@@ -451,7 +451,7 @@ func TestInterruptionNoticeColor(t *testing.T) {
 	})
 
 	t.Run("without colors the words stay", func(t *testing.T) {
-		m := send(New(noUpdates), colorProfile(colorprofile.ASCII),
+		m := send(New(noUpdates, Actions{}), colorProfile(colorprofile.ASCII),
 			resize(60, 15), updateMsg{Devices: twoTabDevices}, updateMsg{Err: errors.New("boom")})
 		checkNoColorSequences(t, m.View().Content)
 		if !strings.Contains(ansi.Strip(m.View().Content), "Updates paused · reconnecting…") {
