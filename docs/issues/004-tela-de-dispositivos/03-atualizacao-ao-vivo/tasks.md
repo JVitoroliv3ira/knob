@@ -61,31 +61,31 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 
 **Arquivos:** `internal/audio/watch.go`, `watch_test.go`
 
-**Consome:** `objectState`, `decodeBatch`, `finishDevices` e `streamPipeWire`
+**Consome:** `objectState`, `decodeBatch`, `finishDevices` e `streamCommand`
 
-**Produz:** `Update` e `Watch(ctx context.Context, lang language.Tag) <-chan Update`
+**Produz:** `Update`, `Watch(ctx context.Context, lang language.Tag) <-chan Update` e `streamPipeWire`, que fica em `pipewire.go` por ser o processo do PipeWire
 
 Todos os testes usam `synctest` e um `streamFunc` falso, que envia lotes em momentos definidos e conta quantas vezes foi aberto.
 
-- [ ] Escrever `TestWatchUpdates`:
+- [x] Escrever `TestWatchUpdates`:
   - a primeira lista chega 100 ms após o primeiro lote, com nomes e ordem de `finishDevices`;
   - três volumes em 50 ms geram uma só atualização, com o último;
   - volumes a cada 30 ms por 1 segundo geram atualizações durante a sequência, e a última traz o último volume;
   - um lote só com `Client` e um lote que repete o mesmo estado não geram atualização;
   - sem leitura do canal, três mudanças espaçadas deixam só a mais nova para ler.
-- [ ] Escrever `TestWatchTransientState`: um nome repetido corrigido após 500 ms não gera falha. Sem correção, `ErrInvalidResponse` chega 1 segundo depois da interpretação que falhou.
-- [ ] Escrever `TestWatchFailures`:
+- [x] Escrever `TestWatchTransientState`: um nome repetido corrigido após 500 ms não gera falha. Sem correção, `ErrInvalidResponse` chega 1 segundo depois da interpretação que falhou.
+- [x] Escrever `TestWatchFailures`:
   - sem nenhum lote, `ErrTimeout` chega em 4 segundos;
   - uma hora de silêncio depois da primeira lista não gera atualização nem abre outro processo;
   - um lote `{}` gera `ErrInvalidResponse` na hora;
   - cada falha da `stream` é entregue com `Devices` nil, e a próxima abertura ocorre 2 segundos depois;
   - duas falhas seguidas com causas diferentes entregam as duas;
   - depois da recuperação, a lista é enviada mesmo que seja igual à anterior, sem objetos da sessão que caiu.
-- [ ] Escrever `TestWatchStops`: o canal fecha após o cancelamento durante a primeira lista, com lista entregue, sem leitura do canal e durante a espera de 2 segundos. Ele só fecha depois que a `stream` retorna, e nenhuma falha é entregue por causa do cancelamento.
-- [ ] Rodar `go test ./internal/audio` e confirmar a falha por `watch` não existir.
-- [ ] Implementar `watch.go`, com uma função para o ciclo de tentativas e outra para uma sessão.
-- [ ] Rodar `go test -race ./internal/audio` e confirmar que passa.
-- [ ] Commit: `feat: Informa mudanças nos dispositivos de áudio`
+- [x] Escrever `TestWatchStops`: o canal fecha após o cancelamento durante a primeira lista, com lista entregue, sem leitura do canal e durante a espera de 2 segundos. Ele só fecha depois que a `stream` retorna, e nenhuma falha é entregue por causa do cancelamento.
+- [x] Rodar `go test ./internal/audio` e confirmar a falha por `watch` não existir.
+- [x] Implementar `watch.go`, com uma função para o ciclo de tentativas e outra para uma sessão.
+- [x] Rodar `go test -race ./internal/audio` e confirmar que passa.
+- [x] Commit: `feat: Informa mudanças nos dispositivos de áudio`
 
 ## Task 4: tela ao vivo
 

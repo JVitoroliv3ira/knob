@@ -22,6 +22,12 @@ func dumpPipeWire(ctx context.Context) ([]byte, error) {
 	return runCommand(ctx, "pw-dump", "--no-colors")
 }
 
+// streamPipeWire sends the object batches of the PipeWire session, starting
+// with its current state, until ctx ends or the stream fails. It is read-only.
+func streamPipeWire(ctx context.Context, batches chan<- []byte) error {
+	return streamCommand(ctx, batches, "pw-dump", "--monitor", "--no-colors")
+}
+
 // streamCommand runs a read-only command and sends each JSON value of its
 // output as a batch. The stream is expected to run as long as the command
 // does, so any end of it is an error, even with status 0. Canceling ctx stops
