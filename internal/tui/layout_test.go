@@ -102,33 +102,24 @@ func TestComposeScreen(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			lines := strings.Split(composeScreen(size{tt.width, tt.height}, tt.r), "\n")
-
-			if len(lines) != tt.height {
-				t.Fatalf("got %d lines, want %d", len(lines), tt.height)
-			}
-			for i, line := range lines {
-				if w := lipgloss.Width(line); w > tt.width {
-					t.Errorf("line %d width = %d, want <= %d", i+1, w, tt.width)
-				}
-			}
-
-			pad := spaces(tt.left)
-			want := make([]string, tt.height)
-			want[0] = " Knob"
-			want[2] = pad + "[Outputs]   Inputs"
-			for i, line := range tt.wantContent {
-				want[4+i] = pad + line
-			}
-			want[tt.height-1] = " tab switch · t theme · q quit"
-
-			for i := range want {
-				if lines[i] != want[i] {
-					t.Errorf("line %d = %q, want %q", i+1, lines[i], want[i])
-				}
-			}
+			got := strings.Split(composeScreen(size{tt.width, tt.height}, tt.r), "\n")
+			checkLines(t, got, wantScreen(tt.height, tt.left, tt.wantContent), tt.width)
 		})
 	}
+}
+
+// wantScreen spells out the rows of a screen whose block starts at column
+// left: name, tabs, content and footer in place, every other row empty.
+func wantScreen(height, left int, content []string) []string {
+	pad := spaces(left)
+	want := make([]string, height)
+	want[nameRow] = " Knob"
+	want[tabsRow] = pad + "[Outputs]   Inputs"
+	for i, line := range content {
+		want[contentRow+i] = pad + line
+	}
+	want[height-1] = " tab switch · t theme · q quit"
+	return want
 }
 
 func TestComposeNotice(t *testing.T) {
@@ -150,18 +141,25 @@ func TestComposeNotice(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			lines := strings.Split(composeNotice(size{tt.width, tt.height}, notice), "\n")
-			if len(lines) != tt.height {
-				t.Fatalf("got %d lines, want %d", len(lines), tt.height)
-			}
-			for i, line := range lines {
-				if w := lipgloss.Width(line); w > tt.width {
-					t.Errorf("line %d width = %d, want <= %d", i+1, w, tt.width)
-				}
-				if i < len(tt.want) && line != tt.want[i] {
-					t.Errorf("line %d = %q, want %q", i+1, line, tt.want[i])
-				}
-			}
+			got := strings.Split(composeNotice(size{tt.width, tt.height}, notice), "\n")
+			checkLines(t, got, tt.want, tt.width)
 		})
+	}
+}
+
+// checkLines fails when got and want differ in rows, when a row differs, or
+// when a row is wider than width.
+func checkLines(t *testing.T, got, want []string, width int) {
+	t.Helper()
+	if len(got) != len(want) {
+		t.Fatalf("got %d lines, want %d", len(got), len(want))
+	}
+	for i := range want {
+		if w := lipgloss.Width(got[i]); w > width {
+			t.Errorf("line %d width = %d, want <= %d", i+1, w, width)
+		}
+		if got[i] != want[i] {
+			t.Errorf("line %d = %q, want %q", i+1, got[i], want[i])
+		}
 	}
 }

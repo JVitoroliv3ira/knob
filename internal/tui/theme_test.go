@@ -51,9 +51,12 @@ func TestThemeVariant(t *testing.T) {
 }
 
 // relativeLuminance and contrast follow the WCAG 2 definitions.
-func relativeLuminance(hex string) float64 {
+func relativeLuminance(t *testing.T, hex string) float64 {
+	t.Helper()
 	var r, g, b uint8
-	fmt.Sscanf(hex, "#%02x%02x%02x", &r, &g, &b)
+	if _, err := fmt.Sscanf(hex, "#%02x%02x%02x", &r, &g, &b); err != nil {
+		t.Fatalf("parse color %q: %v", hex, err)
+	}
 	linear := func(c uint8) float64 {
 		v := float64(c) / 255
 		if v <= 0.03928 {
@@ -64,8 +67,9 @@ func relativeLuminance(hex string) float64 {
 	return 0.2126*linear(r) + 0.7152*linear(g) + 0.0722*linear(b)
 }
 
-func contrast(a, b string) float64 {
-	la, lb := relativeLuminance(a), relativeLuminance(b)
+func contrast(t *testing.T, a, b string) float64 {
+	t.Helper()
+	la, lb := relativeLuminance(t, a), relativeLuminance(t, b)
 	if la < lb {
 		la, lb = lb, la
 	}
@@ -90,7 +94,7 @@ func TestPaletteContrast(t *testing.T) {
 				"accent":    p.accent,
 				"secondary": p.secondary,
 			} {
-				if got := contrast(fg, p.background); got < minContrast {
+				if got := contrast(t, fg, p.background); got < minContrast {
 					t.Errorf("%s contrast = %.2f, want at least %.1f", role, got, minContrast)
 				}
 			}

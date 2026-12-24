@@ -74,9 +74,9 @@ Cada task termina em um commit que inclui seus checkboxes marcados. Todos os arq
 
 **Produz:** `New() tea.Model`, sem mudança na assinatura
 
-- [ ] Criar em `model_test.go` a função auxiliar `send(m tea.Model, msgs ...tea.Msg) tea.Model`, que aplica as mensagens em ordem. Mover `TestViewShowsNameAndQuitShortcut` para `view_test.go`, enviando antes `tea.WindowSizeMsg{Width: 80, Height: 24}`: a tela agora depende do tamanho (RF-005).
-- [ ] Ampliar `TestQuitKeys` com `q` e `Ctrl+C` em 80×24 e com o aviso na tela, em 59×15.
-- [ ] Escrever `TestTabs` em 80×24, verificando a aba entre colchetes e o texto provisório:
+- [x] Criar em `model_test.go` a função auxiliar `send(m tea.Model, msgs ...tea.Msg) tea.Model`, que aplica as mensagens em ordem. Mover `TestViewShowsNameAndQuitShortcut` para `view_test.go`, enviando antes `tea.WindowSizeMsg{Width: 80, Height: 24}`: a tela agora depende do tamanho (RF-005).
+- [x] Ampliar `TestQuitKeys` com `q` e `Ctrl+C` em 80×24 e com o aviso na tela, em 59×15.
+- [x] Escrever `TestTabs` em 80×24, verificando a aba entre colchetes e o texto provisório:
 
 | Teclas | Aba ativa | Texto |
 | --- | --- | --- |
@@ -85,14 +85,14 @@ Cada task termina em um commit que inclui seus checkboxes marcados. Todos os arq
 | `Tab`, `Tab` | `[Outputs]` | `Outputs will be listed here` |
 | `h`, `j`, `k`, `l` | `[Outputs]` | `Outputs will be listed here` |
 
-- [ ] Escrever `TestSizeNotice`:
+- [x] Escrever `TestSizeNotice`:
   - 59×15 e 60×14 mostram `Terminal too small`, `Resize to at least 60×15` e o tamanho atual, como `Current size: 59×15`, e não mostram `Knob`;
   - passar de 59×15 para 50×12 atualiza para `Current size: 50×12`;
   - em 10×2, a tela tem até 2 linhas de até 10 colunas;
   - `Tab` durante o aviso não muda a aba ao voltar para 60×15;
   - `Inputs` ativa antes do aviso continua ativa depois dele;
   - `t` durante o aviso troca o fundo na hora e mantém a troca ao voltar para 60×15.
-- [ ] Escrever `TestViewColors`, com `tea.ColorProfileMsg` e verificando `BackgroundColor`, `ForegroundColor` e atalhos em 80×24 e em 59×15:
+- [x] Escrever `TestViewColors`, com `tea.ColorProfileMsg` e verificando `BackgroundColor`, `ForegroundColor` e atalhos em 80×24 e em 59×15:
 
 | Cenário | Fundo | Texto | Atalhos em 80×24 | Atalhos em 59×15 |
 | --- | --- | --- | --- | --- |
@@ -103,14 +103,14 @@ Cada task termina em um commit que inclui seus checkboxes marcados. Todos os arq
 | `ANSI` com fundo branco | `#FAF9FB` | `#26242C` | `tab switch · t theme · q quit` | `t theme · q quit` |
 | `TrueColor` com `t` | `#FAF9FB` | `#26242C` | `tab switch · t theme · q quit` | `t theme · q quit` |
 
-- [ ] Nos três cenários sem cores, verificar também que o conteúdo não tem sequência de cor (`38;` nem `48;`).
-- [ ] Escrever `TestViewBeforeSize`: sem `tea.WindowSizeMsg`, o conteúdo é vazio e `AltScreen` é `true`.
-- [ ] Escrever `TestInitRequestsBackground`: o comando devolvido por `New().Init()` gera a mesma mensagem que `tea.RequestBackgroundColor()`.
-- [ ] Rodar `go test ./internal/tui` e confirmar que os cenários novos falham.
-- [ ] Implementar `newStyles`, o `Update` e a `View`. O nome e a aba ativa usam destaque com negrito. A aba inativa, o texto provisório e os atalhos usam o secundário. No aviso, o título usa destaque com negrito, e as medidas usam o texto principal. `Update` delega as teclas a uma função própria.
-- [ ] Rodar `go mod tidy` e confirmar com `git diff go.mod go.sum` que só `colorprofile` mudou, de indireta para direta.
-- [ ] Rodar `go test ./...` e confirmar que passa.
-- [ ] Commit: `feat: Adiciona abas, tema e aviso de tamanho à tela`
+- [x] Nos três cenários sem cores, verificar também que o conteúdo não tem sequência de cor (`38;` nem `48;`).
+- [x] Escrever `TestViewBeforeSize`: sem `tea.WindowSizeMsg`, o conteúdo é vazio e `AltScreen` é `true`.
+- [x] Escrever `TestInitRequestsBackground`: o comando devolvido por `New().Init()` gera a mesma mensagem que `tea.RequestBackgroundColor()`.
+- [x] Rodar `go test ./internal/tui` e confirmar que os cenários novos falham.
+- [x] Implementar `newStyles`, o `Update` e a `View`. O nome e a aba ativa usam destaque com negrito. A aba inativa, o texto provisório e os atalhos usam o secundário. No aviso, o título usa destaque com negrito, e as medidas usam o texto principal. `Update` delega as teclas a uma função própria.
+- [x] Rodar `go mod tidy` e confirmar com `git diff go.mod go.sum` que só `colorprofile` mudou, de indireta para direta.
+- [x] Rodar `go test ./...` e confirmar que passa.
+- [x] Commit: `feat: Adiciona abas, tema e aviso de tamanho à tela`
 
 ## Task 4: verificação e conclusão
 
