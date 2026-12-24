@@ -56,7 +56,10 @@ O mínimo é de 60×15. Abaixo dele, `composeNotice` substitui a tela pelo aviso
 
 ## Alterações em andamento
 
-- `h` e `l` mudam o volume, ou o ganho na aba `Inputs`, do dispositivo selecionado no momento do toque. `m` faz o mesmo com o mudo. O estado é guardado por ID, então a seleção e a aba podem mudar sem desviar a alteração.
+- `h` e `l` mudam o volume, ou o ganho na aba `Inputs`, do dispositivo selecionado no momento do toque. `m` faz o mesmo com o mudo, e `d` torna o dispositivo o padrão da sua direção. O estado é guardado por ID, então a seleção e a aba podem mudar sem desviar a alteração.
+- Mudo e padrão usam `request[T]` (`request.go`): um valor desejado, um valor enviado e um número de comando. O que muda é só a chave: o mudo guarda um `bool`, e o padrão, o ID do dispositivo. O padrão tem um pedido por direção, então saída e entrada andam juntas.
+- O padrão tem uma regra a mais: uma troca em andamento decide o que `d` faz. Se o dispositivo desejado já é o alvo, `d` não faz nada, e a linha de ações também esconde `d default`. Um dispositivo removido é tratado assim: o desejado que a lista perdeu é descartado, e vale o enviado. Se o enviado some e nada mais é desejado, a alteração termina.
+- A confirmação do padrão é a marca `default` da lista no dispositivo enviado. Um sistema que mantém outro padrão termina pelo prazo de 1 segundo, e isso não é falha.
 - O mudo tem outra regra: cada `m` inverte o estado desejado (`wanted`), e o comando envia sempre o estado final, nunca uma inversão. Um `m` depois de o comando terminar, mas antes da confirmação, envia o novo estado na hora. Volume e mudo do mesmo dispositivo têm mapas separados, então um não espera o outro.
 - Cada dispositivo tem no máximo um comando por vez. Os toques seguintes acumulam pontos em `pending`, e o `target` é o volume esperado depois de todos. `fitDelta` aplica os limites sobre `target`, para que a ordem dos toques conte.
 - Quando o comando termina, a alteração espera o sistema mostrar outro volume na lista, e não o valor exato, porque alguns aparelhos arredondam. Se a lista já tiver mudado, os pontos restantes seguem na hora. Senão, esperam `confirmWait` (1 segundo) e seguem assim mesmo. Os pontos são recalculados sobre o volume confirmado.
@@ -88,6 +91,7 @@ O mínimo é de 60×15. Abaixo dele, `composeNotice` substitui a tela pelo aviso
 | `j`, `k` | Move a seleção | Com dispositivos listados, fora do aviso |
 | `h`, `l` | Diminui ou aumenta o volume ou o ganho em 5 pontos | Com lista na tela, sem `Updates paused`, com volume conhecido e fora do aviso de tamanho |
 | `m` | Silencia ou reativa | Com lista na tela, sem `Updates paused`, com mudo conhecido e fora do aviso de tamanho |
+| `d` | Torna o dispositivo o padrão da sua direção | Com lista na tela, sem `Updates paused`, fora do aviso de tamanho, e quando o dispositivo ainda não é o padrão |
 | `t` | Alterna o tema | Sempre, com cores |
 | `q`, `Ctrl+C` | Sair | Sempre |
 

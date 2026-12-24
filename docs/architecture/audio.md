@@ -58,6 +58,7 @@ Um novo backend substitui o processo e a decodificação, e produz a mesma lista
 - Código de saída diferente de zero vira `ErrRefused`, com a causa do stderr. Ferramenta ausente continua `ErrToolNotFound`, e prazo vencido vira `ErrTimeout`.
 - `commandError` recebe o erro que classifica a falha, então a leitura usa `ErrServiceUnavailable` e a alteração, `ErrRefused`.
 - `SetMuted` pede o estado final, `1` ou `0`, e não uma inversão. Assim, uma mudança feita por outro programa no mesmo instante não é desfeita por engano. Ela não mexe no volume.
+- `SetDefault` usa `set-default-sink` ou `set-default-source`. O pedido grava a preferência do sistema, e não só do Knob, então a escolha vale depois que o Knob fecha. Um nome que não existe é recusado e vira falha.
 
 ## Idioma da ordenação
 

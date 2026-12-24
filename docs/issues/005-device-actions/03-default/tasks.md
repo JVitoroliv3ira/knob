@@ -94,13 +94,13 @@ Os cenários usam as saídas A, padrão, B e C, e as entradas X, padrão, e Y.
 
 **Arquivos:** `README.md`, `docs/architecture/audio.md`, `tui.md`, `status.md`
 
-- [ ] Atualizar o `README.md` e a arquitetura com `d`, `SetDefault` e `request[T]`.
-- [ ] Rodar `make check` e confirmar o código 0. Conferir com `go doc -all ./internal/audio` que nada exportado cita o backend (CA-007).
+- [x] Atualizar o `README.md` e a arquitetura com `d`, `SetDefault` e `request[T]`.
+- [x] Rodar `make check` e confirmar o código 0. Conferir com `go doc -all ./internal/audio` que nada exportado cita o backend (CA-007).
 - [ ] Pedir autorização para o CA-006, avisando que o som dos programas abertos pode mudar de aparelho. Só com ela:
   - anotar a saída de `pw-metadata -n default`, inclusive quais chaves `default.configured.audio.*` existem, e os volumes e mudos;
   - trocar a saída e a entrada padrão, fechar o Knob e confirmar com `pactl get-default-sink` e `get-default-source` que a escolha continua;
   - confirmar que volumes e mudos foram mantidos;
   - restaurar cada direção pela preferência anotada. Se não havia preferência, usar `pactl set-default-sink @NONE@` ou `pactl set-default-source @NONE@`;
   - conferir de novo com `pw-metadata -n default`.
-- [ ] Escrever `status.md` com os critérios atendidos, desvios e pendências. Sem autorização, registrar o CA-006 como não verificado.
-- [ ] Commit: `docs: Conclui dispositivo padrão`
+- [x] Escrever `status.md` com os critérios atendidos, desvios e pendências. Sem autorização, registrar o CA-006 como não verificado.
+- [x] Commit: `docs: Conclui dispositivo padrão`

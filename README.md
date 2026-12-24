@@ -12,7 +12,8 @@ O Knob abre em tela cheia, com as abas `Outputs` e `Inputs`. Cada aba lista os d
 - `Tab` alterna entre as abas.
 - `h` e `l` mudam em 5 pontos o volume da saída ou o ganho da entrada selecionada, com limite de 0% e 150%. A tela mostra o valor depois que o sistema confirma a mudança, em até 1 segundo. Segurar a tecla envia todos os toques, respeitando o limite.
 - `m` silencia o dispositivo selecionado, ou o reativa se ele já estiver mudo. A tela mostra o estado depois que o sistema confirma a mudança.
-- Se uma mudança falha, a primeira linha mostra `Could not change volume`, `Could not mute` ou `Could not unmute`, com a causa. A próxima tecla apaga o aviso.
+- `d` torna o dispositivo selecionado o padrão da sua aba, na saída ou na entrada. A escolha é gravada no sistema, e continua depois que o Knob fecha. A marca `default` só muda quando o sistema confirma a troca.
+- Se uma mudança falha, a primeira linha mostra `Could not change volume`, `Could not mute`, `Could not unmute` ou `Could not set default`, com a causa. A próxima tecla apaga o aviso.
 - `t` alterna entre o tema escuro e o claro. A versão inicial segue o fundo do terminal.
 - A tela precisa de pelo menos 60×15. Abaixo disso, um aviso pede o redimensionamento.
 - `NO_COLOR` desativa as cores. Nesse caso, `t` não faz nada.
