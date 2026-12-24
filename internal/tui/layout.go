@@ -1,0 +1,124 @@
+package tui
+
+import (
+	"strings"
+
+	"charm.land/lipgloss/v2"
+)
+
+const (
+	minWidth  = 60
+	minHeight = 15
+
+	// maxBlock is the widest centered block; wider terminals keep it centered.
+	maxBlock = 72
+	// margin is the empty column kept on each side of the screen.
+	margin = 1
+
+	// Rows are zero-based. The content starts two rows below the tabs.
+	nameRow    = 0
+	tabsRow    = 2
+	contentRow = 4
+	// contentSpare counts the rows reserved below the content: an empty row
+	// and the footer row.
+	contentSpare = 2
+)
+
+// size is the terminal size reported by Bubble Tea. The zero value means
+// the terminal has not reported it yet.
+type size struct{ width, height int }
+
+func (s size) known() bool { return s.width > 0 && s.height > 0 }
+
+// fits reports whether the screen is large enough to show its regions.
+func (s size) fits() bool { return s.width >= minWidth && s.height >= minHeight }
+
+// block is a horizontal span: its first column and its width.
+type block struct{ left, width int }
+
+// centralBlock places the widest block that keeps one column of margin on
+// each side, and centers it. Odd spare columns round down on the left.
+func centralBlock(width int) block {
+	w := max(0, min(maxBlock, width-2*margin))
+	return block{left: (width - w) / 2, width: w}
+}
+
+// regions holds the texts of the screen, already styled or plain.
+type regions struct{ name, tabs, content, footer string }
+
+// composeScreen places the regions in rows. The name and footer sit at the
+// left margin, while the tabs and content share the central block. The
+// content is cut to the rows left between the tabs and the footer.
+func composeScreen(s size, r regions) string {
+	if s.width <= 0 || s.height <= 0 {
+		return ""
+	}
+
+	b := centralBlock(s.width)
+	rows := make([]string, s.height)
+	set := func(row int, text string) {
+		if row < len(rows) {
+			rows[row] = text
+		}
+	}
+
+	set(nameRow, strings.Repeat(" ", margin)+truncate(r.name, s.width-margin))
+	set(tabsRow, inBlock(b, r.tabs))
+	for i, line := range contentLines(r.content, s.height) {
+		set(contentRow+i, inBlock(b, line))
+	}
+	// The footer is set last, so it wins on terminals too short for the
+	// rows above it.
+	set(s.height-1, strings.Repeat(" ", margin)+truncate(r.footer, s.width-margin))
+
+	return strings.Join(rows, "\n")
+}
+
+// contentLines returns the lines that fit between the content row and the
+// footer, dropping the rest.
+func contentLines(content string, height int) []string {
+	n := height - contentRow - contentSpare
+	if n <= 0 {
+		return nil
+	}
+	lines := strings.Split(content, "\n")
+	if len(lines) > n {
+		lines = lines[:n]
+	}
+	return lines
+}
+
+// composeNotice centers each line on its own row, with the block of lines
+// centered vertically. Lines wider than the terminal are cut.
+func composeNotice(s size, lines []string) string {
+	if s.width <= 0 || s.height <= 0 {
+		return ""
+	}
+
+	top := max(0, (s.height-len(lines))/2)
+	rows := make([]string, s.height)
+	for i, line := range lines {
+		row := top + i
+		if row >= s.height {
+			break
+		}
+		left := max(0, (s.width-lipgloss.Width(line))/2)
+		rows[row] = truncate(strings.Repeat(" ", left)+line, s.width)
+	}
+
+	return strings.Join(rows, "\n")
+}
+
+// inBlock places text at the left edge of the block, cut to its width.
+func inBlock(b block, text string) string {
+	return strings.Repeat(" ", b.left) + truncate(text, b.width)
+}
+
+// truncate cuts each line of text to width columns, measured as shown on the
+// terminal. A zero width would mean "no limit" to Lip Gloss, so it yields "".
+func truncate(text string, width int) string {
+	if width <= 0 {
+		return ""
+	}
+	return lipgloss.NewStyle().MaxWidth(width).Render(text)
+}

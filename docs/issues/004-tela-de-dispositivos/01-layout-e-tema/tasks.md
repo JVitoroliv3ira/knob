@@ -10,8 +10,8 @@ Cada task termina em um commit que inclui seus checkboxes marcados. Todos os arq
 
 **Produz:** `size`, `block`, `regions`, `centralBlock`, `composeScreen` e `composeNotice`
 
-- [ ] Escrever `TestSizeFits`: 60×15 e 120×40 cabem; 59×15 e 60×14 não cabem. `size{}` não é conhecido, e 1×1 é.
-- [ ] Escrever `TestCentralBlock`:
+- [x] Escrever `TestSizeFits`: 60×15 e 120×40 cabem; 59×15 e 60×14 não cabem. `size{}` não é conhecido, e 1×1 é.
+- [x] Escrever `TestCentralBlock`:
 
 | Largura | Início | Largura do bloco |
 | --- | --- | --- |
@@ -21,13 +21,13 @@ Cada task termina em um commit que inclui seus checkboxes marcados. Todos os arq
 | 80 | 4 | 72 |
 | 120 | 24 | 72 |
 
-- [ ] Escrever `TestComposeScreen` com textos sem estilo, em 60×15, 80×24 e 120×40. Em todos os tamanhos:
+- [x] Escrever `TestComposeScreen` com textos sem estilo, em 60×15, 80×24 e 120×40. Em todos os tamanhos:
   - há exatamente `height` linhas, e nenhuma passa de `width` (medida com `lipgloss.Width`);
   - o nome está na linha 1 e o rodapé na última, ambos após uma coluna de margem;
   - as abas estão na linha 3 e o conteúdo começa na 5, ambos no início do bloco central;
   - as linhas 2, 4 e a penúltima estão vazias.
-- [ ] Acrescentar à tabela um conteúdo com 100 linhas de 200 colunas em 60×15: aparecem 9 linhas de 58 colunas, e o rodapé continua na última.
-- [ ] Escrever `TestComposeNotice` com `[]string{"Terminal too small", "Resize to at least 60×15"}`:
+- [x] Acrescentar à tabela um conteúdo com 100 linhas de 200 colunas em 60×15: aparecem 9 linhas de 58 colunas, e o rodapé continua na última.
+- [x] Escrever `TestComposeNotice` com `[]string{"Terminal too small", "Resize to at least 60×15"}`:
 
 | Tamanho | Resultado |
 | --- | --- |
@@ -36,10 +36,10 @@ Cada task termina em um commit que inclui seus checkboxes marcados. Todos os arq
 | 10×1 | Só `Terminal t` |
 | 1×1 | Só `T` |
 
-- [ ] Rodar `go test ./internal/tui` e confirmar a falha por `composeScreen` não existir.
-- [ ] Implementar `layout.go`. O corte usa `MaxWidth` do Lip Gloss, que respeita estilos e largura exibida. Espaços livres ímpares arredondam para baixo.
-- [ ] Rodar `go test ./internal/tui` e confirmar que passa.
-- [ ] Commit: `feat: Adiciona cálculo do layout`
+- [x] Rodar `go test ./internal/tui` e confirmar a falha por `composeScreen` não existir.
+- [x] Implementar `layout.go`. O corte usa `MaxWidth` do Lip Gloss, que respeita estilos e largura exibida. Espaços livres ímpares arredondam para baixo.
+- [x] Rodar `go test ./internal/tui` e confirmar que passa.
+- [x] Commit: `feat: Adiciona cálculo do layout`
 
 ## Task 2: tema
 
