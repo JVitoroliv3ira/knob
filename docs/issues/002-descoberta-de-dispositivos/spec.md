@@ -14,7 +14,7 @@ A camada de áudio devolve, em uma consulta, todos os dispositivos de entrada e 
 
 ### Dispositivos
 
-- **RF-001:** a consulta devolve os dispositivos de entrada e de saída que os aplicativos podem usar, inclusive os virtuais. Monitores, que são entradas que capturam o som de uma saída, ficam de fora.
+- **RF-001:** a consulta devolve os dispositivos de entrada e de saída que os aplicativos podem usar, inclusive os virtuais. Monitores, que são entradas que capturam o som de uma saída, ficam de fora. Exceção desde a entrega 004/02: os nós de loopback do Bluetooth (`bluez5.loopback`), incluindo o microfone do fone, ficam de fora (ver [camada de áudio](../../architecture/audio.md#dispositivos)).
 - **RF-002:** cada dispositivo tem os dados abaixo.
 
 | Dado | Conteúdo |

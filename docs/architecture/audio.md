@@ -22,7 +22,7 @@
 ## Dispositivos
 
 - Um dispositivo é um nó de áudio que o usuário escolhe: saída, entrada ou virtual. Monitores ficam de fora.
-- O fluxo de loopback que o Bluetooth cria entre o fone e o sistema (`bluez5.loopback` verdadeiro) é uma rota interna, não um dispositivo. Fica de fora, para não aparecer como um segundo microfone do mesmo fone. Outros fluxos de loopback não são afetados.
+- Os nós que o Bluetooth cria para um fone (`bluez5.loopback` verdadeiro) ficam de fora. Isso inclui o microfone do fone, que é a única entrada pública dele: a consulta não o lista. Foi uma decisão do usuário na entrega 004/02, que contraria a RF-001 da 002. Outros fluxos de loopback não são afetados.
 
 ## Consulta de dispositivos
 
