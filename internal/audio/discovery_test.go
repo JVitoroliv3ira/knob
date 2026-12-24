@@ -7,6 +7,8 @@ import (
 	"testing"
 	"testing/synctest"
 	"time"
+
+	"golang.org/x/text/language"
 )
 
 func endpointFor(id, name string, direction Direction, port string) endpoint {
@@ -97,7 +99,7 @@ func TestFinishDevices(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := finishDevices(tt.endpoints)
+			got := finishDevices(tt.endpoints, language.Tag{})
 			if !reflect.DeepEqual(got, tt.want) {
 				t.Fatalf("finishDevices() = %+v, want %+v", got, tt.want)
 			}
@@ -128,7 +130,7 @@ func TestListDevices(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			devices, err := listDevices(t.Context(), tt.query)
+			devices, err := listDevices(t.Context(), language.Tag{}, tt.query)
 			checkListDevices(t, devices, err, tt.wantCount, tt.wantErr)
 		})
 	}
@@ -164,7 +166,7 @@ func TestListDevicesStops(t *testing.T) {
 	t.Run("timeout after the query limit", func(t *testing.T) {
 		synctest.Test(t, func(t *testing.T) {
 			start := time.Now()
-			devices, err := listDevices(t.Context(), blocking)
+			devices, err := listDevices(t.Context(), language.Tag{}, blocking)
 			if !errors.Is(err, ErrTimeout) {
 				t.Fatalf("error = %v, want ErrTimeout", err)
 			}
@@ -182,7 +184,7 @@ func TestListDevicesStops(t *testing.T) {
 			ctx, cancel := context.WithCancel(t.Context())
 			done := make(chan error, 1)
 			go func() {
-				_, err := listDevices(ctx, blocking)
+				_, err := listDevices(ctx, language.Tag{}, blocking)
 				done <- err
 			}()
 			cancel()
@@ -191,4 +193,85 @@ func TestListDevicesStops(t *testing.T) {
 			}
 		})
 	})
+}
+
+func TestFinishDevicesLanguage(t *testing.T) {
+	tests := []struct {
+		name      string
+		lang      language.Tag
+		endpoints []endpoint
+		want      []Device
+	}{
+		{
+			name: "accent does not move the base letter",
+			endpoints: []endpoint{
+				endpointFor("output:z", "Zeta", Output, ""),
+				endpointFor("output:a", "Áudio interno", Output, ""),
+				endpointFor("output:s", "soundcore", Output, ""),
+			},
+			want: []Device{
+				{ID: "output:a", Name: "Áudio interno", Direction: Output},
+				{ID: "output:s", Name: "soundcore", Direction: Output},
+				{ID: "output:z", Name: "Zeta", Direction: Output},
+			},
+		},
+		{
+			name: "case does not change the position, ID breaks the tie",
+			endpoints: []endpoint{
+				endpointFor("output:b", "fone", Output, ""),
+				endpointFor("output:a", "Fone", Output, ""),
+			},
+			want: []Device{
+				{ID: "output:a", Name: "Fone", Direction: Output},
+				{ID: "output:b", Name: "fone", Direction: Output},
+			},
+		},
+		{
+			name: "outputs come before inputs",
+			endpoints: []endpoint{
+				endpointFor("input:a", "Áudio", Input, ""),
+				endpointFor("output:z", "Zeta", Output, ""),
+			},
+			want: []Device{
+				{ID: "output:z", Name: "Zeta", Direction: Output},
+				{ID: "input:a", Name: "Áudio", Direction: Input},
+			},
+		},
+		{
+			name:      "portuguese",
+			lang:      language.BrazilianPortuguese,
+			endpoints: []endpoint{endpointFor("output:z", "Zeta", Output, ""), endpointFor("output:o", "Öl", Output, "")},
+			want: []Device{
+				{ID: "output:o", Name: "Öl", Direction: Output},
+				{ID: "output:z", Name: "Zeta", Direction: Output},
+			},
+		},
+		{
+			name:      "swedish",
+			lang:      language.Swedish,
+			endpoints: []endpoint{endpointFor("output:z", "Zeta", Output, ""), endpointFor("output:o", "Öl", Output, "")},
+			want: []Device{
+				{ID: "output:z", Name: "Zeta", Direction: Output},
+				{ID: "output:o", Name: "Öl", Direction: Output},
+			},
+		},
+		{
+			name:      "zero value is portuguese",
+			lang:      language.Tag{},
+			endpoints: []endpoint{endpointFor("output:z", "Zeta", Output, ""), endpointFor("output:o", "Öl", Output, "")},
+			want: []Device{
+				{ID: "output:o", Name: "Öl", Direction: Output},
+				{ID: "output:z", Name: "Zeta", Direction: Output},
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := finishDevices(tt.endpoints, tt.lang)
+			if !reflect.DeepEqual(got, tt.want) {
+				t.Fatalf("finishDevices() = %+v, want %+v", got, tt.want)
+			}
+		})
+	}
 }

@@ -7,6 +7,8 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"golang.org/x/text/language"
 )
 
 const okValues = `"volume":1.0,"mute":false,"channelVolumes":[1.0,1.0]`
@@ -53,14 +55,14 @@ func TestDecodeDumpRealResponse(t *testing.T) {
 		t.Fatalf("decodeDump() error = %v", err)
 	}
 
-	got := finishDevices(endpoints)
+	got := finishDevices(endpoints, language.Tag{})
 	want := []Device{
+		{ID: "output:alsa_output.pci-0000_00_1f.3.analog-stereo", Name: "Áudio interno", Direction: Output, Volume: ptrInt(100), Default: ptrBool(false), Muted: ptrBool(false)},
 		{ID: "output:alsa_output.pci-0000_01_00.1.hdmi-stereo", Name: "HDA NVidia", Direction: Output, Volume: ptrInt(40), Default: ptrBool(false), Muted: ptrBool(false)},
 		{ID: "output:bluez_output.00_11_22_33_44_55.1", Name: "soundcore Space Q45", Direction: Output, Volume: ptrInt(87), Default: ptrBool(true), Muted: ptrBool(false)},
-		{ID: "output:alsa_output.pci-0000_00_1f.3.analog-stereo", Name: "Áudio interno", Direction: Output, Volume: ptrInt(100), Default: ptrBool(false), Muted: ptrBool(false)},
+		{ID: "input:alsa_input.pci-0000_00_1f.3.analog-stereo", Name: "Áudio interno", Direction: Input, Volume: ptrInt(100), Default: ptrBool(false), Muted: ptrBool(false)},
 		{ID: "input:alsa_input.usb-HP__Inc_HyperX_SoloCast-00.analog-stereo", Name: "HyperX SoloCast", Direction: Input, Volume: ptrInt(59), Default: ptrBool(true), Muted: ptrBool(false)},
 		{ID: "input:bluez_input.00:11:22:33:44:55", Name: "soundcore Space Q45", Direction: Input, Volume: ptrInt(100), Default: ptrBool(false), Muted: ptrBool(false)},
-		{ID: "input:alsa_input.pci-0000_00_1f.3.analog-stereo", Name: "Áudio interno", Direction: Input, Volume: ptrInt(100), Default: ptrBool(false), Muted: ptrBool(false)},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("devices = %+v\nwant %+v", got, want)

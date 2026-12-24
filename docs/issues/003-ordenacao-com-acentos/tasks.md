@@ -15,7 +15,7 @@ Cada task termina em um commit que inclui seus checkboxes marcados.
 - `finishDevices(endpoints []endpoint, lang language.Tag) []Device`
 - `ListDevices(ctx context.Context, lang language.Tag) ([]Device, error)`
 
-- [ ] Acrescentar um campo `lang language.Tag` a `TestFinishDevices` e os cenários:
+- [x] Acrescentar um campo `lang language.Tag` a `TestFinishDevices` e os cenários:
 
 | Cenário | Idioma | Entrada | Resultado |
 | --- | --- | --- | --- |
@@ -26,11 +26,11 @@ Cada task termina em um commit que inclui seus checkboxes marcados.
 | Sueco | sueco | Saídas `Zeta`, `Öl` | `Zeta`, `Öl` |
 | Padrão é português | valor zero | Saídas `Zeta`, `Öl` | `Öl`, `Zeta` |
 
-- [ ] Rodar `go test ./internal/audio` e confirmar a falha por `finishDevices` não aceitar o idioma.
-- [ ] `go get golang.org/x/text@v0.43.0` e implementar `newCollator`, `compareDevices` com o `Collator` e a nova assinatura de `finishDevices`, `listDevices` e `ListDevices`. Atualizar as chamadas existentes com o idioma padrão.
-- [ ] Atualizar `TestDecodeDumpRealResponse`: saídas `Áudio interno`, `HDA NVidia`, `soundcore Space Q45`; entradas `Áudio interno`, `HyperX SoloCast`, `soundcore Space Q45`.
-- [ ] Rodar `go test ./internal/audio` e confirmar que passa.
-- [ ] Commit: `feat: Ordena dispositivos pelas regras do idioma`
+- [x] Rodar `go test ./internal/audio` e confirmar a falha por `finishDevices` não aceitar o idioma.
+- [x] `go get golang.org/x/text@v0.43.0` e implementar `newCollator`, `compareDevices` com o `Collator` e a nova assinatura de `finishDevices`, `listDevices` e `ListDevices`. Atualizar as chamadas existentes com o idioma padrão.
+- [x] Atualizar `TestDecodeDumpRealResponse`: saídas `Áudio interno`, `HDA NVidia`, `soundcore Space Q45`; entradas `Áudio interno`, `HyperX SoloCast`, `soundcore Space Q45`.
+- [x] Rodar `go test ./internal/audio` e confirmar que passa.
+- [x] Commit: `feat: Ordena dispositivos pelas regras do idioma`
 
 ## Task 2: conclusão
 
