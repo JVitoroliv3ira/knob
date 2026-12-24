@@ -48,6 +48,16 @@ Um lote que não é array é falha na hora, porque os lotes seguintes não seria
 
 Um novo backend substitui o processo e a decodificação, e produz a mesma lista de `endpoint`.
 
+## Alterações
+
+`ChangeVolume` (`control.go`) soma pontos ao volume de um dispositivo, com `pactl`. Ela não limita o resultado: os limites ficam na interface, que sabe o volume mostrado.
+
+- O ID do dispositivo é `direção:nome`, montado por `deviceID`. `parseDeviceID` separa só o primeiro dois-pontos, porque o nome técnico pode ter outros (`pipewire_decode.go`, `device.go`).
+- `volumeArgs` monta `-- set-sink-volume <nome> +5%` ou `set-source-volume`. O `--` impede que um valor negativo seja lido como opção (`pactl.go`).
+- `runControl` executa o comando com `LC_ALL=C`, porque o `pactl` traduz as mensagens e a interface mostra a causa como está. Um prazo de 2 segundos (`controlTimeout`) limita a espera, e cancelar o contexto encerra o processo.
+- Código de saída diferente de zero vira `ErrRefused`, com a causa do stderr. Ferramenta ausente continua `ErrToolNotFound`, e prazo vencido vira `ErrTimeout`.
+- `commandError` recebe o erro que classifica a falha, então a leitura usa `ErrServiceUnavailable` e a alteração, `ErrRefused`.
+
 ## Idioma da ordenação
 
 `Watch` recebe o idioma como `language.Tag`. O valor zero significa português do Brasil. A ordem dos nomes segue as regras do idioma, via `golang.org/x/text/collate`, ignorando apenas a caixa. Acentos continuam valendo, porque um `Ö` sueco fica depois de `Z`. Quem consulta é quem escolhe o idioma: a camada de áudio não guarda nenhuma configuração.

@@ -30,7 +30,9 @@
 
 ## Tela
 
-A tela tem quatro regiões, de cima para baixo: nome na linha 1, abas na linha 3, conteúdo da linha 5 até a penúltima e rodapé na última. O nome e o rodapé ficam na margem esquerda. As abas e o conteúdo ficam em um bloco central de até 72 colunas, com uma coluna de margem. O conteúdo que não cabe é cortado.
+A tela tem cinco regiões, de cima para baixo: nome na linha 1, abas na linha 3, conteúdo da linha 5 até a antepenúltima, ações na penúltima e rodapé na última. O nome, as ações e o rodapé ficam na margem esquerda. As abas e o conteúdo ficam em um bloco central de até 72 colunas, com uma coluna de margem. O conteúdo que não cabe é cortado.
+
+A linha de ações mostra as teclas que funcionam no dispositivo selecionado, como `h/l volume` ou `h/l gain`, e fica vazia quando nenhuma funciona. A de navegação continua no rodapé.
 
 ## Tamanho mínimo
 
@@ -50,7 +52,17 @@ O mínimo é de 60×15. Abaixo dele, `composeNotice` substitui a tela pelo aviso
 - Com `ready`, cada aba recebe os seus dispositivos na ordem devolvida pela camada de áudio. As abas mostram a contagem, como `[Outputs 2]`. Uma aba sem dispositivos mostra `No output devices` ou `No input devices`. Uma aba vazia também conta como lista.
 - Uma falha com lista na tela liga `paused` e mantém o estado `ready`: as listas continuam, e a primeira linha mostra `Knob` e `Updates paused · reconnecting…` em Erro. Uma lista nova desliga o aviso. Sem lista, a falha leva a `failed`.
 - Com `failed`, a tela mostra o título, a orientação do erro, quando há uma conhecida, e a causa em até 3 linhas. O erro é reconhecido com `errors.Is`, nunca pelo texto. Outra falha troca a causa, e uma lista substitui a tela de falha.
-- `run` em `cmd/knob` cancela o contexto da camada de áudio ao sair e lê o canal até ele fechar, para que nenhum processo fique para trás.
+- `run` em `cmd/knob` cancela o watch ao sair, lê o canal até ele fechar e só então espera as alterações em andamento (`changes`). Elas não usam o contexto do watch, porque precisam terminar depois que ele para. Uma alteração pedida depois do encerramento é recusada.
+
+## Alterações em andamento
+
+- `h` e `l` mudam o volume, ou o ganho na aba `Inputs`, do dispositivo selecionado no momento do toque. O estado é guardado por ID, então a seleção e a aba podem mudar sem desviar a alteração.
+- Cada dispositivo tem no máximo um comando por vez. Os toques seguintes acumulam pontos em `pending`, e o `target` é o volume esperado depois de todos. `fitDelta` aplica os limites sobre `target`, para que a ordem dos toques conte.
+- Quando o comando termina, a alteração espera o sistema mostrar outro volume na lista, e não o valor exato, porque alguns aparelhos arredondam. Se a lista já tiver mudado, os pontos restantes seguem na hora. Senão, esperam `confirmWait` (1 segundo) e seguem assim mesmo. Os pontos são recalculados sobre o volume confirmado.
+- A tela mostra só o volume da lista, nunca o esperado.
+- Uma alteração some quando o dispositivo sai da lista, fica com volume desconhecido ou há `Updates paused` ou falha de atualização. Os pontos pendentes são descartados.
+- Falha do comando mostra `Could not change volume: <causa>` na primeira linha, em Erro, com a causa limpa e cortada com `…`. Se `Updates paused` também valer, só ele aparece. A próxima tecla apaga o aviso.
+- `volumeDoneMsg` e `volumeExpiredMsg` carregam o `seq` da alteração. Uma mensagem de um comando mais antigo é ignorada.
 
 ## Seleção e rolagem
 
@@ -73,7 +85,8 @@ O mínimo é de 60×15. Abaixo dele, `composeNotice` substitui a tela pelo aviso
 | --- | --- | --- |
 | `Tab` | Alterna a aba | Fora do aviso |
 | `j`, `k` | Move a seleção | Com dispositivos listados, fora do aviso |
+| `h`, `l` | Diminui ou aumenta o volume ou o ganho em 5 pontos | Com lista na tela, sem `Updates paused`, com volume conhecido e fora do aviso de tamanho |
 | `t` | Alterna o tema | Sempre, com cores |
 | `q`, `Ctrl+C` | Sair | Sempre |
 
-`h`/`l` não fazem nada. Não há teclas para o início ou o fim da lista.
+Não há teclas para o início ou o fim da lista.

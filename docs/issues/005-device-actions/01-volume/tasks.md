@@ -170,15 +170,15 @@ Os testes usam um `Actions` falso, que registra as chamadas e devolve o erro def
 
 **Arquivos:** `README.md`, `docs/architecture/overview.md`, `audio.md`, `tui.md`, `status.md`
 
-- [ ] Atualizar o `README.md`: `h`/`l`, limite de 150%, aviso de falha e o requisito do `pactl` com o `pipewire-pulse`, sem o qual só as ações falham.
-- [ ] Atualizar a arquitetura: `overview.md` com o `pactl`, no lugar de "somente leitura"; `audio.md` com `ChangeVolume`, o prazo e `ErrRefused`; `tui.md` com o rodapé, as teclas, a alteração em andamento e a falha.
-- [ ] Rodar `make check` e confirmar o código 0. Conferir com `go doc -all ./internal/audio` que nada exportado cita o backend (CA-009).
-- [ ] Rodar `make build` e abrir `./knob` com um `PATH` que tenha só o `pw-dump`: a lista aparece, e `l` mostra a falha, sem alterar o áudio.
+- [x] Atualizar o `README.md`: `h`/`l`, limite de 150%, aviso de falha e o requisito do `pactl` com o `pipewire-pulse`, sem o qual só as ações falham.
+- [x] Atualizar a arquitetura: `overview.md` com o `pactl`, no lugar de "somente leitura"; `audio.md` com `ChangeVolume`, o prazo e `ErrRefused`; `tui.md` com o rodapé, as teclas, a alteração em andamento e a falha.
+- [x] Rodar `make check` e confirmar o código 0. Conferir com `go doc -all ./internal/audio` que nada exportado cita o backend (CA-009).
+- [x] Rodar `make build` e abrir `./knob` com um `PATH` que tenha só o `pw-dump`: a lista aparece, e `l` mostra a falha, sem alterar o áudio.
 - [ ] Pedir autorização para o CA-008, dizendo quais dispositivos serão usados. Só com ela:
   - anotar volume por canal, mudo e padrão com `pactl get-sink-volume`, `get-source-volume`, `get-sink-mute`, `get-source-mute`, `get-default-sink` e `get-default-source`;
   - testar toques, tecla segurada, 0%, 150% e canais com volumes diferentes. Usar uma saída sem som tocando, nunca o fone em uso;
   - confirmar que balanço, mudo e padrão foram mantidos;
   - restaurar os valores brutos por canal e conferir com o anotado.
-- [ ] Sair com `q` logo depois de `l` e confirmar com `pgrep -a pactl` e `pgrep -a pw-dump` que nada sobrou.
-- [ ] Escrever `status.md` com os critérios atendidos, desvios e pendências. Sem autorização, registrar o CA-008 como não verificado.
-- [ ] Commit: `docs: Conclui volume e ganho`
+- [x] Sair com `q` logo depois de `l` e confirmar com `pgrep -a pactl` e `pgrep -a pw-dump` que nada sobrou.
+- [x] Escrever `status.md` com os critérios atendidos, desvios e pendências. Sem autorização, registrar o CA-008 como não verificado.
+- [x] Commit: `docs: Conclui volume e ganho`

@@ -10,6 +10,8 @@ O Knob abre em tela cheia, com as abas `Outputs` e `Inputs`. Cada aba lista os d
 - Se o serviço cai depois da primeira lista, a lista continua na tela com o aviso `Updates paused · reconnecting…`. O Knob tenta de novo sozinho, e a lista volta a se atualizar quando o serviço responde.
 - `j` e `k` movem a seleção de um dispositivo por vez. Cada aba guarda a sua seleção. Quando a lista não cabe na tela, ela rola e indica quantos dispositivos estão ocultos.
 - `Tab` alterna entre as abas.
+- `h` e `l` mudam em 5 pontos o volume da saída ou o ganho da entrada selecionada, com limite de 0% e 150%. A tela mostra o valor depois que o sistema confirma a mudança, em até 1 segundo. Segurar a tecla envia todos os toques, respeitando o limite.
+- Se a mudança falha, a primeira linha mostra `Could not change volume` e a causa. A próxima tecla apaga o aviso.
 - `t` alterna entre o tema escuro e o claro. A versão inicial segue o fundo do terminal.
 - A tela precisa de pelo menos 60×15. Abaixo disso, um aviso pede o redimensionamento.
 - `NO_COLOR` desativa as cores. Nesse caso, `t` não faz nada.
@@ -21,6 +23,7 @@ O Knob abre em tela cheia, com as abas `Outputs` e `Inputs`. Cada aba lista os d
 - [Go](https://go.dev/dl/) 1.26 ou superior.
 - [Make](https://www.gnu.org/software/make/).
 - Um serviço de áudio PipeWire, com o `pw-dump` no `PATH`. Sem ele, a lista não carrega e a tela mostra o motivo.
+- Para alterar volume, o `pactl` no `PATH`, com o `pipewire-pulse` ativo. Sem ele, a lista continua funcionando e só as alterações falham, com o nome da ferramenta no aviso.
 - Um compilador C, usado pelos testes com `-race`.
 
 ## Comandos
