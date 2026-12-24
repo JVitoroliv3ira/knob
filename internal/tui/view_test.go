@@ -58,10 +58,10 @@ func TestViewColors(t *testing.T) {
 		lightBG = "#FAF9FB"
 		lightFG = "#26242C"
 	)
-	t80 := "tab switch · t theme · q quit"
-	t59 := "t theme · q quit"
-	n80 := "tab switch · q quit"
-	n59 := "q quit"
+	t80 := "tab switch · t theme · i idiom · q quit"
+	t59 := "t theme · i idiom · q quit"
+	n80 := "tab switch · i idiom · q quit"
+	n59 := "i idiom · q quit"
 
 	tests := []struct {
 		name           string

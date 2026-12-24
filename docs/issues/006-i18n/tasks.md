@@ -156,19 +156,19 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 
 **Produz:** `WithSettingsErr`, `UnsavedLanguage`, `Actions.SaveLanguage`, `languageSavedMsg`, `actionLoadSettings`, `actionSaveLanguage`
 
-- [ ] Escrever `TestLanguageKey`:
+- [x] Escrever `TestLanguageKey`:
   - `i` troca `en` por `pt-BR` e de volta, e a tela troca de texto na hora, inclusive no aviso de tamanho 59×15;
   - a linha de atalhos mostra `i idiom` em todos os estados;
   - `i` com `Updates paused` e com a tela de falha troca o idioma;
   - a ordem das listas e a seleção de cada aba não mudam com a troca.
-- [ ] Escrever `TestLanguageSave`: cada `i` devolve um comando que chama `SaveLanguage` com o número do comando e o idioma. A mensagem de sucesso não muda nada. Uma mensagem de uma gravação anterior à última é ignorada. Com `i` seguido de `l`, a falha da gravação ainda aparece. Uma falha vira `Could not save language: <causa>` na primeira linha, e a próxima tecla a apaga (CA-007).
-- [ ] Escrever `TestUnsavedLanguage` como tabela: sem `i`, nada pendente; depois de `i`, o idioma e o número da gravação; depois da resposta, com sucesso ou falha, nada pendente; depois de dois `i` e só a primeira resposta, o segundo continua pendente.
-- [ ] Escrever `TestSettingsErrorNotice`: `WithSettingsErr` mostra `Could not read settings: <causa>` na primeira linha ao abrir, e a próxima tecla a apaga (RF-005). Com `Updates paused`, só a pausa aparece (RF-007). Em 60 colunas e em português, o começo da causa continua visível.
-- [ ] Rodar `go test ./internal/tui` e confirmar a falha.
-- [ ] Atualizar em `TestViewColors` os rodapés esperados, que ganham `i idiom` (RF-003).
-- [ ] Implementar. `i` troca `m.lang` e devolve o comando de gravação. O número sai de `m.commandSeq` e fica em `m.languageSeq`, com o qual a resposta é comparada. `m.languagePending` liga com `i` e desliga com essa resposta. `languageSavedMsg` com erro vira `actionFailure`.
-- [ ] Rodar `go test -race ./internal/tui` e confirmar que passa.
-- [ ] Commit: `feat: Troca o idioma com i`
+- [x] Escrever `TestLanguageSave`: cada `i` devolve um comando que chama `SaveLanguage` com o número do comando e o idioma. A mensagem de sucesso não muda nada. Uma mensagem de uma gravação anterior à última é ignorada. Com `i` seguido de `l`, a falha da gravação ainda aparece. Uma falha vira `Could not save language: <causa>` na primeira linha, e a próxima tecla a apaga (CA-007).
+- [x] Escrever `TestUnsavedLanguage` como tabela: sem `i`, nada pendente; depois de `i`, o idioma e o número da gravação; depois da resposta, com sucesso ou falha, nada pendente; depois de dois `i` e só a primeira resposta, o segundo continua pendente.
+- [x] Escrever `TestSettingsErrorNotice`: `WithSettingsErr` mostra `Could not read settings: <causa>` na primeira linha ao abrir, e a próxima tecla a apaga (RF-005). Com `Updates paused`, só a pausa aparece (RF-007). Em 60 colunas e em português, o começo da causa continua visível.
+- [x] Rodar `go test ./internal/tui` e confirmar a falha.
+- [x] Atualizar em `TestViewColors` os rodapés esperados, que ganham `i idiom` (RF-003).
+- [x] Implementar. `i` troca `m.lang` e devolve o comando de gravação. O número sai de `m.commandSeq` e fica em `m.languageSeq`, com o qual a resposta é comparada. `m.languagePending` liga com `i` e desliga com essa resposta. `languageSavedMsg` com erro vira `actionFailure`.
+- [x] Rodar `go test -race ./internal/tui` e confirmar que passa.
+- [x] Commit: `feat: Troca o idioma com i`
 
 ## Task 6: ligação em `cmd/knob`
 

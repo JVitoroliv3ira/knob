@@ -189,11 +189,11 @@ func TestTextsFitSmallestScreen(t *testing.T) {
 		notice       []string
 	}{
 		{name: "english", lang: i18n.English,
-			tabs: "[Outputs 3]   Inputs 2", footer: "j/k move · tab switch · t theme · q quit",
-			notice: []string{"Terminal too small", "Resize to at least 60×15", "Current size: 59×15", "t theme · q quit"}},
+			tabs: "[Outputs 3]   Inputs 2", footer: "j/k move · tab switch · t theme · i idiom · q quit",
+			notice: []string{"Terminal too small", "Resize to at least 60×15", "Current size: 59×15", "t theme · i idiom · q quit"}},
 		{name: "portuguese", lang: i18n.BrazilianPortuguese,
-			tabs: "[Saídas 3]   Entradas 2", footer: "j/k mover · tab alternar · t tema · q sair",
-			notice: []string{"Terminal muito pequeno", "Aumente para pelo menos 60×15", "Tamanho atual: 59×15", "t tema · q sair"}},
+			tabs: "[Saídas 3]   Entradas 2", footer: "j/k mover · tab alternar · t tema · i idioma · q sair",
+			notice: []string{"Terminal muito pequeno", "Aumente para pelo menos 60×15", "Tamanho atual: 59×15", "t tema · i idioma · q sair"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -226,4 +226,200 @@ func filledLines(content string) []string {
 		}
 	}
 	return filled
+}
+
+// fakeSaves records the languages asked to be saved, as "seq language", and
+// fails each one with err when it is set.
+type fakeSaves struct {
+	calls []string
+	err   error
+}
+
+func (f *fakeSaves) save(seq int, lang i18n.Language) error {
+	f.calls = append(f.calls, fmt.Sprintf("%d %s", seq, lang))
+	return f.err
+}
+
+// languageActions are the actions of a program where the audio changes work
+// and the language is saved by f.
+func languageActions(f *fakeSaves) Actions {
+	actions := (&fakeVolume{}).actions()
+	actions.SaveLanguage = f.save
+	return actions
+}
+
+func TestLanguageKey(t *testing.T) {
+	devices := updateMsg{Devices: twoTabDevices}
+	tests := []struct {
+		name   string
+		msgs   []tea.Msg
+		en, pt []string
+	}{
+		{name: "loading", msgs: []tea.Msg{resize(80, 24)},
+			en: []string{"Loading devices…", "i idiom"}, pt: []string{"Carregando dispositivos…", "i idioma"}},
+		{name: "list", msgs: []tea.Msg{resize(80, 24), devices},
+			en: []string{"[Outputs 3]", "i idiom"}, pt: []string{"[Saídas 3]", "i idioma"}},
+		{name: "paused", msgs: []tea.Msg{resize(80, 24), devices, updateMsg{Err: errors.New("boom")}},
+			en: []string{"Updates paused", "i idiom"}, pt: []string{"Atualizações pausadas", "i idioma"}},
+		{name: "failure", msgs: []tea.Msg{resize(80, 24), updateMsg{Err: errors.New("boom")}},
+			en: []string{"Could not read audio devices", "i idiom"}, pt: []string{"Não foi possível ler", "i idioma"}},
+		{name: "size notice", msgs: []tea.Msg{resize(59, 15)},
+			en: []string{"Terminal too small", "i idiom"}, pt: []string{"Terminal muito pequeno", "i idioma"}},
+	}
+	english, portuguese := languageTexts(t, "en"), languageTexts(t, "pt-BR")
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			m := send(New(noUpdates, languageActions(&fakeSaves{})), tt.msgs...)
+			checkTexts(t, m.View().Content, tt.en, portuguese)
+			m = send(m, key('i'))
+			checkTexts(t, m.View().Content, tt.pt, english)
+			m = send(m, key('i'))
+			checkTexts(t, m.View().Content, tt.en, portuguese)
+		})
+	}
+}
+
+// TestLanguageKeepsList checks that the language changes neither the order of
+// the devices nor the selection of each tab.
+func TestLanguageKeepsList(t *testing.T) {
+	devices := []audio.Device{output("Zeta", true), output("Áudio", false), input("Mic B", false), input("Mic A", true)}
+	m := send(New(noUpdates, languageActions(&fakeSaves{})), append(session(devices...), key('j'), key('i'))...)
+
+	content := m.View().Content
+	if got := selectedName(content); got != "Áudio" {
+		t.Errorf("selected output = %q, want %q", got, "Áudio")
+	}
+	if strings.Index(content, "Zeta") > strings.Index(content, "Áudio") {
+		t.Errorf("content = %q, want the devices in the order received", content)
+	}
+	if got := selectedName(send(m, tabKey).View().Content); got != "Mic A" {
+		t.Errorf("selected input = %q, want %q", got, "Mic A")
+	}
+}
+
+func TestLanguageSave(t *testing.T) {
+	f := &fakeSaves{}
+	m := send(New(noUpdates, languageActions(f)), session(output("Speakers", true))...)
+
+	m, saved := drive(m, key('i'))
+	before := m.View().Content
+	m = send(m, saved...)
+	if after := m.View().Content; after != before {
+		t.Errorf("content after the save = %q, want no change from %q", after, before)
+	}
+	m, _ = drive(m, key('m'))
+	drive(m, key('i'))
+
+	// The mute between them takes number 2.
+	if want := []string{"1 pt-BR", "3 en"}; !slices.Equal(f.calls, want) {
+		t.Errorf("saves = %q, want %q", f.calls, want)
+	}
+}
+
+func TestLanguageSaveFailure(t *testing.T) {
+	const notice = "Falha ao salvar o idioma: boom"
+	tests := []struct {
+		name string
+		// keys are pressed before the answer to the first key arrives, and
+		// later after it.
+		keys, later string
+		want        string
+	}{
+		{name: "failure is shown", keys: "i", want: " Knob  " + notice},
+		{name: "next key clears it", keys: "i", later: "j", want: " Knob"},
+		{name: "audio key before the answer", keys: "il", want: " Knob  " + notice},
+		{name: "answer to an older save is ignored", keys: "iii", want: " Knob"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			f := &fakeSaves{err: errors.New("boom")}
+			m := send(New(noUpdates, languageActions(f)), session(output("Speakers", true))...)
+			m, answer := drive(m, key(rune(tt.keys[0])))
+			for _, code := range tt.keys[1:] {
+				m = send(m, key(code))
+			}
+			m = send(m, answer...)
+			for _, code := range tt.later {
+				m = send(m, key(code))
+			}
+
+			content := m.View().Content
+			if got := screenLines(content)[0]; got != tt.want {
+				t.Errorf("first row = %q, want %q", got, tt.want)
+			}
+			if !strings.Contains(content, "[Saídas 1]") {
+				t.Errorf("content = %q, want the new language", content)
+			}
+		})
+	}
+}
+
+func TestSettingsErrorNotice(t *testing.T) {
+	cause := errors.New("permission denied: /home/someone/.config/knob/config.json")
+	paused := []tea.Msg{resize(80, 24), updateMsg{Devices: twoTabDevices}, updateMsg{Err: errors.New("lost")}}
+	tests := []struct {
+		name string
+		lang i18n.Language
+		msgs []tea.Msg
+		want string
+	}{
+		{name: "shown at the start", lang: i18n.English, msgs: []tea.Msg{resize(100, 24)},
+			want: " Knob  Could not read settings: permission denied: /home/someone/.config/knob/config.json"},
+		{name: "reason fits 60 columns", lang: i18n.BrazilianPortuguese, msgs: []tea.Msg{resize(60, 15)},
+			want: " Knob  Falha ao ler a configuração: permission denied: /hom…"},
+		{name: "next key clears it", lang: i18n.English, msgs: []tea.Msg{resize(80, 24), key('j')}, want: " Knob"},
+		{name: "pause comes first", lang: i18n.English, msgs: paused, want: " Knob  Updates paused · reconnecting…"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			m := send(New(noUpdates, Actions{}, WithLanguage(tt.lang), WithSettingsErr(cause)), tt.msgs...)
+			if got := screenLines(m.View().Content)[0]; got != tt.want {
+				t.Errorf("first row = %q, want %q", got, tt.want)
+			}
+		})
+	}
+	t.Run("no error shows nothing", func(t *testing.T) {
+		m := send(New(noUpdates, Actions{}, WithSettingsErr(nil)), resize(80, 24))
+		if got := screenLines(m.View().Content)[0]; got != " Knob" {
+			t.Errorf("first row = %q, want only the name", got)
+		}
+	})
+}
+
+func TestUnsavedLanguage(t *testing.T) {
+	const en, pt = i18n.English, i18n.BrazilianPortuguese
+	tests := []struct {
+		name string
+		// presses is the number of times i is pressed, and answers how many of
+		// the first saves have an answer, which is err.
+		presses, answers int
+		err              error
+		wantSeq          int
+		wantLang         i18n.Language
+		wantOK           bool
+	}{
+		{name: "no choice"},
+		{name: "no answer", presses: 1, wantSeq: 1, wantLang: pt, wantOK: true},
+		{name: "saved", presses: 1, answers: 1},
+		{name: "failed", presses: 1, answers: 1, err: errors.New("boom")},
+		{name: "last one without an answer", presses: 2, answers: 1, wantSeq: 2, wantLang: en, wantOK: true},
+		{name: "all saved", presses: 2, answers: 2},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			m := New(noUpdates, languageActions(&fakeSaves{err: tt.err}))
+			var saves []tea.Msg
+			for range tt.presses {
+				var msgs []tea.Msg
+				m, msgs = drive(m, key('i'))
+				saves = append(saves, msgs...)
+			}
+			m = send(m, saves[:tt.answers]...)
+
+			seq, lang, ok := UnsavedLanguage(m)
+			if seq != tt.wantSeq || lang != tt.wantLang || ok != tt.wantOK {
+				t.Errorf("UnsavedLanguage() = %d, %q, %t, want %d, %q, %t", seq, lang, ok, tt.wantSeq, tt.wantLang, tt.wantOK)
+			}
+		})
+	}
 }

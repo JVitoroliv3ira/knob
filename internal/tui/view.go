@@ -97,7 +97,7 @@ func (m model) shortcuts() string {
 	if m.theme.colors {
 		parts = append(parts, m.text("key.theme"))
 	}
-	parts = append(parts, m.text("key.quit"))
+	parts = append(parts, m.text("key.language"), m.text("key.quit"))
 	return strings.Join(parts, " · ")
 }
 

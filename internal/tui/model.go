@@ -21,12 +21,15 @@ const (
 // updateMsg carries an update of the device watch back to Update.
 type updateMsg audio.Update
 
-// Actions are the changes the interface asks the audio system for. Each one
-// waits for the system, so it runs in a command and not in Update.
+// Actions are the changes the interface asks for. Each one waits for an answer,
+// so it runs in a command and not in Update.
 type Actions struct {
 	ChangeVolume func(id string, delta int) error
 	SetMuted     func(id string, muted bool) error
 	SetDefault   func(id string) error
+	// SaveLanguage saves the choice seq. Its commands may end out of order, and
+	// a higher number is a later choice.
+	SaveLanguage func(seq int, lang i18n.Language) error
 }
 
 // model holds only state. The terminal's size, color support and background
@@ -53,10 +56,15 @@ type model struct {
 	volumes  map[string]volumeChange
 	mutes    map[string]request[bool]
 	defaults map[audio.Direction]request[string]
-	// commandSeq numbers the commands of both kinds, so a message of an older
+	// commandSeq numbers the commands of every kind, so a message of an older
 	// command is recognized. It only grows.
 	commandSeq int
-	// actionErr is the failure of the last change. It stays until the next key.
+	// languageSeq is the number of the last save of the language, and
+	// languagePending is set until its answer arrives.
+	languageSeq     int
+	languagePending bool
+	// actionErr is the failure of the last change, or of the reading of the
+	// settings at the start. It stays until the next key.
 	actionErr actionFailure
 }
 
@@ -77,6 +85,12 @@ type Option func(*model)
 // WithLanguage shows the texts in lang.
 func WithLanguage(lang i18n.Language) Option {
 	return func(m *model) { m.lang = lang }
+}
+
+// WithSettingsErr shows why the saved settings could not be read, until the
+// first key. A nil err shows nothing.
+func WithSettingsErr(err error) Option {
+	return func(m *model) { m.actionErr = actionFailure{action: actionLoadSettings, err: err} }
 }
 
 // text returns the text id in the language of the interface.
@@ -143,6 +157,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		var cmd tea.Cmd
 		m, cmd = m.defaultExpired(msg)
 		return m, cmd
+	case languageSavedMsg:
+		return m.languageSaved(msg), nil
 	case tea.KeyPressMsg:
 		return m.handleKey(msg)
 	}
@@ -189,10 +205,9 @@ func splitDevices(devices []audio.Device) (outputs, inputs []audio.Device) {
 }
 
 // handleKey quits on q and Ctrl+C, switches the theme on t and the tab on
-// Tab, moves the selection on j and k, changes the volume on h and l, and
-// mutes on m and makes the default on d. Tab
-// does nothing while the notice replaces the tabs. Any key clears the notice of
-// a failed change.
+// Tab, moves the selection on j and k, changes the volume on h and l, mutes on
+// m, makes the default on d and switches the language on i. Tab does nothing
+// while the notice replaces the tabs. Any key clears the notice of a failure.
 func (m model) handleKey(key tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	m.actionErr = actionFailure{}
 	switch key.String() {
@@ -216,6 +231,8 @@ func (m model) handleKey(key tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m.pressMute()
 	case "d":
 		return m.pressDefault()
+	case "i":
+		return m.pressLanguage()
 	}
 	return m, nil
 }

@@ -7,8 +7,8 @@ import (
 	"github.com/JVitoroliv3ira/knob/internal/audio"
 )
 
-// action names a change the interface asks the audio system for, so a failure
-// can say which one failed.
+// action names what the interface asked for, so a failure can say which request
+// failed.
 type action int
 
 const (
@@ -16,16 +16,18 @@ const (
 	actionMute
 	actionUnmute
 	actionDefault
+	actionLoadSettings
+	actionSaveLanguage
 )
 
-// actionFailure is the failure of the last change. Its err is nil when no
-// change failed.
+// actionFailure is the failure of the last action. Its err is nil when nothing
+// failed.
 type actionFailure struct {
 	action action
 	err    error
 }
 
-// titleID is the ID of the text that names the change that failed.
+// titleID is the ID of the text that names the action that failed.
 func (f actionFailure) titleID() string {
 	switch f.action {
 	case actionMute:
@@ -34,6 +36,10 @@ func (f actionFailure) titleID() string {
 		return "error.unmute"
 	case actionDefault:
 		return "error.default"
+	case actionLoadSettings:
+		return "error.settings"
+	case actionSaveLanguage:
+		return "error.save_language"
 	}
 	return "error.volume"
 }
