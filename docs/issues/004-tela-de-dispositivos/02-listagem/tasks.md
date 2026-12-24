@@ -10,9 +10,9 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 
 **Produz:** `list`, `newList`, `moved`, `window`, `visibleWindow`, `hiddenLabel` e `size.contentRows`
 
-- [ ] Escrever `TestNewListSelection`: seleciona o padrão no meio da lista; sem padrão, com padrão desconhecido (`nil`) ou com lista vazia, `selected` é 0.
-- [ ] Escrever `TestListMoved`, com 3 dispositivos: de 0, `+1` vai a 1 e `-1` fica em 0; de 2, `+1` fica em 2. Com lista vazia, continua em 0.
-- [ ] Escrever `TestVisibleWindow`, verificando também `hiddenLabel`:
+- [x] Escrever `TestNewListSelection`: seleciona o padrão no meio da lista; sem padrão, com padrão desconhecido (`nil`) ou com lista vazia, `selected` é 0.
+- [x] Escrever `TestListMoved`, com 3 dispositivos: de 0, `+1` vai a 1 e `-1` fica em 0; de 2, `+1` fica em 2. Com lista vazia, continua em 0.
+- [x] Escrever `TestVisibleWindow`, verificando também `hiddenLabel`:
 
 | Total | Selecionado | Linhas | Início | Quantidade | Indicação |
 | --- | --- | --- | --- | --- | --- |
@@ -24,10 +24,10 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 | 8 | 4 | 9 | 3 | 3 | `↑ 3 more · ↓ 2 more` |
 | 8 | 7 | 9 | 5 | 3 | `↑ 5 more` |
 
-- [ ] Escrever `TestContentRows`: 9 linhas em 60×15, 18 em 80×24 e 0 em 60×5.
-- [ ] Rodar `go test ./internal/tui` e confirmar a falha por `newList` não existir.
-- [ ] Implementar `list.go`. `contentLines` passa a usar `contentRows`, para que a altura tenha uma só fonte.
-- [ ] Rodar `go test ./internal/tui` e confirmar que passa.
+- [x] Escrever `TestContentRows`: 9 linhas em 60×15, 18 em 80×24 e 0 em 60×5.
+- [x] Rodar `go test ./internal/tui` e confirmar a falha por `newList` não existir.
+- [x] Implementar `list.go`. `contentLines` passa a usar `contentRows`, para que a altura tenha uma só fonte.
+- [x] Rodar `go test ./internal/tui` e confirmar que passa.
 - [ ] Commit: `feat: Adiciona seleção e rolagem de dispositivos`
 
 ## Task 2: aparência do dispositivo

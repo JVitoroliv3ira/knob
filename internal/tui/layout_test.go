@@ -163,3 +163,22 @@ func checkLines(t *testing.T, got, want []string, width int) {
 		}
 	}
 }
+
+func TestContentRows(t *testing.T) {
+	tests := []struct {
+		name          string
+		width, height int
+		want          int
+	}{
+		{name: "60x15", width: 60, height: 15, want: 9},
+		{name: "80x24", width: 80, height: 24, want: 18},
+		{name: "60x5 has no room", width: 60, height: 5, want: 0},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := (size{tt.width, tt.height}).contentRows(); got != tt.want {
+				t.Errorf("contentRows() = %d, want %d", got, tt.want)
+			}
+		})
+	}
+}

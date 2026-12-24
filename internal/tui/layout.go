@@ -33,6 +33,11 @@ func (s size) known() bool { return s.width > 0 && s.height > 0 }
 // fits reports whether the screen is large enough to show its regions.
 func (s size) fits() bool { return s.width >= minWidth && s.height >= minHeight }
 
+// contentRows is the number of lines between the content row and the footer.
+func (s size) contentRows() int {
+	return max(0, s.height-contentRow-contentSpare)
+}
+
 // block is a horizontal span: its first column and its width.
 type block struct{ left, width int }
 
@@ -64,7 +69,7 @@ func composeScreen(s size, r regions) string {
 
 	set(nameRow, strings.Repeat(" ", margin)+truncate(r.name, s.width-margin))
 	set(tabsRow, inBlock(b, r.tabs))
-	for i, line := range contentLines(r.content, s.height) {
+	for i, line := range contentLines(r.content, s.contentRows()) {
 		set(contentRow+i, inBlock(b, line))
 	}
 	// The footer is set last, so it wins on terminals too short for the
@@ -74,16 +79,14 @@ func composeScreen(s size, r regions) string {
 	return strings.Join(rows, "\n")
 }
 
-// contentLines returns the lines that fit between the content row and the
-// footer, dropping the rest.
-func contentLines(content string, height int) []string {
-	n := height - contentRow - contentSpare
-	if n <= 0 {
+// contentLines returns the first rows lines of content, dropping the rest.
+func contentLines(content string, rows int) []string {
+	if rows <= 0 {
 		return nil
 	}
 	lines := strings.Split(content, "\n")
-	if len(lines) > n {
-		lines = lines[:n]
+	if len(lines) > rows {
+		lines = lines[:rows]
 	}
 	return lines
 }
