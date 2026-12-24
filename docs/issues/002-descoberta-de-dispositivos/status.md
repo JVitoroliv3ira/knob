@@ -21,6 +21,6 @@
 
 ## Pendências
 
-1. Decidido: o fone Bluetooth aparece como entrada, como o `pactl` o lista. O comportamento atual foi mantido, sem mudança de código.
+1. Decidido: o fone Bluetooth aparece como entrada, como o `pactl` o lista. O comportamento atual foi mantido, sem mudança de código. Revisto na entrega 004/02: o fluxo de loopback do Bluetooth deixou de ser entrada (ver [camada de áudio](../../architecture/audio.md#dispositivos)).
 2. Resolvida na entrega 003: a ordem segue as regras do idioma (padrão: português do Brasil).
 3. A tela ainda não mostra os dispositivos. Isso fica para a próxima entrega.

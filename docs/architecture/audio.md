@@ -19,6 +19,11 @@
 - Represente a ausência de um valor explicitamente, sem trocá-la por zero ou `false`.
 - Mantenha um único backend no pacote. Só extraia uma abstração quando existir um segundo.
 
+## Dispositivos
+
+- Um dispositivo é um nó de áudio que o usuário escolhe: saída, entrada ou virtual. Monitores ficam de fora.
+- O fluxo de loopback que o Bluetooth cria entre o fone e o sistema (`bluez5.loopback` verdadeiro) é uma rota interna, não um dispositivo. Fica de fora, para não aparecer como um segundo microfone do mesmo fone. Outros fluxos de loopback não são afetados.
+
 ## Consulta de dispositivos
 
 O PipeWire é o primeiro backend. A consulta de `ListDevices` tem três etapas, cada uma em um arquivo:

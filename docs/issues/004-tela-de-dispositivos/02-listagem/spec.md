@@ -45,7 +45,7 @@ Mostrar os dispositivos de entrada e saída com nome, volume, mudo e padrão, e 
 
 - **RF-012:** a consulta começa ao abrir e não trava a tela. Até ela terminar, o conteúdo mostra `Loading devices…`. Trocar de aba, trocar o tema e sair continuam funcionando.
 - **RF-013:** uma aba sem dispositivos mostra `No output devices` ou `No input devices`.
-- **RF-014:** uma falha mostra `Could not read audio devices`, a orientação abaixo e a causa original, em até 3 linhas. O Knob continua aberto.
+- **RF-014:** uma falha mostra `Could not read audio devices`, a orientação abaixo e a causa original. A causa ocupa até 3 linhas; título e orientação ficam acima dela, num total de até 6 linhas. O Knob continua aberto.
 
 | Falha | Orientação |
 | --- | --- |
