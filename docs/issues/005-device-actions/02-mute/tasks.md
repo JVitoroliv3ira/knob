@@ -80,12 +80,12 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 
 **Arquivos:** `README.md`, `docs/architecture/audio.md`, `tui.md`, `status.md`
 
-- [ ] Atualizar o `README.md` e a arquitetura com `m`, `SetMuted` e a alteração de mudo em andamento.
-- [ ] Rodar `make check` e confirmar o código 0. Conferir com `go doc -all ./internal/audio` que nada exportado cita o backend (CA-008).
+- [x] Atualizar o `README.md` e a arquitetura com `m`, `SetMuted` e a alteração de mudo em andamento.
+- [x] Rodar `make check` e confirmar o código 0. Conferir com `go doc -all ./internal/audio` que nada exportado cita o backend (CA-008).
 - [ ] Pedir autorização para o CA-007, dizendo quais dispositivos serão usados. Só com ela:
   - anotar mudo, volume por canal e padrão;
   - silenciar e reativar uma saída e uma entrada, com um e com dois toques rápidos;
   - mudar o volume de um dispositivo mudo e confirmar que ele continua mudo;
   - confirmar que volume, balanço e padrão foram mantidos, restaurar e conferir com o anotado.
-- [ ] Escrever `status.md` com os critérios atendidos, desvios e pendências. Sem autorização, registrar o CA-007 como não verificado.
-- [ ] Commit: `docs: Conclui mudo`
+- [x] Escrever `status.md` com os critérios atendidos, desvios e pendências. Sem autorização, registrar o CA-007 como não verificado.
+- [x] Commit: `docs: Conclui mudo`

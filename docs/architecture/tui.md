@@ -56,7 +56,8 @@ O mínimo é de 60×15. Abaixo dele, `composeNotice` substitui a tela pelo aviso
 
 ## Alterações em andamento
 
-- `h` e `l` mudam o volume, ou o ganho na aba `Inputs`, do dispositivo selecionado no momento do toque. O estado é guardado por ID, então a seleção e a aba podem mudar sem desviar a alteração.
+- `h` e `l` mudam o volume, ou o ganho na aba `Inputs`, do dispositivo selecionado no momento do toque. `m` faz o mesmo com o mudo. O estado é guardado por ID, então a seleção e a aba podem mudar sem desviar a alteração.
+- O mudo tem outra regra: cada `m` inverte o estado desejado (`wanted`), e o comando envia sempre o estado final, nunca uma inversão. Um `m` depois de o comando terminar, mas antes da confirmação, envia o novo estado na hora. Volume e mudo do mesmo dispositivo têm mapas separados, então um não espera o outro.
 - Cada dispositivo tem no máximo um comando por vez. Os toques seguintes acumulam pontos em `pending`, e o `target` é o volume esperado depois de todos. `fitDelta` aplica os limites sobre `target`, para que a ordem dos toques conte.
 - Quando o comando termina, a alteração espera o sistema mostrar outro volume na lista, e não o valor exato, porque alguns aparelhos arredondam. Se a lista já tiver mudado, os pontos restantes seguem na hora. Senão, esperam `confirmWait` (1 segundo) e seguem assim mesmo. Os pontos são recalculados sobre o volume confirmado.
 - A tela mostra só o volume da lista, nunca o esperado.
@@ -86,6 +87,7 @@ O mínimo é de 60×15. Abaixo dele, `composeNotice` substitui a tela pelo aviso
 | `Tab` | Alterna a aba | Fora do aviso |
 | `j`, `k` | Move a seleção | Com dispositivos listados, fora do aviso |
 | `h`, `l` | Diminui ou aumenta o volume ou o ganho em 5 pontos | Com lista na tela, sem `Updates paused`, com volume conhecido e fora do aviso de tamanho |
+| `m` | Silencia ou reativa | Com lista na tela, sem `Updates paused`, com mudo conhecido e fora do aviso de tamanho |
 | `t` | Alterna o tema | Sempre, com cores |
 | `q`, `Ctrl+C` | Sair | Sempre |
 

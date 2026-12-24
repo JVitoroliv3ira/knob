@@ -57,6 +57,7 @@ Um novo backend substitui o processo e a decodificação, e produz a mesma lista
 - `runControl` executa o comando com `LC_ALL=C`, porque o `pactl` traduz as mensagens e a interface mostra a causa como está. Um prazo de 2 segundos (`controlTimeout`) limita a espera, e cancelar o contexto encerra o processo.
 - Código de saída diferente de zero vira `ErrRefused`, com a causa do stderr. Ferramenta ausente continua `ErrToolNotFound`, e prazo vencido vira `ErrTimeout`.
 - `commandError` recebe o erro que classifica a falha, então a leitura usa `ErrServiceUnavailable` e a alteração, `ErrRefused`.
+- `SetMuted` pede o estado final, `1` ou `0`, e não uma inversão. Assim, uma mudança feita por outro programa no mesmo instante não é desfeita por engano. Ela não mexe no volume.
 
 ## Idioma da ordenação
 
