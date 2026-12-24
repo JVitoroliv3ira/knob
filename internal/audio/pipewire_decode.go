@@ -37,6 +37,9 @@ type pwNodeInfo struct {
 		Description   string `json:"node.description"`
 		DeviceID      *int   `json:"device.id"`
 		ProfileDevice *int   `json:"card.profile.device"`
+		// BluezLoopback marks the stream that Bluetooth creates between a
+		// headset and the system. It is a route, not a device.
+		BluezLoopback bool `json:"bluez5.loopback"`
 	} `json:"props"`
 	Params struct {
 		// Each member is kept raw, so an unreadable value becomes unknown
@@ -120,7 +123,7 @@ func (s *dumpState) addNode(info json.RawMessage) error {
 		return invalidResponse("node info: %v", err)
 	}
 	directions := directionsOf(parsed.Props.MediaClass)
-	if directions == nil {
+	if directions == nil || parsed.Props.BluezLoopback {
 		return nil
 	}
 	if parsed.Props.Name == "" {

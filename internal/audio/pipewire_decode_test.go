@@ -62,7 +62,6 @@ func TestDecodeDumpRealResponse(t *testing.T) {
 		{ID: "output:bluez_output.00_11_22_33_44_55.1", Name: "soundcore Space Q45", Direction: Output, Volume: ptrInt(87), Default: ptrBool(true), Muted: ptrBool(false)},
 		{ID: "input:alsa_input.pci-0000_00_1f.3.analog-stereo", Name: "Áudio interno", Direction: Input, Volume: ptrInt(100), Default: ptrBool(false), Muted: ptrBool(false)},
 		{ID: "input:alsa_input.usb-HP__Inc_HyperX_SoloCast-00.analog-stereo", Name: "HyperX SoloCast", Direction: Input, Volume: ptrInt(59), Default: ptrBool(true), Muted: ptrBool(false)},
-		{ID: "input:bluez_input.00:11:22:33:44:55", Name: "soundcore Space Q45", Direction: Input, Volume: ptrInt(100), Default: ptrBool(false), Muted: ptrBool(false)},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("devices = %+v\nwant %+v", got, want)
@@ -431,6 +430,33 @@ func TestDecodeDumpInvalid(t *testing.T) {
 			}
 			if endpoints != nil {
 				t.Fatalf("endpoints = %+v, want nil", endpoints)
+			}
+		})
+	}
+}
+
+// TestDecodeDumpSkipsBluetoothLoopback checks that the loopback stream a
+// Bluetooth device creates is not a device, while a source of the same class
+// without the mark is.
+func TestDecodeDumpSkipsBluetoothLoopback(t *testing.T) {
+	tests := []struct {
+		name  string
+		props string
+		want  int
+	}{
+		{name: "loopback stream is skipped", props: `,"bluez5.loopback":true`, want: 0},
+		{name: "source without the mark is kept", props: ``, want: 1},
+		{name: "mark set to false is kept", props: `,"bluez5.loopback":false`, want: 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			data := dumpJSON(nodeJSON(1, "Audio/Source", "bluez_input.x", "soundcore Space Q45", tt.props, okValues))
+			endpoints, err := decodeDump(data)
+			if err != nil {
+				t.Fatalf("decodeDump() error = %v", err)
+			}
+			if len(endpoints) != tt.want {
+				t.Errorf("got %d endpoints, want %d", len(endpoints), tt.want)
 			}
 		})
 	}
