@@ -19,6 +19,6 @@ Cada task termina em um commit que inclui seus checkboxes marcados.
 
 **Arquivos:** `docs/issues/008-install/status.md`
 
-- [ ] Rodar `make install` e abrir o `knob` a partir de outra pasta, saindo com `q` (CA-004).
-- [ ] Escrever `status.md`.
-- [ ] Commit: `docs: Conclui a instalação`
+- [x] Rodar `make install` e abrir o `knob` a partir de outra pasta, saindo com `q` (CA-004).
+- [x] Escrever `status.md`.
+- [x] Commit: `docs: Conclui a instalação`
