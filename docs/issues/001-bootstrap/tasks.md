@@ -34,15 +34,15 @@ Cada task termina em um commit que inclui seus checkboxes marcados.
 
 **Produz:** `run(stderr io.Writer, opts ...tea.ProgramOption) int`
 
-- [ ] Escrever `TestRunQuits`: com `tea.WithInput` contendo `q` e, em outro caso, `\x03`, `run` devolve 0 e não escreve em stderr.
-- [ ] Escrever `TestRunReportsFailure`: com um leitor que devolve o erro `input lost`, `run` devolve 1, e stderr começa com `knob: ` e contém `input lost`.
-- [ ] Usar `tea.WithOutput(io.Discard)` e `tea.WithContext` com limite de 5 segundos nos testes, para que uma falha não os deixe travados.
-- [ ] Rodar `go test ./cmd/knob` e confirmar a falha por `run` não existir.
-- [ ] Implementar `run`; `main` chama `os.Exit(run(os.Stderr))`.
-- [ ] Rodar `go test ./...` e confirmar que passa.
-- [ ] Executar em um pseudoterminal: a tela mostra `Knob`, `q` e `Ctrl+C` saem com código 0 e a tela alternativa é fechada (CA-001).
-- [ ] Executar sem terminal: a mensagem começa com `knob:` e o código é 1 (CA-002).
-- [ ] Commit: `feat: Adiciona executável knob`
+- [x] Escrever `TestRunQuits`: com `tea.WithInput` contendo `q` e, em outro caso, `\x03`, `run` devolve 0 e não escreve em stderr.
+- [x] Escrever `TestRunReportsFailure`: com um leitor que devolve o erro `input lost`, `run` devolve 1, e stderr começa com `knob: ` e contém `input lost`.
+- [x] Usar `tea.WithOutput(io.Discard)` e `tea.WithContext` com limite de 5 segundos nos testes, para que uma falha não os deixe travados.
+- [x] Rodar `go test ./cmd/knob` e confirmar a falha por `run` não existir.
+- [x] Implementar `run`; `main` chama `os.Exit(run(os.Stderr))`.
+- [x] Rodar `go test ./...` e confirmar que passa.
+- [x] Executar em um pseudoterminal: a tela mostra `Knob`, `q` e `Ctrl+C` saem com código 0 e a tela alternativa é fechada (CA-001).
+- [x] Executar sem terminal: a mensagem começa com `knob:` e o código é 1 (CA-002).
+- [x] Commit: `feat: Adiciona executável knob`
 
 ## Task 3: Makefile e lint
 
