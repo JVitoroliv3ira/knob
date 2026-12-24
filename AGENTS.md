@@ -1,77 +1,90 @@
 # Knob
 
-## Overview
+## Visão geral
 
-Knob is a lightweight command-line application designed to manage system audio input and output devices through an interactive terminal user interface (TUI).
+O Knob é uma interface de terminal (TUI) leve para gerenciar dispositivos de entrada e saída de áudio, sem depender de aplicativos gráficos.
 
-The project aims to provide a simple, efficient, and intuitive way to control audio devices directly from the terminal, without relying on graphical desktop applications.
+Stack:
 
-## Stack
+- **Go:** aplicação e regras de negócio.
+- **Bubble Tea:** estado e interação da TUI, no padrão Model, Update e View.
+- **Lip Gloss:** estilo e layout no terminal.
 
-- Go - Core application and business logic.
-- Bubble Tea - Terminal user interface and state management.
-- Lip Gloss - Terminal styling and layout.
+## Idioma
 
-## Architecture
+- Arquivos `.md` e mensagens de commit: português do Brasil.
+- Código, identificadores, comentários e textos da interface: inglês.
 
-Knob follows a lightweight, modular architecture with a clear separation of concerns between the terminal user interface and the system audio management layer.
-The TUI follows The Elm Architecture (TEA), using the Model, Update, and View pattern provided by Bubble Tea.
+## Processo
 
-### Components
+O projeto segue Spec-Driven Development (SDD): nenhum código é escrito antes de a spec, o plano e as tasks serem aprovados pelo usuário.
 
-- TUI: Responsible for rendering the interface, managing application state, and handling user interactions.
-- Audio: Responsible for discovering and managing audio input and output devices and interacting with the underlying system audio backend.
-- CLI: Responsible for application initialization, command-line arguments, and component configuration.
+### Estrutura das entregas
 
-## Structure
+Cada pasta em `docs/issues/` é uma entrega incremental, dividida em subentregas numeradas:
 
-knob/
-├── cmd/
-│   └── knob/
-│       └── main.go
-├── internal/
-│   ├── audio/
-│   └── tui/
-│
-├── docs 
-│   ├── specs/
-│   ├── specs/
-│   └── tasks/
-├── AGENTS.md
-├── README.md
-├── go.mod
-└── go.sum
+```text
+docs/issues/
+└── 001-nome-da-entrega/
+    ├── 01-nome-da-subentrega/
+    │   ├── spec.md
+    │   ├── plan.md
+    │   ├── tasks.md
+    │   └── status.md
+    └── 02-outra-subentrega/
+```
 
-## Testing
+Uma entrega pequena, sem subdivisão, guarda os quatro arquivos direto na própria pasta.
 
-Knob uses Go's standard testing package, prioritizing simple, deterministic, and maintainable tests.
+| Arquivo | Responde | Conteúdo |
+| --- | --- | --- |
+| `spec.md` | O quê e por quê | Contexto, objetivo, fora de escopo, requisitos e critérios de aceite verificáveis |
+| `plan.md` | Como | Abordagem escolhida e alternativas, arquivos e interfaces, riscos e validação |
+| `tasks.md` | Em que ordem | Checklist de tasks pequenas, cada uma com teste, implementação e verificação |
+| `status.md` | O que resultou | Até cerca de 15 linhas: resultado, critérios atendidos, desvios do plano e pendências |
 
-### Testing Guidelines
+O `status.md` só é criado na conclusão. Durante o trabalho, o andamento fica nos checkboxes de `tasks.md`.
 
-- Test-Driven Development (TDD) is mandatory. Always write a failing test before implementing new functionality or fixing a bug. Follow the Red-Green-Refactor cycle and use the test-driven-development skill when available.
-- Place test files alongside their corresponding source files using the *_test.go convention.
-- Prefer table-driven tests when validating multiple scenarios.
-- Test behavior rather than implementation details.
-- Keep tests independent, isolated, and deterministic.
-- Prefer simple fakes over external mocking frameworks.
-- Cover error handling and edge cases.
-- Never modify tests solely to make a failing implementation pass.
-- Avoid external testing dependencies unless explicitly justified.
+### Fluxo por subentrega
 
-## Documentation
+1. Escrever `spec.md` e esperar a aprovação do usuário.
+2. Escrever `plan.md` e `tasks.md` e esperar a aprovação do usuário.
+3. Commitar os documentos antes de qualquer código.
+4. Implementar uma task por vez com TDD, marcando o checkbox no mesmo commit do código.
+5. Rodar a validação completa, escrever `status.md` e commitar.
 
-All technical documentation must be stored in the docs/ directory.
+Se a implementação contrariar a spec ou o plano, pare, atualize o documento e só então continue. Conclua uma subentrega antes de especificar a próxima.
 
-### Documentation Structure
+### Skills do superpowers
 
-- docs/specs/ - Feature specifications, requirements, and expected behavior.
-- docs/plans/ - Implementation plans and task breakdowns.
-- docs/tasks/ - Individual implementation tasks derived from plans. A task represents the smallest unit of implementation.
-- docs/architecture/ - Architecture documentation and technical design decisions.
-- docs/decisions/ - Architecture Decision Records (ADRs).
+Os caminhos acima substituem `docs/superpowers/`. O design do brainstorming vai para `spec.md`. O plano de implementação vai para `plan.md`, com os passos em `tasks.md`.
 
-### Documentation Hierarchy
+## Qualidade do código
 
-- Specification: Defines what must be implemented and why.
-- Plan: Defines how a specification will be implemented.
-- Task: Defines an atomic, focused, and independently verifiable unit of implementation within a plan.
+- Cada função faz uma coisa. Separe cálculo de layout, estado e renderização.
+- Não mantenha código morto, camadas de compatibilidade ou abstrações sem uso atual.
+- Use tipos nomeados para estados do domínio, em vez de índices como `0` e `1`.
+- A TUI não conhece comandos nem formatos do backend de áudio.
+- Trate erros com contexto e nunca os descarte em silêncio.
+- Justifique no `plan.md` qualquer dependência nova.
+
+## Testes
+
+- TDD é obrigatório: escreva um teste que falha antes de implementar uma funcionalidade ou corrigir um bug.
+- Use o pacote `testing` padrão, com os arquivos `*_test.go` ao lado do código testado.
+- Teste comportamento, não detalhes de implementação, incluindo erros e casos de borda.
+- Mantenha os testes determinísticos e independentes de hardware e de serviço de áudio.
+- Prefira fakes simples a frameworks de mock.
+- Nunca altere um teste só para fazer a implementação passar.
+
+## Validação
+
+Antes de concluir uma subentrega, todos os comandos devem passar, e `gofmt` não deve listar arquivos:
+
+```sh
+go test ./...
+go test -race ./...
+go vet ./...
+go build ./...
+gofmt -l .
+```
