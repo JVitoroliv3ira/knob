@@ -86,7 +86,7 @@ Cada task termina em um commit que inclui seus checkboxes marcados. Todos os arq
 - `listDevices(ctx context.Context, query func(context.Context) ([]byte, error)) ([]Device, error)`
 - `ListDevices(ctx context.Context) ([]Device, error)`
 
-- [ ] Escrever `TestRunCommand`, com scripts `#!/bin/sh` criados em `t.TempDir()`:
+- [x] Escrever `TestRunCommand`, com scripts `#!/bin/sh` criados em `t.TempDir()`:
 
 | Cenário | Resultado |
 | --- | --- |
@@ -95,12 +95,12 @@ Cada task termina em um commit que inclui seus checkboxes marcados. Todos os arq
 | Comando inexistente | `ErrToolNotFound`, com o nome do comando na mensagem |
 | Contexto já cancelado | `context.Canceled` |
 
-- [ ] Escrever `TestListDevices`, com uma `query` falsa: resposta válida, `[]` sem erro, resposta inválida e erro da `query` preservado. Toda falha devolve lista `nil`.
-- [ ] Escrever `TestListDevicesStops` com `testing/synctest` e uma `query` que só termina com o contexto: sem ação do chamador, `ErrTimeout` após 4 segundos simulados; com cancelamento, `context.Canceled`.
-- [ ] Rodar `go test ./internal/audio` e confirmar a falha por `runCommand` e `listDevices` não existirem.
-- [ ] Implementar as quatro funções. `runCommand` usa `exec.CommandContext` com `WaitDelay` de 1 segundo e verifica o contexto antes de classificar a falha. `listDevices` aplica o limite de 4 segundos e converte `context.DeadlineExceeded` em `ErrTimeout`.
-- [ ] Rodar `go test ./...` e confirmar que passa.
-- [ ] Commit: `feat: Adiciona consulta de dispositivos de áudio`
+- [x] Escrever `TestListDevices`, com uma `query` falsa: resposta válida, `[]` sem erro, resposta inválida e erro da `query` preservado. Toda falha devolve lista `nil`.
+- [x] Escrever `TestListDevicesStops` com `testing/synctest` e uma `query` que só termina com o contexto: sem ação do chamador, `ErrTimeout` após 4 segundos simulados; com cancelamento, `context.Canceled`.
+- [x] Rodar `go test ./internal/audio` e confirmar a falha por `runCommand` e `listDevices` não existirem.
+- [x] Implementar as quatro funções. `runCommand` usa `exec.CommandContext` com `WaitDelay` de 1 segundo e verifica o contexto antes de classificar a falha. `listDevices` aplica o limite de 4 segundos e converte `context.DeadlineExceeded` em `ErrTimeout`.
+- [x] Rodar `go test ./...` e confirmar que passa.
+- [x] Commit: `feat: Adiciona consulta de dispositivos de áudio`
 
 ## Task 4: verificação e conclusão
 

@@ -2,8 +2,16 @@ package audio
 
 import (
 	"cmp"
+	"context"
+	"errors"
+	"fmt"
 	"slices"
+	"time"
 )
+
+// queryTimeout bounds one query. With the WaitDelay of the command, it keeps
+// the whole call within the 5 seconds of RF-012.
+const queryTimeout = 4 * time.Second
 
 // endpoint is a device found by a backend, with the port currently in use when
 // the backend reports one. An empty port means it is unknown.
@@ -17,6 +25,32 @@ type endpoint struct {
 type nameKey struct {
 	direction Direction
 	name      string
+}
+
+// ListDevices returns the input and output devices of the current audio session,
+// outputs first. It does not change the audio state.
+func ListDevices(ctx context.Context) ([]Device, error) {
+	return listDevices(ctx, dumpPipeWire)
+}
+
+// listDevices runs query under the query timeout and turns its response into
+// devices. A failure returns no devices, never a partial list.
+func listDevices(ctx context.Context, query func(context.Context) ([]byte, error)) ([]Device, error) {
+	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
+	defer cancel()
+
+	data, err := query(ctx)
+	if err != nil {
+		if errors.Is(err, context.DeadlineExceeded) {
+			return nil, fmt.Errorf("list devices: %w", ErrTimeout)
+		}
+		return nil, fmt.Errorf("list devices: %w", err)
+	}
+	endpoints, err := decodeDump(data)
+	if err != nil {
+		return nil, fmt.Errorf("list devices: %w", err)
+	}
+	return finishDevices(endpoints), nil
 }
 
 // finishDevices turns the endpoints of a backend into the final list: it adds
