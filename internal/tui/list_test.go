@@ -97,8 +97,6 @@ func TestVisibleWindow(t *testing.T) {
 	}
 }
 
-// TestListHeight also checks that the height is the number of lines listText
-// draws: if they differed, the block would move when the tab changes.
 func TestListHeight(t *testing.T) {
 	tests := []struct {
 		total, rows, want int
@@ -116,12 +114,19 @@ func TestListHeight(t *testing.T) {
 			if got := listHeight(tt.total, tt.rows); got != tt.want {
 				t.Errorf("listHeight(%d, %d) = %d, want %d", tt.total, tt.rows, got, tt.want)
 			}
-			if tt.total == 0 {
-				return
-			}
-			drawn := listText(newList(numberedOutputs(tt.total)), tt.rows, 58, i18n.English, newStyles(theme{}))
-			if got := strings.Count(drawn, "\n") + 1; got != tt.want {
-				t.Errorf("listText draws %d lines, want %d", got, tt.want)
+		})
+	}
+}
+
+// TestListHeightMatchesListText compares the height with the lines really
+// drawn: if they differed, the block would move when the tab changes.
+func TestListHeightMatchesListText(t *testing.T) {
+	const rows = 17
+	for total := 1; total <= 8; total++ {
+		t.Run(fmt.Sprintf("%d devices", total), func(t *testing.T) {
+			drawn := listText(newList(numberedOutputs(total)), rows, 58, i18n.English, newStyles(theme{}))
+			if got, want := listHeight(total, rows), strings.Count(drawn, "\n")+1; got != want {
+				t.Errorf("listHeight(%d, %d) = %d, but listText draws %d lines", total, rows, got, want)
 			}
 		})
 	}
