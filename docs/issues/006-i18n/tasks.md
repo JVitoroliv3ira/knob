@@ -193,10 +193,10 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 
 **Arquivos:** `README.md`, `docs/architecture/overview.md`, `tui.md`, `docs/issues/006-i18n/status.md`
 
-- [ ] Atualizar `overview.md`: os pacotes `internal/i18n` e `internal/config`, e as dependências `cmd/knob` → `config`, `i18n`; `config` → `i18n`; e `tui` → `i18n`. Registrar em `Decisões` que a configuração fica fora da TUI.
-- [ ] Atualizar `tui.md`: a tecla `i`, o aviso de configuração, e o fato de que o texto é pelo `Message`, com o idioma no modelo.
-- [ ] Atualizar `README.md`: o idioma, a tecla `i`, e o arquivo de configuração.
-- [ ] Conferência em pseudo-terminal de 60×15, com `XDG_CONFIG_HOME` temporário, `LANG=en_US.UTF-8` e `LANG=pt_BR.UTF-8`: os textos aparecem inteiros, e o arquivo é criado só depois de `i`. Sem tocar no áudio.
-- [ ] Rodar `make check`.
-- [ ] Escrever `status.md` (até 15 linhas) com o resultado, os critérios atendidos, os desvios e as pendências.
-- [ ] Commit: `docs: Conclui o idioma da interface`
+- [x] Atualizar `overview.md`: os pacotes `internal/i18n` e `internal/config`, e as dependências `cmd/knob` → `config`, `i18n`; `config` → `i18n`; e `tui` → `i18n`. Registrar em `Decisões` que a configuração fica fora da TUI.
+- [x] Atualizar `tui.md`: a tecla `i`, o aviso de configuração, e o fato de que o texto é pelo `Message`, com o idioma no modelo.
+- [x] Atualizar `README.md`: o idioma, a tecla `i`, e o arquivo de configuração.
+- [x] Conferência em pseudo-terminal de 60×15, com `XDG_CONFIG_HOME` temporário, `LANG=en_US.UTF-8` e `LANG=pt_BR.UTF-8`: os textos aparecem inteiros, e o arquivo é criado só depois de `i`. Sem tocar no áudio.
+- [x] Rodar `make check`.
+- [x] Escrever `status.md` (até 15 linhas) com o resultado, os critérios atendidos, os desvios e as pendências.
+- [x] Commit: `docs: Conclui o idioma da interface`

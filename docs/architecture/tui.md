@@ -45,6 +45,15 @@ O mínimo é de 60×15. Abaixo dele, `composeNotice` substitui a tela pelo aviso
 - As cores só entram após `tea.ColorProfileMsg` com perfil acima de `colorprofile.ASCII`. Sem cores, `newStyles` mantém só o negrito, a View não define fundo nem texto, `t` não faz nada e o atalho some do rodapé e do aviso.
 - A View define `BackgroundColor` e `ForegroundColor`. O Bubble Tea restaura as cores do terminal ao sair.
 
+## Idioma
+
+- O Model guarda o idioma (`lang`), e o zero value é inglês. Todo texto vem de `i18n.Message` a cada quadro, então `i` muda a tela inteira na hora. Nenhum texto visível fica fixo no código, exceto `Knob`.
+- Os textos ficam em `internal/i18n/locales`, um arquivo por idioma. Um teste falha se uma chave ou um campo, como `{{.Count}}`, existir em um só.
+- As causas das falhas não são traduzidas: vêm do sistema.
+- `i` funciona em qualquer estado e pede a gravação em um comando. O idioma muda mesmo se ela falhar.
+- A resposta da gravação é comparada com `languageSeq`, e não com `commandSeq`, que também cresce com volume, mudo e padrão.
+- `Falha ao salvar o idioma` e `Falha ao ler a configuração`, esta na abertura, usam o mesmo aviso das falhas de alteração: a próxima tecla os apaga, e `Updates paused` tem prioridade.
+
 ## Atualização ao vivo
 
 - `Init` pede o fundo do terminal e espera a primeira atualização, em um único lote. Cada `updateMsg` devolve um `tea.Cmd` que lê a próxima atualização do canal. Um canal fechado encerra a espera sem mensagem.
@@ -93,6 +102,7 @@ O mínimo é de 60×15. Abaixo dele, `composeNotice` substitui a tela pelo aviso
 | `m` | Silencia ou reativa | Com lista na tela, sem `Updates paused`, com mudo conhecido e fora do aviso de tamanho |
 | `d` | Torna o dispositivo o padrão da sua direção | Com lista na tela, sem `Updates paused`, fora do aviso de tamanho, e quando o dispositivo ainda não é o padrão |
 | `t` | Alterna o tema | Sempre, com cores |
+| `i` | Alterna o idioma | Sempre |
 | `q`, `Ctrl+C` | Sair | Sempre |
 
 Não há teclas para o início ou o fim da lista.
