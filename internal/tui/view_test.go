@@ -356,3 +356,42 @@ func TestResponseDuringNoticeAppearsAfterResize(t *testing.T) {
 		t.Errorf("content after resize = %q, want the device list", ansi.Strip(content))
 	}
 }
+
+// TestListHiddenLabelsAndRows checks the rows of the list at the start, the
+// middle and the end of 8 devices in 60x15: the label for what is hidden, the
+// empty row between two devices, and the label on the last content row.
+func TestListHiddenLabelsAndRows(t *testing.T) {
+	var devices []audio.Device
+	for i := 1; i <= 8; i++ {
+		devices = append(devices, output(fmt.Sprintf("Out %d", i), false))
+	}
+	labels := map[int]string{0: "↓ 5 more", 4: "↑ 3 more · ↓ 2 more", 7: "↑ 5 more"}
+	m := send(New(noLoad), resize(60, 15), devicesMsg{devices: devices})
+	for step := 0; step < len(devices); step++ {
+		if step > 0 {
+			m = send(m, key('j'))
+		}
+		lines := screenLines(m.View().Content)
+		if want, ok := labels[step]; ok && !strings.Contains(lines[12], want) {
+			t.Errorf("step %d: last content row = %q, want label %q", step, lines[12], want)
+		}
+		if step == 0 && strings.TrimSpace(lines[6]) != "" {
+			t.Errorf("row 6 = %q, want an empty row between devices", lines[6])
+		}
+	}
+}
+
+func TestFailureCauseIsCleaned(t *testing.T) {
+	content := send(New(noLoad), resize(80, 24), devicesMsg{err: errors.New("A\x1b]0;evil\x07B")}).View().Content
+	if strings.Contains(content, "evil") {
+		t.Errorf("content = %q, want the escape sequence removed from the cause", content)
+	}
+}
+
+func TestFailureTitleIsError(t *testing.T) {
+	st := colored()
+	m := send(New(noLoad), colorProfile(colorprofile.TrueColor), backgroundMsg(true), resize(80, 24), devicesMsg{err: errors.New("boom")})
+	if !strings.Contains(m.View().Content, st.failure.Render("Could not read audio devices")) {
+		t.Errorf("title is not in the failure color")
+	}
+}

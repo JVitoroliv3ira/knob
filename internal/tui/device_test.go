@@ -214,3 +214,47 @@ func TestRenderBarColors(t *testing.T) {
 		})
 	}
 }
+
+// colored returns the styles of the dark theme with colors on.
+func colored() styles { return newStyles(theme{colors: true, variant: dark}) }
+
+func TestRenderDeviceCleansName(t *testing.T) {
+	d := deviceAt("A\x1b[31mB\x1b[0m\tC")
+	line := renderDeviceNoColor(d, false, 58)[0]
+	if strings.Contains(line, "\x1b") || strings.Contains(line, "\t") {
+		t.Errorf("line 1 = %q, want the name cleaned of escapes and tabs", line)
+	}
+	if !strings.HasPrefix(line, "  AB C") {
+		t.Errorf("line 1 = %q, want it to start with %q", line, "  AB C")
+	}
+}
+
+func TestRenderDeviceNameAndStateStyles(t *testing.T) {
+	st := colored()
+	d := deviceAt("soundcore")
+	selected := renderDevice(d, true, 58, st)[0]
+	if !strings.Contains(selected, st.accent.Render("soundcore")) {
+		t.Errorf("selected name is not in accent: %q", selected)
+	}
+	plain := renderDevice(d, false, 58, st)[0]
+	if !strings.Contains(plain, st.text.Render("soundcore")) {
+		t.Errorf("unselected name is not in text: %q", plain)
+	}
+	if !strings.Contains(plain, st.secondary.Render("default")) {
+		t.Errorf("state is not in secondary: %q", plain)
+	}
+}
+
+func TestRenderVolumeMutedAboveHundredIsNotGradient(t *testing.T) {
+	st := colored()
+	d := deviceAt("soundcore")
+	d.Volume = intPtr(108)
+	d.Muted = boolPtr(true)
+	line := renderDevice(d, false, 58, st)[1]
+	if strings.Contains(line, st.failure.Render("█")) {
+		t.Errorf("muted device at 108%% shows the failure color: %q", line)
+	}
+	if !strings.Contains(line, st.secondary.Render(strings.Repeat("█", 49))) {
+		t.Errorf("muted device at 108%% is not drawn in secondary: %q", line)
+	}
+}
