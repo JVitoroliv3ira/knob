@@ -41,10 +41,10 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 
 **Produz:** `Message`
 
-- [ ] Escrever `TestMessage`: `Message(pt-BR, "loading", nil)` devolve `Carregando dispositivos…`; a chave que não existe devolve a própria chave; `Message(zero, ...)` usa inglês; um dado vai para o template (`"notice.resize"` com `Width` e `Height`).
-- [ ] Escrever `TestCatalogsMatch` (CA-002): as chaves de `en.json` e `pt-BR.json` são iguais, nenhum texto está vazio, e cada chave usa os mesmos campos (`{{.Count}}`, `{{.Width}}`) nos dois.
-- [ ] Rodar `go test ./internal/i18n` e confirmar a falha.
-- [ ] Criar os dois JSON com exatamente estes textos. Os em inglês são os atuais da TUI, mais os três novos (`error.settings`, `error.save_language` e `key.language`):
+- [x] Escrever `TestMessage`: `Message(pt-BR, "loading", nil)` devolve `Carregando dispositivos…`; a chave que não existe devolve a própria chave; `Message(zero, ...)` usa inglês; um dado vai para o template (`"notice.resize"` com `Width` e `Height`).
+- [x] Escrever `TestCatalogsMatch` (CA-002): as chaves de `en.json` e `pt-BR.json` são iguais, nenhum texto está vazio, e cada chave usa os mesmos campos (`{{.Count}}`, `{{.Width}}`) nos dois.
+- [x] Rodar `go test ./internal/i18n` e confirmar a falha.
+- [x] Criar os dois JSON com exatamente estes textos. Os em inglês são os atuais da TUI, mais os três novos (`error.settings`, `error.save_language` e `key.language`):
 
 | Chave | Inglês | Português |
 | --- | --- | --- |
@@ -86,10 +86,10 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 | `key.quit` | `q quit` | `q sair` |
 
   As chaves `error.*` usam `Falha ao …`, e não `Não foi possível …`, porque dividem a primeira linha com a causa. Em 60 colunas, sobram pelo menos 24 para ela.
-- [ ] Implementar `Message` com `i18n.NewBundle`, `RegisterUnmarshalFunc("json", json.Unmarshal)`, `LoadMessageFileFS` sobre `go:embed` e um `Localizer` por idioma, montados uma vez com `sync.OnceValue`. Uma chave ausente devolve a chave, e o zero value vira inglês. Um catálogo embutido que não carrega causa `panic`, por ser erro de programação.
-- [ ] Rodar `go test -race ./internal/i18n` e confirmar que passa.
-- [ ] Conferir o diff de `go.mod` e `go.sum` e listar os módulos novos na mensagem do commit.
-- [ ] Commit: `feat: Adiciona os textos em inglês e português`
+- [x] Implementar `Message` com `i18n.NewBundle`, `RegisterUnmarshalFunc("json", json.Unmarshal)`, `LoadMessageFileFS` sobre `go:embed` e um `Localizer` por idioma, montados uma vez com `sync.OnceValue`. Uma chave ausente devolve a chave, e o zero value vira inglês. Um catálogo embutido que não carrega causa `panic`, por ser erro de programação.
+- [x] Rodar `go test -race ./internal/i18n` e confirmar que passa.
+- [x] Conferir o diff de `go.mod` e `go.sum` e listar os módulos novos na mensagem do commit.
+- [x] Commit: `feat: Adiciona os textos em inglês e português`
 
 ## Task 3: arquivo de configuração
 
