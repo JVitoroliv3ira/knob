@@ -22,7 +22,7 @@ type Device struct {
 	Muted     *bool
 }
 
-// Errors returned by ListDevices. Callers distinguish them with errors.Is.
+// Errors returned by Watch. Callers distinguish them with errors.Is.
 var (
 	ErrToolNotFound       = errors.New("audio tool not found")
 	ErrServiceUnavailable = errors.New("audio service unavailable")

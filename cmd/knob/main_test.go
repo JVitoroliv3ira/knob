@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -18,9 +19,27 @@ import (
 // hanging it.
 const runTimeout = 5 * time.Second
 
-// noDevices is a query that answers at once with no devices. Tests here never
+// noUpdates is a watch that stops at once, with no updates. Tests here never
 // reach the audio system.
-func noDevices(context.Context) ([]audio.Device, error) { return nil, nil }
+func noUpdates(context.Context) <-chan audio.Update {
+	updates := make(chan audio.Update)
+	close(updates)
+	return updates
+}
+
+// watchUntilCanceled is a watch that stops when its context is canceled. It
+// reports the stop through stopped, which is set before the channel closes.
+func watchUntilCanceled(stopped *atomic.Bool) watchFunc {
+	return func(ctx context.Context) <-chan audio.Update {
+		updates := make(chan audio.Update)
+		go func() {
+			<-ctx.Done()
+			stopped.Store(true)
+			close(updates)
+		}()
+		return updates
+	}
+}
 
 func TestRunQuits(t *testing.T) {
 	tests := []struct {
@@ -37,7 +56,7 @@ func TestRunQuits(t *testing.T) {
 			defer cancel()
 
 			var stderr bytes.Buffer
-			code := run(&stderr, noDevices,
+			code := run(&stderr, noUpdates,
 				tea.WithContext(ctx),
 				tea.WithInput(strings.NewReader(tt.input)),
 				tea.WithOutput(io.Discard),
@@ -65,7 +84,7 @@ func TestRunReportsFailure(t *testing.T) {
 	defer cancel()
 
 	var stderr bytes.Buffer
-	code := run(&stderr, noDevices,
+	code := run(&stderr, noUpdates,
 		tea.WithContext(ctx),
 		tea.WithInput(failingReader{}),
 		tea.WithOutput(io.Discard),
@@ -82,42 +101,33 @@ func TestRunReportsFailure(t *testing.T) {
 	}
 }
 
-// TestRunCancelsLoad checks that a query still running when the program quits
-// is released: run cancels its context on return, and the query returns.
-func TestRunCancelsLoad(t *testing.T) {
-	started := make(chan struct{})
-	released := make(chan struct{})
-	load := func(ctx context.Context) ([]audio.Device, error) {
-		close(started)
-		<-ctx.Done()
-		close(released)
-		return nil, ctx.Err()
+// TestRunWaitsForWatch checks that run returns only after the watch has
+// stopped, whatever ends the program: q, Ctrl+C or a failed input.
+func TestRunWaitsForWatch(t *testing.T) {
+	tests := []struct {
+		name  string
+		input io.Reader
+	}{
+		{name: "q quits", input: strings.NewReader("q")},
+		{name: "ctrl+c quits", input: strings.NewReader("\x03")},
+		{name: "failed input quits", input: failingReader{}},
 	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ctx, cancel := context.WithTimeout(t.Context(), runTimeout)
+			defer cancel()
 
-	ctx, cancel := context.WithTimeout(t.Context(), runTimeout)
-	defer cancel()
+			var stopped atomic.Bool
+			var stderr bytes.Buffer
+			run(&stderr, watchUntilCanceled(&stopped),
+				tea.WithContext(ctx),
+				tea.WithInput(tt.input),
+				tea.WithOutput(io.Discard),
+			)
 
-	input, send := io.Pipe()
-	defer func() { _ = send.Close() }()
-	// q is sent only once the query runs, so the query is in flight when the
-	// program quits.
-	go func() {
-		<-started
-		_, _ = send.Write([]byte("q"))
-	}()
-
-	var stderr bytes.Buffer
-	if code := run(&stderr, load,
-		tea.WithContext(ctx),
-		tea.WithInput(input),
-		tea.WithOutput(io.Discard),
-	); code != 0 {
-		t.Fatalf("run() = %d, want 0; stderr %q", code, stderr.String())
-	}
-
-	select {
-	case <-released:
-	case <-ctx.Done():
-		t.Fatal("query was not released after q quit the program")
+			if !stopped.Load() {
+				t.Error("run() returned before the watch stopped")
+			}
+		})
 	}
 }

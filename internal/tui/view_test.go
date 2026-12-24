@@ -38,7 +38,7 @@ func hex(c color.Color) string {
 }
 
 func TestViewShowsNameAndQuitShortcut(t *testing.T) {
-	view := send(New(noLoad), resize(80, 24)).View()
+	view := send(New(noUpdates), resize(80, 24)).View()
 
 	if !strings.Contains(view.Content, "Knob") {
 		t.Errorf("view content = %q, want it to contain %q", view.Content, "Knob")
@@ -83,8 +83,8 @@ func TestViewColors(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			view80 := send(New(noLoad), append([]tea.Msg{resize(80, 24)}, tt.msgs...)...).View()
-			view59 := send(New(noLoad), append([]tea.Msg{resize(59, 15)}, tt.msgs...)...).View()
+			view80 := send(New(noUpdates), append([]tea.Msg{resize(80, 24)}, tt.msgs...)...).View()
+			view59 := send(New(noUpdates), append([]tea.Msg{resize(59, 15)}, tt.msgs...)...).View()
 
 			checkPalette(t, view80, tt.wantBG, tt.wantFG)
 			checkFooter(t, "80x24", view80.Content, tt.foot80)
@@ -132,7 +132,7 @@ func checkNoColorSequences(t *testing.T, content string) {
 }
 
 func TestViewBeforeSizeIsEmpty(t *testing.T) {
-	view := New(noLoad).View()
+	view := New(noUpdates).View()
 
 	if view.Content != "" {
 		t.Errorf("view content = %q, want empty before the terminal reports its size", view.Content)
@@ -153,7 +153,7 @@ func TestDeviceList(t *testing.T) {
 		output("Speakers", false),
 		input("Mic A", true),
 	}
-	content := send(New(noLoad), session(devices...)...).View().Content
+	content := send(New(noUpdates), session(devices...)...).View().Content
 	plain := ansi.Strip(content)
 
 	if !strings.Contains(plain, "[Outputs 2]") || !strings.Contains(plain, "Inputs 1") {
@@ -166,7 +166,7 @@ func TestDeviceList(t *testing.T) {
 		t.Errorf("Outputs are not in the received order: %q", plain)
 	}
 
-	inputs := send(New(noLoad), append(session(devices...), tabKey)...).View().Content
+	inputs := send(New(noUpdates), append(session(devices...), tabKey)...).View().Content
 	if !strings.Contains(ansi.Strip(inputs), "Mic A") || strings.Contains(ansi.Strip(inputs), "Speakers") {
 		t.Errorf("Inputs content = %q, want only Mic A", ansi.Strip(inputs))
 	}
@@ -177,7 +177,7 @@ func TestListScrolls(t *testing.T) {
 	for i := 1; i <= 8; i++ {
 		devices = append(devices, output(fmt.Sprintf("Out %d", i), false))
 	}
-	m := send(New(noLoad), resize(60, 15), devicesMsg{devices: devices})
+	m := send(New(noUpdates), resize(60, 15), updateMsg{Devices: devices})
 
 	for step := 0; step < len(devices); step++ {
 		if step > 0 {
@@ -209,12 +209,12 @@ func TestMoveShortcut(t *testing.T) {
 		{name: "one device", msgs: session(one...)},
 		{name: "no devices", msgs: session()},
 		{name: "loading", msgs: []tea.Msg{resize(80, 24)}},
-		{name: "failure", msgs: []tea.Msg{resize(80, 24), devicesMsg{err: errors.New("boom")}}},
+		{name: "failure", msgs: []tea.Msg{resize(80, 24), updateMsg{Err: errors.New("boom")}}},
 		{name: "notice", msgs: append(session(two...), resize(59, 15))},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			content := send(New(noLoad), tt.msgs...).View().Content
+			content := send(New(noUpdates), tt.msgs...).View().Content
 			if got := strings.Contains(ansi.Strip(content), "j/k move"); got != tt.want {
 				t.Errorf("j/k move shown = %v, want %v in %q", got, tt.want, ansi.Strip(content))
 			}
@@ -237,7 +237,7 @@ func TestEmptyTab(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			content := ansi.Strip(send(New(noLoad), append(session(tt.devices...), tt.keys...)...).View().Content)
+			content := ansi.Strip(send(New(noUpdates), append(session(tt.devices...), tt.keys...)...).View().Content)
 			if !strings.Contains(content, tt.wantText) || !strings.Contains(content, tt.wantTab) {
 				t.Errorf("content = %q, want %q and %q", content, tt.wantText, tt.wantTab)
 			}
@@ -266,7 +266,7 @@ func TestFailureKnownCauses(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			content := ansi.Strip(send(New(noLoad), resize(80, 24), devicesMsg{err: tt.err}).View().Content)
+			content := ansi.Strip(send(New(noUpdates), resize(80, 24), updateMsg{Err: tt.err}).View().Content)
 			for _, want := range []string{"Could not read audio devices", tt.hint, tt.err.Error()} {
 				if !strings.Contains(content, want) {
 					t.Errorf("content = %q, want it to contain %q", content, want)
@@ -280,7 +280,7 @@ func TestFailureKnownCauses(t *testing.T) {
 }
 
 func TestFailureUnknownCause(t *testing.T) {
-	content := ansi.Strip(send(New(noLoad), resize(80, 24), devicesMsg{err: errors.New("boom")}).View().Content)
+	content := ansi.Strip(send(New(noUpdates), resize(80, 24), updateMsg{Err: errors.New("boom")}).View().Content)
 	if !strings.Contains(content, "Could not read audio devices") || !strings.Contains(content, "boom") {
 		t.Errorf("content = %q, want the title and the cause", content)
 	}
@@ -294,7 +294,7 @@ func TestFailureUnknownCause(t *testing.T) {
 func TestFailureLongCauseIsCut(t *testing.T) {
 	long := strings.Repeat("x", 500) + "\n\x1b]0;evil\x07" + strings.Repeat("y", 500)
 	const width = 80
-	content := send(New(noLoad), resize(width, 24), devicesMsg{err: errors.New(long)}).View().Content
+	content := send(New(noUpdates), resize(width, 24), updateMsg{Err: errors.New(long)}).View().Content
 
 	causeRows := 0
 	for _, line := range screenLines(content) {
@@ -319,23 +319,23 @@ func TestKeysWorkWhileLoadingAndAfterFailure(t *testing.T) {
 		msgs []tea.Msg
 	}{
 		{name: "loading", msgs: nil},
-		{name: "failure", msgs: []tea.Msg{devicesMsg{err: errors.New("boom")}}},
+		{name: "failure", msgs: []tea.Msg{updateMsg{Err: errors.New("boom")}}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			base := append([]tea.Msg{resize(80, 24), colorProfile(colorprofile.TrueColor), backgroundMsg(true)}, tt.msgs...)
 
-			tabbed := send(New(noLoad), append(base, tabKey)...).View().Content
+			tabbed := send(New(noUpdates), append(base, tabKey)...).View().Content
 			if !strings.Contains(ansi.Strip(tabbed), "[Inputs]") {
 				t.Errorf("Tab did not switch to Inputs: %q", ansi.Strip(tabbed))
 			}
 
-			themed := send(New(noLoad), append(base, key('t'))...).View()
+			themed := send(New(noUpdates), append(base, key('t'))...).View()
 			if got := hex(themed.BackgroundColor); got != "#FAF9FB" {
 				t.Errorf("background after t = %q, want the light %q", got, "#FAF9FB")
 			}
 
-			_, cmd := send(New(noLoad), base...).Update(key('q'))
+			_, cmd := send(New(noUpdates), base...).Update(key('q'))
 			if cmd == nil {
 				t.Fatal("q returned no command, want quit")
 			}
@@ -347,7 +347,7 @@ func TestKeysWorkWhileLoadingAndAfterFailure(t *testing.T) {
 }
 
 func TestResponseDuringNoticeAppearsAfterResize(t *testing.T) {
-	m := send(New(noLoad), resize(80, 24), resize(59, 15), devicesMsg{devices: []audio.Device{output("Speakers", true)}})
+	m := send(New(noUpdates), resize(80, 24), resize(59, 15), updateMsg{Devices: []audio.Device{output("Speakers", true)}})
 	if strings.Contains(ansi.Strip(m.View().Content), "Speakers") {
 		t.Errorf("notice shows the device list: %q", ansi.Strip(m.View().Content))
 	}
@@ -366,7 +366,7 @@ func TestListHiddenLabelsAndRows(t *testing.T) {
 		devices = append(devices, output(fmt.Sprintf("Out %d", i), false))
 	}
 	labels := map[int]string{0: "↓ 5 more", 4: "↑ 3 more · ↓ 2 more", 7: "↑ 5 more"}
-	m := send(New(noLoad), resize(60, 15), devicesMsg{devices: devices})
+	m := send(New(noUpdates), resize(60, 15), updateMsg{Devices: devices})
 	for step := 0; step < len(devices); step++ {
 		if step > 0 {
 			m = send(m, key('j'))
@@ -382,7 +382,7 @@ func TestListHiddenLabelsAndRows(t *testing.T) {
 }
 
 func TestFailureCauseIsCleaned(t *testing.T) {
-	content := send(New(noLoad), resize(80, 24), devicesMsg{err: errors.New("A\x1b]0;evil\x07B")}).View().Content
+	content := send(New(noUpdates), resize(80, 24), updateMsg{Err: errors.New("A\x1b]0;evil\x07B")}).View().Content
 	if strings.Contains(content, "evil") {
 		t.Errorf("content = %q, want the escape sequence removed from the cause", content)
 	}
@@ -390,7 +390,7 @@ func TestFailureCauseIsCleaned(t *testing.T) {
 
 func TestFailureTitleIsError(t *testing.T) {
 	st := colored()
-	m := send(New(noLoad), colorProfile(colorprofile.TrueColor), backgroundMsg(true), resize(80, 24), devicesMsg{err: errors.New("boom")})
+	m := send(New(noUpdates), colorProfile(colorprofile.TrueColor), backgroundMsg(true), resize(80, 24), updateMsg{Err: errors.New("boom")})
 	if !strings.Contains(m.View().Content, st.failure.Render("Could not read audio devices")) {
 		t.Errorf("title is not in the failure color")
 	}

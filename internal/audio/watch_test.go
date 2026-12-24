@@ -544,3 +544,19 @@ func TestWatchStops(t *testing.T) {
 		})
 	})
 }
+
+// TestWatchEmptyListIsNotFailure checks that a stream with no devices at all
+// gives an empty list, as the first list.
+func TestWatchEmptyListIsNotFailure(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		f := newFakeStream(fakeOpening{sends: []fakeSend{{at: 0, batch: `[]`}}})
+		ctx, cancel := context.WithCancel(t.Context())
+		defer cancel()
+		updates := watch(ctx, language.Tag{}, f.stream)
+
+		update := next(t, updates, time.Second)
+		if update.Err != nil || len(update.Devices) != 0 {
+			t.Fatalf("update = %+v, want an empty list", update)
+		}
+	})
+}

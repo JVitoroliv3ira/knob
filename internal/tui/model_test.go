@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"errors"
 	"reflect"
 	"strings"
 	"testing"
@@ -30,7 +31,9 @@ func resize(width, height int) tea.WindowSizeMsg {
 }
 
 func TestInitRequestsBackground(t *testing.T) {
-	cmd := New(noLoad).Init()
+	updates := make(chan audio.Update, 1)
+	updates <- audio.Update{}
+	cmd := New(updates).Init()
 	if cmd == nil {
 		t.Fatal("Init() = nil, want a batch")
 	}
@@ -45,7 +48,7 @@ func TestInitRequestsBackground(t *testing.T) {
 		if reflect.DeepEqual(msg, tea.RequestBackgroundColor()) {
 			background = true
 		}
-		if _, ok := msg.(devicesMsg); ok {
+		if _, ok := msg.(updateMsg); ok {
 			query = true
 		}
 	}
@@ -53,7 +56,7 @@ func TestInitRequestsBackground(t *testing.T) {
 		t.Error("batch lacks the background color request")
 	}
 	if !query {
-		t.Error("batch lacks the device query")
+		t.Error("batch lacks the wait for the device updates")
 	}
 }
 
@@ -77,7 +80,7 @@ func TestQuitKeys(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			_, cmd := send(New(noLoad), tt.size).Update(tt.msg)
+			_, cmd := send(New(noUpdates), tt.size).Update(tt.msg)
 
 			got := false
 			if cmd != nil {
@@ -105,7 +108,7 @@ func TestTabs(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			content := send(New(noLoad), append([]tea.Msg{resize(80, 24)}, tt.keys...)...).View().Content
+			content := send(New(noUpdates), append([]tea.Msg{resize(80, 24)}, tt.keys...)...).View().Content
 
 			if !strings.Contains(content, "["+tt.wantActive+"]") {
 				t.Errorf("content = %q, want the active tab %q in brackets", content, "["+tt.wantActive+"]")
@@ -137,7 +140,7 @@ func TestSizeNotice(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			content := send(New(noLoad), resize(80, 24), resize(59, 15), tt.size).View().Content
+			content := send(New(noUpdates), resize(80, 24), resize(59, 15), tt.size).View().Content
 			for _, want := range tt.want {
 				if !strings.Contains(content, want) {
 					t.Errorf("content = %q, want it to contain %q", content, want)
@@ -151,7 +154,7 @@ func TestSizeNotice(t *testing.T) {
 }
 
 func TestNoticeInTinyTerminal(t *testing.T) {
-	content := send(New(noLoad), resize(10, 2)).View().Content
+	content := send(New(noUpdates), resize(10, 2)).View().Content
 
 	lines := strings.Split(content, "\n")
 	if len(lines) > 2 {
@@ -183,7 +186,7 @@ func TestNoticeKeepsTabAndSize(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			content := send(New(noLoad), tt.msgs...).View().Content
+			content := send(New(noUpdates), tt.msgs...).View().Content
 			if !strings.Contains(content, tt.want) {
 				t.Errorf("content = %q, want it to contain %q", content, tt.want)
 			}
@@ -194,7 +197,7 @@ func TestNoticeKeepsTabAndSize(t *testing.T) {
 func TestThemeDuringNotice(t *testing.T) {
 	const light = "#FAF9FB"
 
-	m := send(New(noLoad), colorProfile(colorprofile.TrueColor), backgroundMsg(true), resize(59, 15), key('t'))
+	m := send(New(noUpdates), colorProfile(colorprofile.TrueColor), backgroundMsg(true), resize(59, 15), key('t'))
 	if got := hex(m.View().BackgroundColor); got != light {
 		t.Errorf("background during the notice = %q, want %q right after t", got, light)
 	}
@@ -205,9 +208,9 @@ func TestThemeDuringNotice(t *testing.T) {
 	}
 }
 
-// noLoad is a query that finds no devices. Tests that need devices send a
-// devicesMsg instead.
-func noLoad() ([]audio.Device, error) { return nil, nil }
+// noUpdates is a watch that sends nothing. Tests that need devices send an
+// updateMsg instead.
+var noUpdates = make(chan audio.Update)
 
 func output(name string, isDefault bool) audio.Device {
 	return audio.Device{ID: name, Name: name, Direction: audio.Output, Volume: intPtr(50), Default: boolPtr(isDefault), Muted: boolPtr(false)}
@@ -219,7 +222,7 @@ func input(name string, isDefault bool) audio.Device {
 
 // session is the screen at 80x24 once the query has answered with devices.
 func session(devices ...audio.Device) []tea.Msg {
-	return []tea.Msg{resize(80, 24), devicesMsg{devices: devices}}
+	return []tea.Msg{resize(80, 24), updateMsg{Devices: devices}}
 }
 
 // selectedName returns the name of the device marked with ❯ in content.
@@ -261,7 +264,7 @@ func TestSelection(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			msgs := append(session(twoTabDevices...), tt.msgs...)
-			content := send(New(noLoad), msgs...).View().Content
+			content := send(New(noUpdates), msgs...).View().Content
 			if got := selectedName(content); got != tt.wantSelected {
 				t.Errorf("selected = %q, want %q", got, tt.wantSelected)
 			}
@@ -270,16 +273,189 @@ func TestSelection(t *testing.T) {
 }
 
 func TestSelectionKeysDuringLoadingDoNothing(t *testing.T) {
-	m := send(New(noLoad), resize(80, 24), key('j'), key('k'), devicesMsg{devices: twoTabDevices})
+	m := send(New(noUpdates), resize(80, 24), key('j'), key('k'), updateMsg{Devices: twoTabDevices})
 	if got := selectedName(m.View().Content); got != "Headphones" {
 		t.Errorf("selected = %q, want the default %q", got, "Headphones")
 	}
 }
 
 func TestSelectionEmptyTabDoesNotAffectOther(t *testing.T) {
-	m := send(New(noLoad), append(session(output("Speakers", false), output("TV", false)),
+	m := send(New(noUpdates), append(session(output("Speakers", false), output("TV", false)),
 		key('j'), tabKey, key('j'), key('k'), tabKey)...)
 	if got := selectedName(m.View().Content); got != "TV" {
 		t.Errorf("Outputs selected = %q, want %q kept after the empty Inputs tab", got, "TV")
 	}
+}
+
+// withVolume returns d with another volume.
+func withVolume(d audio.Device, volume int) audio.Device {
+	d.Volume = intPtr(volume)
+	return d
+}
+
+// TestUpdateReadsNext checks that every update asks for the next one, and
+// that a closed channel ends the wait without a message.
+func TestUpdateReadsNext(t *testing.T) {
+	updates := make(chan audio.Update, 1)
+	m := New(updates)
+
+	_, wait := m.Update(updateMsg{Devices: twoTabDevices})
+	if wait == nil {
+		t.Fatal("update returned no command, want the wait for the next one")
+	}
+	updates <- audio.Update{Err: errors.New("next")}
+	if got, ok := wait().(updateMsg); !ok || got.Err == nil {
+		t.Fatalf("wait returned %#v, want the next update", got)
+	}
+
+	close(updates)
+	_, wait = m.Update(updateMsg{Devices: twoTabDevices})
+	if msg := wait(); msg != nil {
+		t.Fatalf("closed channel returned %#v, want no message", msg)
+	}
+}
+
+// TestLiveUpdates checks that the screen follows each update.
+func TestLiveUpdates(t *testing.T) {
+	t.Run("volume change appears", func(t *testing.T) {
+		m := send(New(noUpdates), session(output("Speakers", true))...)
+		m = send(m, updateMsg{Devices: []audio.Device{withVolume(output("Speakers", true), 80)}})
+		if got := ansi.Strip(m.View().Content); !strings.Contains(got, "80%") {
+			t.Errorf("content lacks the new volume:\n%s", got)
+		}
+	})
+
+	t.Run("connected input counts in Inputs", func(t *testing.T) {
+		m := send(New(noUpdates), session(output("Speakers", true))...)
+		if got := ansi.Strip(m.View().Content); !strings.Contains(got, "Outputs 1") || !strings.Contains(got, "Inputs 0") {
+			t.Fatalf("before connecting, tabs = %q", got)
+		}
+		m = send(m, updateMsg{Devices: []audio.Device{output("Speakers", true), input("Mic", true)}})
+		if got := ansi.Strip(m.View().Content); !strings.Contains(got, "Inputs 1") {
+			t.Errorf("after connecting, tabs lack Inputs 1:\n%s", got)
+		}
+	})
+
+	t.Run("change received while too small appears with the selection kept", func(t *testing.T) {
+		devices := []audio.Device{output("Speakers", true), output("Headphones", false)}
+		m := send(New(noUpdates), resize(80, 24), updateMsg{Devices: devices}, key('j'), resize(59, 15))
+		m = send(m, updateMsg{Devices: []audio.Device{output("Speakers", true), withVolume(output("Headphones", false), 90)}})
+		m = send(m, resize(60, 15))
+		content := m.View().Content
+		if got := selectedName(content); got != "Headphones" {
+			t.Errorf("selected = %q, want Headphones", got)
+		}
+		if !strings.Contains(ansi.Strip(content), "90%") {
+			t.Errorf("content lacks the change received while too small:\n%s", ansi.Strip(content))
+		}
+	})
+}
+
+// Interruption tests: a failed update keeps the screen the user is looking at,
+// and a failure before any list is the failure screen.
+
+// TestFailureKeepsListsUnderNotice checks that a failure keeps the lists under a
+// notice, and that the notice fits in 60 columns.
+func TestFailureKeepsListsUnderNotice(t *testing.T) {
+	boom := errors.New("boom")
+	m := send(New(noUpdates), resize(60, 15), updateMsg{Devices: twoTabDevices}, updateMsg{Err: boom})
+	content := ansi.Strip(m.View().Content)
+	first := strings.Split(content, "\n")[0]
+	if !strings.Contains(first, "Knob") || !strings.Contains(first, "Updates paused · reconnecting…") {
+		t.Errorf("first row = %q, want Knob and the notice", first)
+	}
+	if w := ansi.StringWidth(first); w > 60 {
+		t.Errorf("first row is %d columns wide, want at most 60", w)
+	}
+	if strings.Contains(content, "Loading devices…") || !strings.Contains(content, "Speakers") {
+		t.Errorf("lists are not kept:\n%s", content)
+	}
+}
+
+// TestKeysMoveWhilePaused checks that the keys still move the selection while
+// the notice is shown.
+func TestKeysMoveWhilePaused(t *testing.T) {
+	boom := errors.New("boom")
+	m := send(New(noUpdates), resize(60, 15), updateMsg{Devices: twoTabDevices}, updateMsg{Err: boom})
+	before := selectedName(m.View().Content)
+	after := selectedName(send(m, key('j')).View().Content)
+	if before == after {
+		t.Errorf("selection stayed on %q after j", before)
+	}
+}
+
+// TestFailureWithEmptyTabsShowsNotice checks that a failure with both tabs empty
+// keeps the screen and shows the notice.
+func TestFailureWithEmptyTabsShowsNotice(t *testing.T) {
+	boom := errors.New("boom")
+	m := send(New(noUpdates), resize(60, 15), updateMsg{Devices: nil}, updateMsg{Err: boom})
+	content := ansi.Strip(m.View().Content)
+	if !strings.Contains(content, "Updates paused · reconnecting…") || !strings.Contains(content, "No output devices") {
+		t.Errorf("empty tabs with a notice expected:\n%s", content)
+	}
+}
+
+// TestNewListRemovesNotice checks that a new list removes the notice.
+func TestNewListRemovesNotice(t *testing.T) {
+	boom := errors.New("boom")
+	m := send(New(noUpdates), resize(60, 15), updateMsg{Devices: twoTabDevices}, updateMsg{Err: boom},
+		updateMsg{Devices: twoTabDevices})
+	if got := ansi.Strip(m.View().Content); strings.Contains(got, "Updates paused") {
+		t.Errorf("notice still shown after a new list:\n%s", got)
+	}
+}
+
+// TestFailureBeforeListShowsFailureScreen checks that a failure before any list
+// shows the failure screen, that another cause replaces its text, and that a
+// list replaces it.
+func TestFailureBeforeListShowsFailureScreen(t *testing.T) {
+	boom := errors.New("boom")
+	m := send(New(noUpdates), resize(80, 24), updateMsg{Err: boom})
+	if got := ansi.Strip(m.View().Content); !strings.Contains(got, "Could not read audio devices") {
+		t.Fatalf("failure screen expected:\n%s", got)
+	}
+	m = send(m, updateMsg{Err: audio.ErrTimeout})
+	if got := ansi.Strip(m.View().Content); !strings.Contains(got, "did not respond in time") {
+		t.Errorf("another cause should replace the text:\n%s", got)
+	}
+	m = send(m, updateMsg{Devices: twoTabDevices})
+	if got := ansi.Strip(m.View().Content); !strings.Contains(got, "Speakers") {
+		t.Errorf("list should replace the failure:\n%s", got)
+	}
+}
+
+// TestLoadingTextNeverReturns checks that the loading text does not return after
+// the first update.
+func TestLoadingTextNeverReturns(t *testing.T) {
+	boom := errors.New("boom")
+	m := send(New(noUpdates), resize(80, 24), updateMsg{Devices: twoTabDevices}, updateMsg{Err: boom})
+	m = send(m, updateMsg{Err: boom}, updateMsg{Devices: nil}, updateMsg{Err: boom})
+	if got := ansi.Strip(m.View().Content); strings.Contains(got, "Loading devices…") {
+		t.Errorf("loading text shown after a list:\n%s", got)
+	}
+}
+
+// TestInterruptionNoticeColor checks that the notice uses the failure color,
+// and that without colors its words still say the same.
+func TestInterruptionNoticeColor(t *testing.T) {
+	const darkFailure = "38;2;255;128;128" // the failure color of the dark theme, #FF8080
+
+	t.Run("colors use the failure color", func(t *testing.T) {
+		m := send(New(noUpdates), colorProfile(colorprofile.TrueColor), backgroundMsg(true),
+			resize(60, 15), updateMsg{Devices: twoTabDevices}, updateMsg{Err: errors.New("boom")})
+		first := strings.Split(m.View().Content, "\n")[0]
+		i := strings.Index(first, "Updates paused")
+		if i < 0 || !strings.Contains(first[:i], darkFailure) {
+			t.Errorf("notice is not in the failure color: %q", first)
+		}
+	})
+
+	t.Run("without colors the words stay", func(t *testing.T) {
+		m := send(New(noUpdates), colorProfile(colorprofile.ASCII),
+			resize(60, 15), updateMsg{Devices: twoTabDevices}, updateMsg{Err: errors.New("boom")})
+		checkNoColorSequences(t, m.View().Content)
+		if !strings.Contains(ansi.Strip(m.View().Content), "Updates paused · reconnecting…") {
+			t.Error("notice text missing without colors")
+		}
+	})
 }

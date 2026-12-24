@@ -95,7 +95,7 @@ Todos os testes usam `synctest` e um `streamFunc` falso, que envia lotes em mome
 
 **Produz:** `New(updates <-chan audio.Update) tea.Model` e `run(stderr, watch, opts...)`
 
-- [ ] Escrever `TestListUpdated`, com IDs `a` a `d`:
+- [x] Escrever `TestListUpdated`, com IDs `a` a `d`:
 
 | Antes | Selecionado | Depois | Selecionado |
 | --- | --- | --- | --- |
@@ -106,24 +106,24 @@ Todos os testes usam `synctest` e um `streamFunc` falso, que envia lotes em mome
 | vazia | nenhum | `a b`, com `b` padrão | `b` |
 | `a b` | `a` | `a b`, com `b` virando padrão | `a` |
 
-- [ ] Adaptar os testes da 02 à nova assinatura de `New`, trocando `devicesMsg` por `updateMsg`, sem mudar o comportamento esperado.
-- [ ] Escrever `TestLiveUpdates`:
+- [x] Adaptar os testes da 02 à nova assinatura de `New`, trocando `devicesMsg` por `updateMsg`, sem mudar o comportamento esperado.
+- [x] Escrever `TestLiveUpdates`:
   - cada `updateMsg` devolve um comando que lê o próximo item, e um canal fechado encerra a leitura sem mensagem;
   - uma mudança de volume aparece na tela;
   - uma entrada conectada com `Outputs` ativa muda a contagem de `Inputs`;
   - uma mudança recebida em 59×15 aparece ao voltar para 60×15, com a seleção mantida.
-- [ ] Escrever `TestInterruption`:
+- [x] Escrever `TestInterruption`:
   - falha com lista na tela: a lista continua, `j` funciona, e a primeira linha mostra `Knob` e `Updates paused · reconnecting…`, dentro de 60 colunas;
   - falha com as duas abas vazias também mantém a tela e mostra o aviso;
   - uma nova lista remove o aviso;
   - falha ao abrir mostra a tela de falha, outra causa troca o texto, e uma lista a substitui;
   - nenhuma dessas sequências volta a mostrar `Loading devices…`.
-- [ ] Verificar em `TestInterruption` que o aviso usa a cor Erro e que, sem cores, continua legível.
-- [ ] Trocar o `load` falso de `cmd/knob/main_test.go` por um `watch` falso. `TestRunCancelsLoad` vira `TestRunWaitsForWatch`: `run` só retorna depois que o canal fecha, com `q`, com `Ctrl+C` e com a falha de `failingReader`.
+- [x] Verificar em `TestInterruption` que o aviso usa a cor Erro e que, sem cores, continua legível.
+- [x] Trocar o `load` falso de `cmd/knob/main_test.go` por um `watch` falso. `TestRunCancelsLoad` vira `TestRunWaitsForWatch`: `run` só retorna depois que o canal fecha, com `q`, com `Ctrl+C` e com a falha de `failingReader`.
 - [ ] Rodar `go test ./...` e confirmar que os cenários novos falham.
-- [ ] Implementar `updated`, a leitura do canal, o aviso e o encerramento. Ligar `audio.Watch` em `cmd/knob/main.go`.
-- [ ] Remover `ListDevices`, `listDevices`, `dumpPipeWire`, `runCommand` e os testes que só cobrem essas funções. Conferir antes que cada cenário removido tem equivalente nas tasks 2 e 3.
-- [ ] Rodar `go test -race ./...` e confirmar que passa.
+- [x] Implementar `updated`, a leitura do canal, o aviso e o encerramento. Ligar `audio.Watch` em `cmd/knob/main.go`.
+- [x] Remover `ListDevices`, `listDevices`, `dumpPipeWire`, `runCommand` e os testes que só cobrem essas funções. Conferir antes que cada cenário removido tem equivalente nas tasks 2 e 3.
+- [x] Rodar `go test -race ./...` e confirmar que passa.
 - [ ] Commit: `feat: Atualiza a tela com as mudanças do sistema`
 
 ## Task 5: verificação e conclusão

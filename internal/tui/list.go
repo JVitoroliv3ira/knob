@@ -27,6 +27,25 @@ func newList(devices []audio.Device) list {
 	return l
 }
 
+// updated returns the list for a new set of devices. The selection stays on the
+// same device, found by ID. When that device is gone, the selection keeps its
+// position, limited to the last device. An empty list selects the default, as
+// newList does.
+func (l list) updated(devices []audio.Device) list {
+	if len(l.devices) == 0 {
+		return newList(devices)
+	}
+	selectedID := l.devices[l.selected].ID
+	next := list{devices: devices, selected: max(0, min(l.selected, len(devices)-1))}
+	for i, d := range devices {
+		if d.ID == selectedID {
+			next.selected = i
+			break
+		}
+	}
+	return next
+}
+
 // moved shifts the selection by delta, stopping at both ends.
 func (l list) moved(delta int) list {
 	if len(l.devices) == 0 {

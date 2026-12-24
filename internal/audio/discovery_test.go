@@ -1,12 +1,8 @@
 package audio
 
 import (
-	"context"
-	"errors"
 	"reflect"
 	"testing"
-	"testing/synctest"
-	"time"
 
 	"golang.org/x/text/language"
 )
@@ -105,94 +101,6 @@ func TestFinishDevices(t *testing.T) {
 			}
 		})
 	}
-}
-
-func returns(data []byte, err error) func(context.Context) ([]byte, error) {
-	return func(context.Context) ([]byte, error) { return data, err }
-}
-
-func TestListDevices(t *testing.T) {
-	sink := nodeJSON(61, "Audio/Sink", "out.a", "Saída A", "", okValues)
-	errBoom := errors.New("boom")
-	tests := []struct {
-		name      string
-		query     func(context.Context) ([]byte, error)
-		wantCount int
-		wantErr   error
-	}{
-		{name: "valid response", query: returns(dumpJSON(sink), nil), wantCount: 1},
-		{name: "no devices is an empty list", query: returns([]byte("[]"), nil), wantCount: 0},
-		{name: "invalid response", query: returns([]byte("{}"), nil), wantErr: ErrInvalidResponse},
-		{name: "tool not found", query: returns(nil, ErrToolNotFound), wantErr: ErrToolNotFound},
-		{name: "service unavailable", query: returns(nil, ErrServiceUnavailable), wantErr: ErrServiceUnavailable},
-		{name: "unexpected query failure", query: returns(nil, errBoom), wantErr: errBoom},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			devices, err := listDevices(t.Context(), language.Tag{}, tt.query)
-			checkListDevices(t, devices, err, tt.wantCount, tt.wantErr)
-		})
-	}
-}
-
-// checkListDevices asserts either the expected error with no devices, or a
-// successful non-nil list of the expected size.
-func checkListDevices(t *testing.T, devices []Device, err error, wantCount int, wantErr error) {
-	t.Helper()
-	if wantErr != nil {
-		if !errors.Is(err, wantErr) {
-			t.Fatalf("error = %v, want %v", err, wantErr)
-		}
-		if devices != nil {
-			t.Fatalf("devices = %+v, want nil on failure", devices)
-		}
-		return
-	}
-	if err != nil {
-		t.Fatalf("listDevices() error = %v", err)
-	}
-	if devices == nil || len(devices) != wantCount {
-		t.Fatalf("devices = %+v, want %d non-nil", devices, wantCount)
-	}
-}
-
-func TestListDevicesStops(t *testing.T) {
-	blocking := func(ctx context.Context) ([]byte, error) {
-		<-ctx.Done()
-		return nil, ctx.Err()
-	}
-
-	t.Run("timeout after the query limit", func(t *testing.T) {
-		synctest.Test(t, func(t *testing.T) {
-			start := time.Now()
-			devices, err := listDevices(t.Context(), language.Tag{}, blocking)
-			if !errors.Is(err, ErrTimeout) {
-				t.Fatalf("error = %v, want ErrTimeout", err)
-			}
-			if devices != nil {
-				t.Fatalf("devices = %+v, want nil", devices)
-			}
-			if elapsed := time.Since(start); elapsed > 5*time.Second {
-				t.Fatalf("query took %v, want at most 5s", elapsed)
-			}
-		})
-	})
-
-	t.Run("caller cancellation", func(t *testing.T) {
-		synctest.Test(t, func(t *testing.T) {
-			ctx, cancel := context.WithCancel(t.Context())
-			done := make(chan error, 1)
-			go func() {
-				_, err := listDevices(ctx, language.Tag{}, blocking)
-				done <- err
-			}()
-			cancel()
-			if err := <-done; !errors.Is(err, context.Canceled) {
-				t.Fatalf("error = %v, want context.Canceled", err)
-			}
-		})
-	})
 }
 
 func TestFinishDevicesLanguage(t *testing.T) {

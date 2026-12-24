@@ -17,50 +17,56 @@ const (
 	failed
 )
 
-// devicesMsg carries the result of the device query back to Update.
-type devicesMsg struct {
-	devices []audio.Device
-	err     error
-}
+// updateMsg carries an update of the device watch back to Update.
+type updateMsg audio.Update
 
 // model holds only state. The terminal's size, color support and background
-// arrive as messages, and so does the device query, so nothing here is read
+// arrive as messages, and so do the device updates, so nothing here is read
 // synchronously.
 type model struct {
-	size   size
-	active audio.Direction
-	theme  theme
-	load   func() ([]audio.Device, error)
+	size    size
+	active  audio.Direction
+	theme   theme
+	updates <-chan audio.Update
 
 	status status
+	// paused is set when an update failed while lists are on screen. The lists
+	// stay, under a notice, until the next list arrives.
+	paused bool
 	err    error
 	// outputs and inputs keep the selection of each tab, so it survives a
 	// switch of tab, a resize and the size notice.
 	outputs, inputs list
 }
 
-// New returns the initial model of the interface. It opens on Outputs, and
-// queries the devices with load when it starts.
-func New(load func() ([]audio.Device, error)) tea.Model {
-	return model{active: audio.Output, load: load}
+// New returns the initial model of the interface. It opens on Outputs and
+// shows each update read from updates.
+func New(updates <-chan audio.Update) tea.Model {
+	return model{active: audio.Output, updates: updates}
 }
 
-// Init asks the terminal for its background color and queries the devices.
-// Both answers arrive as messages, so the screen does not wait for either.
+// Init asks the terminal for its background color and waits for the first
+// update. Both answers arrive as messages, so the screen does not wait for
+// either.
 func (m model) Init() tea.Cmd {
-	return tea.Batch(tea.RequestBackgroundColor, queryDevices(m.load))
+	return tea.Batch(tea.RequestBackgroundColor, nextUpdate(m.updates))
 }
 
-// queryDevices runs load in a command, so the query does not block Update.
-func queryDevices(load func() ([]audio.Device, error)) tea.Cmd {
+// nextUpdate waits for the next update in a command, so Update does not block.
+// A closed channel ends the wait without a message.
+func nextUpdate(updates <-chan audio.Update) tea.Cmd {
 	return func() tea.Msg {
-		devices, err := load()
-		return devicesMsg{devices: devices, err: err}
+		update, ok := <-updates
+		if !ok {
+			return nil
+		}
+		return updateMsg(update)
 	}
 }
 
 // Update records the terminal's size, color support and background, the
-// device query and keys. Other messages change nothing.
+// device updates and keys. Each update asks for the next one. Other messages
+// change nothing.
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
@@ -70,24 +76,34 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.theme.colors = msg.Profile > colorprofile.ASCII
 	case tea.BackgroundColorMsg:
 		m.theme = m.theme.detected(msg.IsDark())
-	case devicesMsg:
-		m = m.received(msg)
+	case updateMsg:
+		m = m.received(audio.Update(msg))
+		return m, nextUpdate(m.updates)
 	case tea.KeyPressMsg:
 		return m.handleKey(msg)
 	}
 	return m, nil
 }
 
-// received stores the query result. Each tab gets its own devices, and selects
-// its default one.
-func (m model) received(msg devicesMsg) model {
-	if msg.err != nil {
-		m.status, m.err = failed, msg.err
+// received applies an update. A list replaces the lists on screen. A failure
+// keeps them under a notice when they are shown, and otherwise becomes the
+// failure screen.
+func (m model) received(update audio.Update) model {
+	if update.Err != nil {
+		return m.failed(update.Err)
+	}
+	outputs, inputs := splitDevices(update.Devices)
+	m.status, m.paused, m.err = ready, false, nil
+	m.outputs, m.inputs = m.outputs.updated(outputs), m.inputs.updated(inputs)
+	return m
+}
+
+func (m model) failed(err error) model {
+	if m.status == ready {
+		m.paused = true
 		return m
 	}
-	outputs, inputs := splitDevices(msg.devices)
-	m.status = ready
-	m.outputs, m.inputs = newList(outputs), newList(inputs)
+	m.status, m.err = failed, err
 	return m
 }
 

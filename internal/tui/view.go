@@ -39,11 +39,21 @@ func (m model) content(st styles) string {
 		return composeNotice(m.size, m.noticeLines(st))
 	}
 	return composeScreen(m.size, regions{
-		name:    st.accent.Render("Knob"),
+		name:    m.nameLine(st),
 		tabs:    m.tabs(st),
 		content: m.body(st),
 		footer:  st.secondary.Render(m.shortcuts()),
 	})
+}
+
+// nameLine is the name of the program. While updates are paused, it also says
+// so, in the failure color. The words carry the meaning without color.
+func (m model) nameLine(st styles) string {
+	line := st.accent.Render("Knob")
+	if m.paused {
+		line += "  " + st.failure.Render("Updates paused · reconnecting…")
+	}
+	return line
 }
 
 func (m model) noticeLines(st styles) []string {

@@ -90,3 +90,61 @@ func TestVisibleWindow(t *testing.T) {
 		})
 	}
 }
+
+// outputsOf returns outputs with the given IDs, the one named def being the
+// default.
+func outputsOf(def string, ids ...string) []audio.Device {
+	var devices []audio.Device
+	for _, id := range ids {
+		devices = append(devices, audio.Device{ID: id, Name: id, Direction: audio.Output, Default: boolPtr(id == def)})
+	}
+	return devices
+}
+
+// TestListUpdated checks that a new list keeps the selection on the same
+// device, and otherwise falls back to the position or the default.
+func TestListUpdated(t *testing.T) {
+	tests := []struct {
+		name     string
+		before   []audio.Device
+		selected string
+		after    []audio.Device
+		want     string
+	}{
+		{name: "reordered keeps the device", before: outputsOf("", "a", "b", "c"), selected: "b",
+			after: outputsOf("", "c", "b", "a"), want: "b"},
+		{name: "reordered first device stays selected, not its old position", before: outputsOf("", "a", "b", "c"), selected: "a",
+			after: outputsOf("", "c", "b", "a"), want: "a"},
+		{name: "reordered last device stays selected, not its old position", before: outputsOf("", "a", "b", "c"), selected: "c",
+			after: outputsOf("", "c", "b", "a"), want: "c"},
+		{name: "removed device keeps the position", before: outputsOf("", "a", "b", "c"), selected: "b",
+			after: outputsOf("", "a", "c"), want: "c"},
+		{name: "removed last device goes to the new last", before: outputsOf("", "a", "b", "c"), selected: "c",
+			after: outputsOf("", "a", "b"), want: "b"},
+		{name: "empty list selects nothing", before: outputsOf("", "a", "b", "c"), selected: "b",
+			after: nil, want: ""},
+		{name: "from empty selects the default", before: nil,
+			after: outputsOf("b", "a", "b"), want: "b"},
+		{name: "new default does not move the selection", before: outputsOf("", "a", "b"), selected: "a",
+			after: outputsOf("b", "a", "b"), want: "a"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			l := list{devices: tt.before}
+			for i, d := range tt.before {
+				if d.ID == tt.selected {
+					l.selected = i
+				}
+			}
+
+			got := l.updated(tt.after)
+			selected := ""
+			if len(got.devices) > 0 {
+				selected = got.devices[got.selected].ID
+			}
+			if selected != tt.want {
+				t.Errorf("selected = %q, want %q", selected, tt.want)
+			}
+		})
+	}
+}
