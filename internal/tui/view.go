@@ -55,7 +55,7 @@ func (m model) nameLine(st styles) string {
 	switch {
 	case m.paused:
 		line += "  " + st.failure.Render("Updates paused · reconnecting…")
-	case m.actionErr != nil:
+	case m.actionErr.err != nil:
 		line += "  " + m.changeNotice(st)
 	}
 	return line
@@ -64,7 +64,7 @@ func (m model) nameLine(st styles) string {
 // changeNotice names the change that failed and its cause. It is cut with an
 // ellipsis to fit the row beside the name.
 func (m model) changeNotice(st styles) string {
-	text := "Could not change volume: " + cleanText(m.actionErr.Error())
+	text := m.actionErr.title() + ": " + cleanText(m.actionErr.err.Error())
 	room := m.size.width - margin - lipgloss.Width("Knob  ")
 	return st.failure.Render(ansi.Truncate(text, max(room, 0), "…"))
 }

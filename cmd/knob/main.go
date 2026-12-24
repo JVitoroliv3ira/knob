@@ -22,6 +22,7 @@ type watchFunc func(context.Context) <-chan audio.Update
 type audioSystem struct {
 	watch        watchFunc
 	changeVolume func(ctx context.Context, id string, delta int) error
+	setMuted     func(ctx context.Context, id string, muted bool) error
 }
 
 // run starts the interface and returns the process exit code. Failures go to
@@ -40,6 +41,11 @@ func run(stderr io.Writer, system audioSystem, opts ...tea.ProgramOption) int {
 		ChangeVolume: func(id string, delta int) error {
 			return running.do(func() error {
 				return system.changeVolume(context.Background(), id, delta)
+			})
+		},
+		SetMuted: func(id string, muted bool) error {
+			return running.do(func() error {
+				return system.setMuted(context.Background(), id, muted)
 			})
 		},
 	}
@@ -67,5 +73,9 @@ func watchDevices(ctx context.Context) <-chan audio.Update {
 }
 
 func main() {
-	os.Exit(run(os.Stderr, audioSystem{watch: watchDevices, changeVolume: audio.ChangeVolume}))
+	os.Exit(run(os.Stderr, audioSystem{
+		watch:        watchDevices,
+		changeVolume: audio.ChangeVolume,
+		setMuted:     audio.SetMuted,
+	}))
 }

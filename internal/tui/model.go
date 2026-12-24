@@ -24,6 +24,7 @@ type updateMsg audio.Update
 // waits for the system, so it runs in a command and not in Update.
 type Actions struct {
 	ChangeVolume func(id string, delta int) error
+	SetMuted     func(id string, muted bool) error
 }
 
 // model holds only state. The terminal's size, color support and background
@@ -45,13 +46,14 @@ type model struct {
 	outputs, inputs list
 
 	actions Actions
-	// volumes holds the changes in progress, by device ID.
+	// volumes and mutes hold the changes in progress, by device ID.
 	volumes map[string]volumeChange
-	// volumeSeq numbers the commands, so a message of an older command is
-	// recognized. It only grows.
-	volumeSeq int
+	mutes   map[string]muteChange
+	// commandSeq numbers the commands of both kinds, so a message of an older
+	// command is recognized. It only grows.
+	commandSeq int
 	// actionErr is the failure of the last change. It stays until the next key.
-	actionErr error
+	actionErr actionFailure
 }
 
 // New returns the initial model of the interface. It opens on Outputs, shows
@@ -103,6 +105,14 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		var cmd tea.Cmd
 		m, cmd = m.volumeExpired(msg)
 		return m, cmd
+	case muteDoneMsg:
+		var cmd tea.Cmd
+		m, cmd = m.muteDone(msg)
+		return m, cmd
+	case muteExpiredMsg:
+		var cmd tea.Cmd
+		m, cmd = m.muteExpired(msg)
+		return m, cmd
 	case tea.KeyPressMsg:
 		return m.handleKey(msg)
 	}
@@ -119,13 +129,15 @@ func (m model) received(update audio.Update) (model, tea.Cmd) {
 	outputs, inputs := splitDevices(update.Devices)
 	m.status, m.paused, m.err = ready, false, nil
 	m.outputs, m.inputs = m.outputs.updated(outputs), m.inputs.updated(inputs)
-	return m.settleAll()
+	var cmd tea.Cmd
+	m, cmd = m.settleAll()
+	return m.settleMutes(), cmd
 }
 
 // failed drops the changes in progress, because the volumes on screen can no
 // longer be trusted.
 func (m model) failed(err error) model {
-	m.volumes = nil
+	m.volumes, m.mutes = nil, nil
 	if m.status == ready {
 		m.paused = true
 		return m
@@ -151,7 +163,7 @@ func splitDevices(devices []audio.Device) (outputs, inputs []audio.Device) {
 // does nothing while the notice replaces the tabs. Any key clears the notice of
 // a failed change.
 func (m model) handleKey(key tea.KeyPressMsg) (tea.Model, tea.Cmd) {
-	m.actionErr = nil
+	m.actionErr = actionFailure{}
 	switch key.String() {
 	case "q", "ctrl+c":
 		return m, tea.Quit
@@ -169,6 +181,8 @@ func (m model) handleKey(key tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m.pressVolume(-volumeStep)
 	case "l":
 		return m.pressVolume(volumeStep)
+	case "m":
+		return m.pressMute()
 	}
 	return m, nil
 }

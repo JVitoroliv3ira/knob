@@ -66,14 +66,18 @@ type volumeExpiredMsg struct {
 	seq int
 }
 
-// volumeTarget returns the selected device when h and l work on it now: the
-// list is shown, updates are not paused, and the volume is known.
-func (m model) volumeTarget() (audio.Device, bool) {
+// selectedReady returns the selected device when the keys that change it work
+// now: the list is shown, and updates are not paused.
+func (m model) selectedReady() (audio.Device, bool) {
 	d, ok := m.selectedDevice()
-	if !ok || d.Volume == nil || m.status != ready || m.paused || !m.size.fits() {
-		return audio.Device{}, false
-	}
-	return d, true
+	return d, ok && m.status == ready && !m.paused && m.size.fits()
+}
+
+// volumeTarget returns the selected device when h and l work on it now: the
+// device is ready and its volume is known.
+func (m model) volumeTarget() (audio.Device, bool) {
+	d, ok := m.selectedReady()
+	return d, ok && d.Volume != nil
 }
 
 // pressVolume handles h and l on the selected device. A press with no change
@@ -106,8 +110,8 @@ func (m model) send(id string, pending, confirmed int) (model, tea.Cmd) {
 	if delta == 0 {
 		return m.withoutVolume(id), nil
 	}
-	m.volumeSeq++
-	c := volumeChange{seq: m.volumeSeq, from: confirmed, target: confirmed + delta}
+	m.commandSeq++
+	c := volumeChange{seq: m.commandSeq, from: confirmed, target: confirmed + delta}
 	return m.withVolume(id, c), m.changeVolume(id, delta, c.seq)
 }
 
@@ -129,7 +133,7 @@ func (m model) volumeDone(msg volumeDoneMsg) (model, tea.Cmd) {
 	}
 	if msg.err != nil {
 		m = m.withoutVolume(msg.id)
-		m.actionErr = msg.err
+		m.actionErr = actionFailure{action: actionVolume, err: msg.err}
 		return m, nil
 	}
 	c.returned = true
@@ -148,7 +152,7 @@ func (m model) settle(id string) (model, tea.Cmd) {
 	if volume != c.from {
 		return m.send(id, c.pending, volume)
 	}
-	return m, expireAfter(id, c.seq)
+	return m, expireAfter(volumeExpiredMsg{id: id, seq: c.seq})
 }
 
 // volumeExpired sends the points left when the system did not confirm the
@@ -186,30 +190,20 @@ func (m model) settleAll() (model, tea.Cmd) {
 	return m, tea.Batch(cmds...)
 }
 
-// expireAfter sends a volumeExpiredMsg once confirmWait has passed.
-func expireAfter(id string, seq int) tea.Cmd {
-	return tea.Tick(confirmWait, func(time.Time) tea.Msg {
-		return volumeExpiredMsg{id: id, seq: seq}
-	})
+// expireAfter sends msg once confirmWait has passed.
+func expireAfter(msg tea.Msg) tea.Cmd {
+	return tea.Tick(confirmWait, func(time.Time) tea.Msg { return msg })
 }
 
-// withVolume returns m with the change of a device replaced by c. It copies
-// the map, so a model kept from before is not changed.
+// withVolume returns m with the volume change of a device replaced by c.
 func (m model) withVolume(id string, c volumeChange) model {
-	volumes := maps.Clone(m.volumes)
-	if volumes == nil {
-		volumes = map[string]volumeChange{}
-	}
-	volumes[id] = c
-	m.volumes = volumes
+	m.volumes = withEntry(m.volumes, id, c)
 	return m
 }
 
-// withoutVolume returns m without the change of a device.
+// withoutVolume returns m without the volume change of a device.
 func (m model) withoutVolume(id string) model {
-	volumes := maps.Clone(m.volumes)
-	delete(volumes, id)
-	m.volumes = volumes
+	m.volumes = withoutEntry(m.volumes, id)
 	return m
 }
 
@@ -233,16 +227,4 @@ func (m model) deviceByID(id string) (audio.Device, bool) {
 		}
 	}
 	return audio.Device{}, false
-}
-
-// actionsText names the keys that change the selected device now, and is
-// empty when none of them works.
-func (m model) actionsText() string {
-	if _, ok := m.volumeTarget(); !ok {
-		return ""
-	}
-	if m.active == audio.Input {
-		return "h/l gain"
-	}
-	return "h/l volume"
 }

@@ -104,7 +104,19 @@ func (f *fakeVolume) change(id string, delta int) error {
 	return f.err
 }
 
-func (f *fakeVolume) actions() Actions { return Actions{ChangeVolume: f.change} }
+// setMuted records a mute change as "id mute" or "id unmute".
+func (f *fakeVolume) setMuted(id string, muted bool) error {
+	state := "unmute"
+	if muted {
+		state = "mute"
+	}
+	f.calls = append(f.calls, id+" "+state)
+	return f.err
+}
+
+func (f *fakeVolume) actions() Actions {
+	return Actions{ChangeVolume: f.change, SetMuted: f.setMuted}
+}
 
 // runCmd runs cmd and returns the messages it produces, opening batches. A nil
 // message, such as the one a closed watch gives, produces nothing.
@@ -359,12 +371,12 @@ func TestVolumeUnavailable(t *testing.T) {
 		model func(f *fakeVolume) tea.Model
 		want  string
 	}{
-		{name: "outputs", model: func(f *fakeVolume) tea.Model { return withDevices(f, outputAt("Speakers", 50)) }, want: "h/l volume"},
+		{name: "outputs", model: func(f *fakeVolume) tea.Model { return withDevices(f, outputAt("Speakers", 50)) }, want: "h/l volume · m mute"},
 		{name: "inputs", model: func(f *fakeVolume) tea.Model {
 			m := withDevices(f, outputAt("Speakers", 50), inputAt("Mic", 40))
 			m, _ = drive(m, tabKey)
 			return m
-		}, want: "h/l gain"},
+		}, want: "h/l gain · m mute"},
 		{name: "loading", model: func(f *fakeVolume) tea.Model {
 			return send(New(closedUpdates(), f.actions()), resize(80, 24))
 		}},
@@ -386,7 +398,7 @@ func TestVolumeUnavailable(t *testing.T) {
 			d := outputAt("Speakers", 50)
 			d.Volume = nil
 			return withDevices(f, d)
-		}},
+		}, want: "m mute"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
