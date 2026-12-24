@@ -99,7 +99,7 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 
 **Produz:** `Settings`, `Load`, `Save`, `Store`
 
-- [ ] Escrever `TestLoad` com `t.TempDir()`, como tabela:
+- [x] Escrever `TestLoad` com `t.TempDir()`, como tabela:
 
 | Arquivo | Resultado |
 | --- | --- |
@@ -116,7 +116,7 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 | conteúdo vazio | erro |
 | o caminho é uma pasta | erro |
 
-- [ ] Escrever `TestSave` como tabela, conferindo o arquivo final e que nenhum temporário sobra na pasta:
+- [x] Escrever `TestSave` como tabela, conferindo o arquivo final e que nenhum temporário sobra na pasta:
 
 | Antes | Depois de salvar `pt-BR` |
 | --- | --- |
@@ -126,12 +126,12 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 | link simbólico para outro arquivo | o link continua, e o destino tem `pt-BR` (CA-011) |
 | link simbólico quebrado | arquivo normal, com `pt-BR` |
 
-- [ ] Escrever `TestSaveFailure`: a pasta pai é um arquivo; `Save` devolve um erro que começa pelo motivo e termina com o caminho. Outro caso, com `config.json` sendo uma pasta, também devolve erro, não altera a pasta e não deixa temporário.
-- [ ] Escrever `TestStoreKeepsLatest`: gravações com números 2, 1 e 3 deixam o arquivo com a escolha do número 3, em qualquer ordem de chegada. Um número menor que o último recebido não escreve nada, mesmo que a última gravação tenha falhado. Um número igual grava de novo (CA-008).
-- [ ] Rodar `go test ./internal/config` e confirmar a falha.
-- [ ] Implementar. `Load` e `Save` leem o arquivo com `os.ReadFile` e `json.Unmarshal` em `map[string]json.RawMessage`. `Save` resolve o link com `filepath.EvalSymlinks`, troca só `language`, escreve com `os.CreateTemp` na pasta do destino, depois `os.Rename`, e apaga o temporário se algo falhar. Os erros usam `fmt.Errorf("%w: %s", reason, path)`, com o motivo tirado de `*fs.PathError` ou `*os.LinkError`. O título do aviso já diz qual operação falhou.
-- [ ] Rodar `go test -race ./internal/config` e confirmar que passa.
-- [ ] Commit: `feat: Lê e grava a escolha de idioma`
+- [x] Escrever `TestSaveFailure`: a pasta pai é um arquivo; `Save` devolve um erro que começa pelo motivo e termina com o caminho. Outro caso, com `config.json` sendo uma pasta, também devolve erro, não altera a pasta e não deixa temporário.
+- [x] Escrever `TestStoreKeepsLatest`: gravações com números 2, 1 e 3 deixam o arquivo com a escolha do número 3, em qualquer ordem de chegada. Um número menor que o último recebido não escreve nada, mesmo que a última gravação tenha falhado. Um número igual grava de novo (CA-008).
+- [x] Rodar `go test ./internal/config` e confirmar a falha.
+- [x] Implementar. `Load` e `Save` leem o arquivo com `os.ReadFile` e `json.Unmarshal` em `map[string]json.RawMessage`. `Save` resolve o link com `filepath.EvalSymlinks`, troca só `language`, escreve com `os.CreateTemp` na pasta do destino, depois `os.Rename`, e apaga o temporário se algo falhar. Os erros usam `fmt.Errorf("%w: %s", reason, path)`, com o motivo tirado de `*fs.PathError` ou `*os.LinkError`. O título do aviso já diz qual operação falhou.
+- [x] Rodar `go test -race ./internal/config` e confirmar que passa.
+- [x] Commit: `feat: Lê e grava a escolha de idioma`
 
 ## Task 4: textos na tela
 
