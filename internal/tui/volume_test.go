@@ -114,8 +114,15 @@ func (f *fakeVolume) setMuted(id string, muted bool) error {
 	return f.err
 }
 
+// setDefault records a default change as "id default", and fails it with err
+// when it is set.
+func (f *fakeVolume) setDefault(id string) error {
+	f.calls = append(f.calls, id+" default")
+	return f.err
+}
+
 func (f *fakeVolume) actions() Actions {
-	return Actions{ChangeVolume: f.change, SetMuted: f.setMuted}
+	return Actions{ChangeVolume: f.change, SetMuted: f.setMuted, SetDefault: f.setDefault}
 }
 
 // runCmd runs cmd and returns the messages it produces, opening batches. A nil
@@ -371,12 +378,12 @@ func TestVolumeUnavailable(t *testing.T) {
 		model func(f *fakeVolume) tea.Model
 		want  string
 	}{
-		{name: "outputs", model: func(f *fakeVolume) tea.Model { return withDevices(f, outputAt("Speakers", 50)) }, want: "h/l volume · m mute"},
+		{name: "outputs", model: func(f *fakeVolume) tea.Model { return withDevices(f, outputAt("Speakers", 50)) }, want: "h/l volume · m mute · d default"},
 		{name: "inputs", model: func(f *fakeVolume) tea.Model {
 			m := withDevices(f, outputAt("Speakers", 50), inputAt("Mic", 40))
 			m, _ = drive(m, tabKey)
 			return m
-		}, want: "h/l gain · m mute"},
+		}, want: "h/l gain · m mute · d default"},
 		{name: "loading", model: func(f *fakeVolume) tea.Model {
 			return send(New(closedUpdates(), f.actions()), resize(80, 24))
 		}},
@@ -398,7 +405,7 @@ func TestVolumeUnavailable(t *testing.T) {
 			d := outputAt("Speakers", 50)
 			d.Volume = nil
 			return withDevices(f, d)
-		}, want: "m mute"},
+		}, want: "m mute · d default"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

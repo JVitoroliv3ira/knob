@@ -23,6 +23,7 @@ type audioSystem struct {
 	watch        watchFunc
 	changeVolume func(ctx context.Context, id string, delta int) error
 	setMuted     func(ctx context.Context, id string, muted bool) error
+	setDefault   func(ctx context.Context, id string) error
 }
 
 // run starts the interface and returns the process exit code. Failures go to
@@ -46,6 +47,11 @@ func run(stderr io.Writer, system audioSystem, opts ...tea.ProgramOption) int {
 		SetMuted: func(id string, muted bool) error {
 			return running.do(func() error {
 				return system.setMuted(context.Background(), id, muted)
+			})
+		},
+		SetDefault: func(id string) error {
+			return running.do(func() error {
+				return system.setDefault(context.Background(), id)
 			})
 		},
 	}
@@ -77,5 +83,6 @@ func main() {
 		watch:        watchDevices,
 		changeVolume: audio.ChangeVolume,
 		setMuted:     audio.SetMuted,
+		setDefault:   audio.SetDefault,
 	}))
 }

@@ -289,11 +289,11 @@ func TestActionsLine(t *testing.T) {
 		outputs     string
 		inputs      string
 	}{
-		{name: "both known", volumeKnown: true, muteKnown: true, outputs: "h/l volume · m mute", inputs: "h/l gain · m mute"},
-		{name: "both known, muted", volumeKnown: true, muteKnown: true, muted: true, outputs: "h/l volume · m mute", inputs: "h/l gain · m mute"},
-		{name: "mute unknown", volumeKnown: true, outputs: "h/l volume", inputs: "h/l gain"},
-		{name: "volume unknown", muteKnown: true, outputs: "m mute", inputs: "m mute"},
-		{name: "both unknown", outputs: "", inputs: ""},
+		{name: "both known", volumeKnown: true, muteKnown: true, outputs: "h/l volume · m mute · d default", inputs: "h/l gain · m mute · d default"},
+		{name: "both known, muted", volumeKnown: true, muteKnown: true, muted: true, outputs: "h/l volume · m mute · d default", inputs: "h/l gain · m mute · d default"},
+		{name: "mute unknown", volumeKnown: true, outputs: "h/l volume · d default", inputs: "h/l gain · d default"},
+		{name: "volume unknown", muteKnown: true, outputs: "m mute · d default", inputs: "m mute · d default"},
+		{name: "both unknown", outputs: "d default", inputs: "d default"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

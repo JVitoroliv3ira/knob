@@ -25,6 +25,7 @@ type updateMsg audio.Update
 type Actions struct {
 	ChangeVolume func(id string, delta int) error
 	SetMuted     func(id string, muted bool) error
+	SetDefault   func(id string) error
 }
 
 // model holds only state. The terminal's size, color support and background
@@ -47,8 +48,9 @@ type model struct {
 
 	actions Actions
 	// volumes and mutes hold the changes in progress, by device ID.
-	volumes map[string]volumeChange
-	mutes   map[string]request[bool]
+	volumes  map[string]volumeChange
+	mutes    map[string]request[bool]
+	defaults map[audio.Direction]request[string]
 	// commandSeq numbers the commands of both kinds, so a message of an older
 	// command is recognized. It only grows.
 	commandSeq int
@@ -113,6 +115,14 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		var cmd tea.Cmd
 		m, cmd = m.muteExpired(msg)
 		return m, cmd
+	case defaultDoneMsg:
+		var cmd tea.Cmd
+		m, cmd = m.defaultDone(msg)
+		return m, cmd
+	case defaultExpiredMsg:
+		var cmd tea.Cmd
+		m, cmd = m.defaultExpired(msg)
+		return m, cmd
 	case tea.KeyPressMsg:
 		return m.handleKey(msg)
 	}
@@ -131,13 +141,13 @@ func (m model) received(update audio.Update) (model, tea.Cmd) {
 	m.outputs, m.inputs = m.outputs.updated(outputs), m.inputs.updated(inputs)
 	var cmd tea.Cmd
 	m, cmd = m.settleAll()
-	return m.settleMutes(), cmd
+	return m.settleMutes().settleDefaults(), cmd
 }
 
 // failed drops the changes in progress, because the volumes on screen can no
 // longer be trusted.
 func (m model) failed(err error) model {
-	m.volumes, m.mutes = nil, nil
+	m.volumes, m.mutes, m.defaults = nil, nil, nil
 	if m.status == ready {
 		m.paused = true
 		return m
@@ -159,7 +169,8 @@ func splitDevices(devices []audio.Device) (outputs, inputs []audio.Device) {
 }
 
 // handleKey quits on q and Ctrl+C, switches the theme on t and the tab on
-// Tab, moves the selection on j and k, and changes the volume on h and l. Tab
+// Tab, moves the selection on j and k, changes the volume on h and l, and
+// mutes on m and makes the default on d. Tab
 // does nothing while the notice replaces the tabs. Any key clears the notice of
 // a failed change.
 func (m model) handleKey(key tea.KeyPressMsg) (tea.Model, tea.Cmd) {
@@ -183,6 +194,8 @@ func (m model) handleKey(key tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m.pressVolume(volumeStep)
 	case "m":
 		return m.pressMute()
+	case "d":
+		return m.pressDefault()
 	}
 	return m, nil
 }

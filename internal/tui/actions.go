@@ -15,6 +15,7 @@ const (
 	actionVolume action = iota
 	actionMute
 	actionUnmute
+	actionDefault
 )
 
 // actionFailure is the failure of the last change. Its err is nil when no
@@ -31,6 +32,8 @@ func (f actionFailure) title() string {
 		return "Could not mute"
 	case actionUnmute:
 		return "Could not unmute"
+	case actionDefault:
+		return "Could not set default"
 	}
 	return "Could not change volume"
 }
@@ -54,6 +57,9 @@ func (m model) actionsText() string {
 	if _, ok := m.muteTarget(); ok {
 		parts = append(parts, "m mute")
 	}
+	if _, ok := m.defaultTarget(); ok {
+		parts = append(parts, "d default")
+	}
 	return strings.Join(parts, " · ")
 }
 
@@ -65,20 +71,20 @@ func (m model) volumeLabel() string {
 	return "h/l volume"
 }
 
-// withEntry returns a copy of entries with id set to value. The copy leaves
+// withEntry returns a copy of entries with key set to value. The copy leaves
 // the map of a model kept from before unchanged.
-func withEntry[V any](entries map[string]V, id string, value V) map[string]V {
+func withEntry[K comparable, V any](entries map[K]V, key K, value V) map[K]V {
 	next := maps.Clone(entries)
 	if next == nil {
-		next = map[string]V{}
+		next = map[K]V{}
 	}
-	next[id] = value
+	next[key] = value
 	return next
 }
 
-// withoutEntry returns a copy of entries without id.
-func withoutEntry[V any](entries map[string]V, id string) map[string]V {
+// withoutEntry returns a copy of entries without key.
+func withoutEntry[K comparable, V any](entries map[K]V, key K) map[K]V {
 	next := maps.Clone(entries)
-	delete(next, id)
+	delete(next, key)
 	return next
 }

@@ -49,13 +49,13 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 
 Os cenários usam as saídas A, padrão, B e C, e as entradas X, padrão, e Y.
 
-- [ ] Escrever `TestDefaultKey`:
+- [x] Escrever `TestDefaultKey`:
   - `d` em B pede B, e `d` em Y pede Y, sem outro pedido para a outra direção;
   - a marca `default` continua em A até a lista nova, e passa para B com ela;
   - a seleção continua em B, e a ordem não muda;
   - `d` em A não pede nada;
   - com `Default` desconhecido, `d` pede o selecionado.
-- [ ] Escrever `TestDefaultRepeatedKeys`:
+- [x] Escrever `TestDefaultRepeatedKeys`:
 
 | Sequência em `Outputs` | Pedidos |
 | --- | --- |
@@ -67,13 +67,13 @@ Os cenários usam as saídas A, padrão, B e C, e as entradas X, padrão, e Y.
 | `d` em B, fim do comando, lista ainda com A, 1 segundo, `d` em B | B, B |
 
   A última linha usa `synctest` e cobre o sistema que mantém outro padrão. Nenhuma falha aparece.
-- [ ] Escrever `TestDefaultFollowsDevice`:
+- [x] Escrever `TestDefaultFollowsDevice`:
   - `d` em B, `Tab`, `d` em Y: as duas direções são pedidas na hora;
   - `d` em B, `d` em C, lista sem C, fim do comando: nenhum outro pedido;
   - `d` em B, lista sem B: a alteração some, e `d` em C pede C na hora;
   - `d` em B, `d` em C, lista sem B, fim do comando: pede C.
-- [ ] Escrever `TestDefaultUnavailable`: `d` não pede nada durante o carregamento, na tela de falha, com `Updates paused`, em uma aba vazia e em 59×15.
-- [ ] Ampliar `TestActionsLine`:
+- [x] Escrever `TestDefaultUnavailable`: `d` não pede nada durante o carregamento, na tela de falha, com `Updates paused`, em uma aba vazia e em 59×15.
+- [x] Ampliar `TestActionsLine`:
 
 | Selecionado | Linha em `Outputs` |
 | --- | --- |
@@ -84,11 +84,11 @@ Os cenários usam as saídas A, padrão, B e C, e as entradas X, padrão, e Y.
 | Volume e mudo desconhecidos, não é o padrão | `d default` |
 
   A linha completa cabe em 60 colunas, também com `h/l gain`.
-- [ ] Escrever `TestDefaultFailure`: com `ErrToolNotFound`, `ErrRefused` e `ErrTimeout`, a primeira linha mostra `Could not set default: ` e a causa. `d` em B, `d` em C e uma falha não geram outro pedido, e a próxima tecla limpa o aviso.
-- [ ] Rodar `go test ./internal/tui` e confirmar que os cenários novos falham.
-- [ ] Implementar `default.go`, a tecla `d` e a linha de ações. Ligar `audio.SetDefault` em `cmd/knob`, passando por `changes.do`.
-- [ ] Rodar `go test -race ./...` e confirmar que passa.
-- [ ] Commit: `feat: Define o dispositivo padrão com d`
+- [x] Escrever `TestDefaultFailure`: com `ErrToolNotFound`, `ErrRefused` e `ErrTimeout`, a primeira linha mostra `Could not set default: ` e a causa. `d` em B, `d` em C e uma falha não geram outro pedido, e a próxima tecla limpa o aviso.
+- [x] Rodar `go test ./internal/tui` e confirmar que os cenários novos falham.
+- [x] Implementar `default.go`, a tecla `d` e a linha de ações. Ligar `audio.SetDefault` em `cmd/knob`, passando por `changes.do`.
+- [x] Rodar `go test -race ./...` e confirmar que passa.
+- [x] Commit: `feat: Define o dispositivo padrão com d`
 
 ## Task 4: verificação e conclusão
 
