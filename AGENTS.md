@@ -51,7 +51,7 @@ O `status.md` só é criado na conclusão. Durante o trabalho, o andamento fica 
 2. Escrever `plan.md` e `tasks.md` e esperar a aprovação do usuário.
 3. Commitar os documentos antes de qualquer código.
 4. Implementar uma task por vez com TDD, marcando o checkbox no mesmo commit do código.
-5. Rodar a validação completa, escrever `status.md` e commitar.
+5. Rodar a [validação completa](docs/guardrails/testing.md#validação-completa), escrever `status.md` e commitar.
 
 Se a implementação contrariar a spec ou o plano, pare, atualize o documento e só então continue. Conclua uma subentrega antes de especificar a próxima.
 
@@ -59,32 +59,22 @@ Se a implementação contrariar a spec ou o plano, pare, atualize o documento e 
 
 Os caminhos acima substituem `docs/superpowers/`. O design do brainstorming vai para `spec.md`. O plano de implementação vai para `plan.md`, com os passos em `tasks.md`.
 
-## Qualidade do código
+## Guardrails
 
-- Cada função faz uma coisa. Separe cálculo de layout, estado e renderização.
-- Não mantenha código morto, camadas de compatibilidade ou abstrações sem uso atual.
-- Use tipos nomeados para estados do domínio, em vez de índices como `0` e `1`.
-- A TUI não conhece comandos nem formatos do backend de áudio.
-- Trate erros com contexto e nunca os descarte em silêncio.
-- Justifique no `plan.md` qualquer dependência nova.
+Regras obrigatórias. Leia o arquivo indicado antes de cada tipo de trabalho:
 
-## Testes
+| Arquivo | Quando ler |
+| --- | --- |
+| [Agente](docs/guardrails/agent.md) | Antes de qualquer alteração no repositório |
+| [Código](docs/guardrails/code.md) | Antes de planejar, escrever ou revisar código |
+| [Testes](docs/guardrails/testing.md) | Antes de escrever testes ou concluir uma subentrega |
 
-- TDD é obrigatório: escreva um teste que falha antes de implementar uma funcionalidade ou corrigir um bug.
-- Use o pacote `testing` padrão, com os arquivos `*_test.go` ao lado do código testado.
-- Teste comportamento, não detalhes de implementação, incluindo erros e casos de borda.
-- Mantenha os testes determinísticos e independentes de hardware e de serviço de áudio.
-- Prefira fakes simples a frameworks de mock.
-- Nunca altere um teste só para fazer a implementação passar.
+## Arquitetura
 
-## Validação
+| Arquivo | Quando ler |
+| --- | --- |
+| [Visão geral](docs/architecture/overview.md) | Antes de escrever um `plan.md` ou criar um pacote |
+| [Camada de áudio](docs/architecture/audio.md) | Antes de alterar `internal/audio` |
+| [Camada de interface](docs/architecture/tui.md) | Antes de alterar `internal/tui` |
 
-Antes de concluir uma subentrega, todos os comandos devem passar, e `gofmt` não deve listar arquivos:
-
-```sh
-go test ./...
-go test -race ./...
-go vet ./...
-go build ./...
-gofmt -l .
-```
+Se uma entrega mudar a arquitetura, proponha a mudança no `plan.md` e atualize esses arquivos na mesma entrega.

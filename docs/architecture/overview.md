@@ -1,0 +1,44 @@
+# Visão geral da arquitetura
+
+O Knob é um único executável com três partes: inicialização, interface e áudio.
+
+## Pacotes
+
+```text
+cmd/knob/         inicialização: argumentos, montagem das dependências e código de saída
+internal/tui/     interface: estado, interação e renderização
+internal/audio/   áudio: tipos do domínio e comunicação com o sistema
+```
+
+## Dependências
+
+```text
+cmd/knob ──> internal/tui ──> internal/audio ──> sistema de áudio
+    └───────────────────────────────^
+```
+
+- `internal/audio` não importa `internal/tui` nem Bubble Tea.
+- `internal/tui` usa os tipos do domínio de `internal/audio`, mas não conhece comandos, protocolos ou formatos do sistema.
+- `cmd/knob` apenas conecta as partes e não contém regras de negócio.
+
+## Fluxo
+
+1. O usuário pressiona uma tecla e a TUI a traduz em uma intenção.
+2. A TUI pede a operação à camada de áudio, fora do loop de interface.
+3. A camada de áudio fala com o sistema e devolve dados do domínio ou um erro.
+4. A TUI atualiza seu estado e renderiza a tela.
+
+## Princípios
+
+- **O sistema é a fonte da verdade.** O Knob mostra o estado confirmado pelo sistema, não o que supõe ter aplicado.
+- **Desconhecido não é zero.** Um valor que não pôde ser lido é representado e exibido como desconhecido.
+- **Falhas são parte da interface.** Um erro de áudio é mostrado ao usuário e não encerra a aplicação sem explicação.
+
+## Decisões em aberto
+
+A forma de comunicação com o sistema de áudio (por exemplo, `pactl`, `wpctl` ou protocolo nativo) e as versões das dependências serão decididas no `plan.md` da primeira entrega que precisar delas. Depois disso, este documento deve ser atualizado.
+
+## Detalhes por camada
+
+- [Camada de áudio](audio.md)
+- [Camada de interface](tui.md)
