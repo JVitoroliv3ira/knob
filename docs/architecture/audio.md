@@ -18,3 +18,13 @@
 - Trate toda resposta do sistema como não confiável: valide o formato e devolva erro se ela for inválida.
 - Represente a ausência de um valor explicitamente, sem trocá-la por zero ou `false`.
 - Mantenha um único backend no pacote. Só extraia uma abstração quando existir um segundo.
+
+## Consulta de dispositivos
+
+O PipeWire é o primeiro backend. A consulta de `ListDevices` tem três etapas, cada uma em um arquivo:
+
+1. `runCommand` executa `pw-dump --no-colors`, com tempo limite e classificação das falhas (`pipewire.go`).
+2. `decodeDump` converte a resposta em `endpoint`, sem executar nada (`pipewire_decode.go`).
+3. `finishDevices` aplica o nome com porta, quando o nome se repete, e a ordem. Não conhece o backend (`discovery.go`).
+
+Um novo backend substitui as etapas 1 e 2 e produz a mesma lista de `endpoint`.

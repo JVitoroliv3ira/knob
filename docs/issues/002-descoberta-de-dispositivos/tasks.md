@@ -106,11 +106,11 @@ Cada task termina em um commit que inclui seus checkboxes marcados. Todos os arq
 
 **Arquivos:** `docs/architecture/overview.md`, `docs/architecture/audio.md`, `status.md`
 
-- [ ] Criar um programa temporário em `cmd/` que imprime o resultado de `ListDevices`, executá-lo, comparar com `wpctl status` e `pactl list` e apagá-lo sem commitar (CA-006).
-- [ ] Executar o mesmo programa com `LC_ALL=C` e confirmar os acentos (RF-007).
-- [ ] Executar o binário com `PATH` vazio e, depois, com `XDG_RUNTIME_DIR` inexistente, e confirmar `ErrToolNotFound` e `ErrServiceUnavailable`.
-- [ ] Conferir com `go doc -all ./internal/audio` que nada exportado cita o PipeWire (CA-008).
-- [ ] Atualizar os dois documentos de arquitetura, conforme o plano.
-- [ ] Rodar `make check` (CA-007) e confirmar com `git status` que o programa temporário não ficou no repositório.
-- [ ] Escrever `status.md` com os critérios atendidos, desvios e pendências.
-- [ ] Commit: `docs: Conclui descoberta de dispositivos de áudio`
+- [x] Criar um programa temporário em `cmd/` que imprime o resultado de `ListDevices`, executá-lo, comparar com `wpctl status` e `pactl list` e apagá-lo sem commitar (CA-006).
+- [x] Executar o mesmo programa com `LC_ALL=C` e confirmar os acentos (RF-007).
+- [x] Executar o binário com `PATH` vazio e, depois, com `XDG_RUNTIME_DIR` inexistente, e confirmar `ErrToolNotFound` e `ErrServiceUnavailable`.
+- [x] Conferir com `go doc -all ./internal/audio` que nada exportado cita o PipeWire (CA-008).
+- [x] Atualizar os dois documentos de arquitetura, conforme o plano.
+- [x] Rodar `make check` (CA-007) e confirmar com `git status` que o programa temporário não ficou no repositório.
+- [x] Escrever `status.md` com os critérios atendidos, desvios e pendências.
+- [x] Commit: `docs: Conclui descoberta de dispositivos de áudio`

@@ -34,9 +34,9 @@ cmd/knob ──> internal/tui ──> internal/audio ──> sistema de áudio
 - **Desconhecido não é zero.** Um valor que não pôde ser lido é representado e exibido como desconhecido.
 - **Falhas são parte da interface.** Um erro de áudio é mostrado ao usuário e não encerra a aplicação sem explicação.
 
-## Decisões em aberto
+## Decisões
 
-A forma de comunicação com o sistema de áudio (por exemplo, `pactl`, `wpctl` ou protocolo nativo) será decidida no `plan.md` da primeira entrega que precisar delas. Depois disso, este documento deve ser atualizado.
+- **Sistema de áudio:** a camada de áudio consulta o PipeWire pelo `pw-dump`, em modo somente leitura. O motivo está no [plano da entrega 002](../issues/002-descoberta-de-dispositivos/plan.md). Outros backends entram dentro de `internal/audio`, sem mudar a interface pública.
 
 ## Detalhes por camada
 
