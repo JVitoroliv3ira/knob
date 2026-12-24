@@ -147,6 +147,56 @@ func screenLines(content string) []string {
 	return strings.Split(ansi.Strip(content), "\n")
 }
 
+// tabsLine returns the row of the tabs, counted from 1. The brackets of the
+// active tab identify it.
+func tabsLine(t *testing.T, content string) int {
+	t.Helper()
+	for i, line := range screenLines(content) {
+		if strings.Contains(line, "[") {
+			return i + 1
+		}
+	}
+	t.Fatalf("content = %q, want a row with the tabs", ansi.Strip(content))
+	return 0
+}
+
+// numberedOutputs returns n outputs named Out 1 to Out n.
+func numberedOutputs(n int) []audio.Device {
+	var devices []audio.Device
+	for i := 1; i <= n; i++ {
+		devices = append(devices, output(fmt.Sprintf("Out %d", i), false))
+	}
+	return devices
+}
+
+func TestBlockIsCentered(t *testing.T) {
+	devices := func(d ...audio.Device) tea.Msg { return updateMsg{Devices: d} }
+	three := devices(output("Out 1", true), output("Out 2", false), input("Mic", true))
+
+	tests := []struct {
+		name string
+		msgs []tea.Msg
+		want int
+	}{
+		{name: "two outputs and one input at 80x24", msgs: []tea.Msg{resize(80, 24), three}, want: 9},
+		{name: "two outputs and one input at 120x40", msgs: []tea.Msg{resize(120, 40), three}, want: 17},
+		{name: "loading", msgs: []tea.Msg{resize(80, 24)}, want: 11},
+		{name: "failure", msgs: []tea.Msg{resize(80, 24), updateMsg{Err: errors.New("boom")}}, want: 10},
+		{name: "one device at 60x15", msgs: []tea.Msg{resize(60, 15), devices(numberedOutputs(1)...)}, want: 6},
+		{name: "three devices fill 60x15", msgs: []tea.Msg{resize(60, 15), devices(numberedOutputs(3)...)}, want: 3},
+		{name: "scrolling list fills 60x15", msgs: []tea.Msg{resize(60, 15), devices(numberedOutputs(8)...)}, want: 3},
+		{name: "both tabs empty", msgs: []tea.Msg{resize(80, 24), devices()}, want: 11},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			content := send(New(noUpdates, Actions{}), tt.msgs...).View().Content
+			if got := tabsLine(t, content); got != tt.want {
+				t.Errorf("tabs on line %d, want %d", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestDeviceList(t *testing.T) {
 	devices := []audio.Device{
 		output("Headphones", true),

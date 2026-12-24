@@ -200,8 +200,9 @@ func TestTextsFitSmallestScreen(t *testing.T) {
 			m := send(New(noUpdates, Actions{}, WithLanguage(tt.lang)),
 				colorProfile(colorprofile.TrueColor), resize(60, 15), updateMsg{Devices: twoTabDevices})
 
-			lines := screenLines(m.View().Content)
-			if got := strings.TrimSpace(lines[tabsRow]); got != tt.tabs {
+			content := m.View().Content
+			lines := screenLines(content)
+			if got := strings.TrimSpace(lines[tabsLine(t, content)-1]); got != tt.tabs {
 				t.Errorf("tabs = %q, want %q", got, tt.tabs)
 			}
 			if got := strings.TrimSpace(lines[len(lines)-1]); got != tt.footer {

@@ -10,7 +10,7 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 
 **Produz:** `size.blockTop(content int) int`, `headRows`, `contentOffset` e, nos testes, `tabsLine(t *testing.T, content string) int`
 
-- [ ] Em `TestComposeScreen`, acrescentar à tabela o campo `tabsLine` e passá-lo a `wantScreen`, que põe o conteúdo duas linhas abaixo das abas. O nome, as ações e o rodapé continuam nas mesmas linhas (CA-002):
+- [x] Em `TestComposeScreen`, acrescentar à tabela o campo `tabsLine` e passá-lo a `wantScreen`, que põe o conteúdo duas linhas abaixo das abas. O nome, as ações e o rodapé continuam nas mesmas linhas (CA-002):
 
 | Cenário | Linha das abas |
 | --- | --- |
@@ -19,8 +19,8 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 | 120×40, conteúdo de 1 linha | 19 |
 | 60×15, conteúdo de 100 linhas | 3 |
 
-- [ ] Em `view_test.go`, criar `tabsLine`, que devolve a linha da aba ativa (a que contém `[`) e falha se não houver nenhuma. Usá-la em `TestTextsFitSmallestScreen` no lugar de `tabsRow`.
-- [ ] Escrever `TestBlockIsCentered` como tabela, com a tela completa e `tabsLine`:
+- [x] Em `view_test.go`, criar `tabsLine`, que devolve a linha da aba ativa (a que contém `[`) e falha se não houver nenhuma. Usá-la em `TestTextsFitSmallestScreen` no lugar de `tabsRow`.
+- [x] Escrever `TestBlockIsCentered` como tabela, com a tela completa e `tabsLine`:
 
 | Cenário | Tamanho | Linha das abas |
 | --- | --- | --- |
@@ -33,11 +33,11 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 | Oito saídas, com rolagem (CA-006) | 60×15 | 3 |
 | As duas abas vazias | 80×24 | 11 |
 
-- [ ] Rodar `go test ./internal/tui` e confirmar a falha: as abas ainda estão na linha 3.
-- [ ] Implementar `blockTop` e usá-la em `composeScreen` com o número de linhas de `contentLines`. Trocar `tabsRow` e `contentRow` por `headRows` e `contentOffset`. `TestContentRows` e `TestCentralBlock` passam sem mudança.
-- [ ] Rodar `go test ./internal/tui` e confirmar que passa. `TestListHiddenLabelsAndRows` e `TestThreeDevicesFitMinimum` não mudam (CA-006).
-- [ ] Rodar `make check`.
-- [ ] Commit: `feat: Centraliza o mixer na vertical`
+- [x] Rodar `go test ./internal/tui` e confirmar a falha: as abas ainda estão na linha 3.
+- [x] Implementar `blockTop` e usá-la em `composeScreen` com o número de linhas de `contentLines`. Trocar `tabsRow` e `contentRow` por `headRows` e `contentOffset`. `TestContentRows` e `TestCentralBlock` passam sem mudança.
+- [x] Rodar `go test ./internal/tui` e confirmar que passa. `TestListHiddenLabelsAndRows` e `TestThreeDevicesFitMinimum` não mudam (CA-006).
+- [x] Rodar `make check`.
+- [x] Commit: `feat: Centraliza o mixer na vertical`
 
 ## Task 2: posição estável entre as abas
 

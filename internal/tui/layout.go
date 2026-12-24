@@ -15,10 +15,12 @@ const (
 	// margin is the empty column kept on each side of the screen.
 	margin = 1
 
-	// Rows are zero-based. The content starts two rows below the tabs.
-	nameRow    = 0
-	tabsRow    = 2
-	contentRow = 4
+	// nameRow is zero-based, like every row here.
+	nameRow = 0
+	// headRows counts the rows kept above the block: the name and an empty row.
+	headRows = 2
+	// contentOffset is the distance from the tabs to the content.
+	contentOffset = 2
 	// contentSpare counts the rows reserved below the content: an empty row,
 	// the actions row and the footer row.
 	contentSpare = 3
@@ -33,9 +35,16 @@ func (s size) known() bool { return s.width > 0 && s.height > 0 }
 // fits reports whether the screen is large enough to show its regions.
 func (s size) fits() bool { return s.width >= minWidth && s.height >= minHeight }
 
-// contentRows is the number of lines between the content row and the footer.
+// contentRows is the most lines the content can take.
 func (s size) contentRows() int {
-	return max(0, s.height-contentRow-contentSpare)
+	return max(0, s.height-headRows-contentOffset-contentSpare)
+}
+
+// blockTop is the row of the tabs that centers the block on the screen, with
+// content rows under the tabs. An odd spare row goes below. Up to contentRows,
+// the block never reaches the rows kept above and below it.
+func (s size) blockTop(content int) int {
+	return max(0, (s.height-contentOffset-content)/2)
 }
 
 // block is a horizontal span: its first column and its width.
@@ -52,9 +61,9 @@ func centralBlock(width int) block {
 // are the keys that work for the selected device, and may be empty.
 type regions struct{ name, tabs, content, actions, footer string }
 
-// composeScreen places the regions in rows. The name and footer sit at the
-// left margin, while the tabs and content share the central block. The
-// content is cut to the rows left between the tabs and the footer.
+// composeScreen places the regions in rows. The name, actions and footer keep
+// their rows at the left margin, while the tabs and content share a block
+// centered both ways. The content is cut to the rows left for it.
 func composeScreen(s size, r regions) string {
 	if s.width <= 0 || s.height <= 0 {
 		return ""
@@ -69,9 +78,11 @@ func composeScreen(s size, r regions) string {
 	}
 
 	set(nameRow, strings.Repeat(" ", margin)+truncate(r.name, s.width-margin))
-	set(tabsRow, inBlock(b, r.tabs))
-	for i, line := range contentLines(r.content, s.contentRows()) {
-		set(contentRow+i, inBlock(b, line))
+	content := contentLines(r.content, s.contentRows())
+	top := s.blockTop(len(content))
+	set(top, inBlock(b, r.tabs))
+	for i, line := range content {
+		set(top+contentOffset+i, inBlock(b, line))
 	}
 	set(s.height-2, strings.Repeat(" ", margin)+truncate(r.actions, s.width-margin))
 	// The footer is set last, so it wins on terminals too short for the
