@@ -27,3 +27,12 @@ func SetMuted(ctx context.Context, id string, muted bool) error {
 	}
 	return runControl(ctx, controlTimeout, pactl, muteArgs(direction, name, muted)...)
 }
+
+// SetDefault makes a device the system default of its direction.
+func SetDefault(ctx context.Context, id string) error {
+	direction, name, err := parseDeviceID(id)
+	if err != nil {
+		return err
+	}
+	return runControl(ctx, controlTimeout, pactl, defaultArgs(direction, name)...)
+}

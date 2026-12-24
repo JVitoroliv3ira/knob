@@ -67,3 +67,13 @@ func muteArgs(direction Direction, name string, muted bool) []string {
 	}
 	return []string{"--", command, name, state}
 }
+
+// defaultArgs returns the pactl arguments that make a device the default of its
+// direction. The system keeps the choice, so it lasts after Knob closes.
+func defaultArgs(direction Direction, name string) []string {
+	command := "set-default-sink"
+	if direction == Input {
+		command = "set-default-source"
+	}
+	return []string{"--", command, name}
+}

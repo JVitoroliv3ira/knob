@@ -12,8 +12,8 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 
 **Produz:** `SetDefault`
 
-- [ ] Confirmar que a 01 e a 02 estão concluídas e que `Actions`, `audioSystem`, `muteChange` e `actionFailure` são como nos planos delas. Conferir a spec da 03 contra o resultado. Se algo divergir, atualizar a spec ou este plano antes de seguir.
-- [ ] Escrever `TestSetDefault`:
+- [x] Confirmar que a 01 e a 02 estão concluídas e que `Actions`, `audioSystem`, `muteChange` e `actionFailure` são como nos planos delas. Conferir a spec da 03 contra o resultado. Se algo divergir, atualizar a spec ou este plano antes de seguir.
+- [x] Escrever `TestSetDefault`:
 
 | ID | Argumentos |
 | --- | --- |
@@ -21,10 +21,10 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 | `input:bluez_input.F4:9D` | `--`, `set-default-source`, `bluez_input.F4:9D` |
 
   Um ID inválido devolve erro sem executar o `pactl`, e o `pactl` ausente devolve `ErrToolNotFound`.
-- [ ] Rodar `go test ./internal/audio` e confirmar a falha por `SetDefault` não existir.
-- [ ] Implementar.
-- [ ] Rodar `go test -race ./internal/audio` e confirmar que passa.
-- [ ] Commit: `feat: Define o dispositivo padrão do sistema`
+- [x] Rodar `go test ./internal/audio` e confirmar a falha por `SetDefault` não existir.
+- [x] Implementar.
+- [x] Rodar `go test -race ./internal/audio` e confirmar que passa.
+- [x] Commit: `feat: Define o dispositivo padrão do sistema`
 
 ## Task 2: pedido comum
 

@@ -165,3 +165,48 @@ func TestSetMutedToolNotFound(t *testing.T) {
 		t.Fatalf("SetMuted() error = %v, want ErrToolNotFound", err)
 	}
 }
+
+func TestSetDefault(t *testing.T) {
+	tests := []struct {
+		name string
+		id   string
+		want []string
+	}{
+		{name: "output becomes the default sink", id: "output:spk", want: []string{"--", "set-default-sink", "spk"}},
+		{name: "input with colons becomes the default source", id: "input:bluez_input.F4:9D", want: []string{"--", "set-default-source", "bluez_input.F4:9D"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			record := fakePactl(t)
+			if err := SetDefault(t.Context(), tt.id); err != nil {
+				t.Fatalf("SetDefault() error = %v", err)
+			}
+			got := readRecord(t, record)
+			want := append([]string{"LC_ALL=C"}, tt.want...)
+			if !reflect.DeepEqual(got, want) {
+				t.Errorf("pactl got %q, want %q", got, want)
+			}
+		})
+	}
+}
+
+func TestSetDefaultRejectsInvalidID(t *testing.T) {
+	for _, id := range []string{"alsa_output.pci", "other:x", "output:", ""} {
+		t.Run(id, func(t *testing.T) {
+			record := fakePactl(t)
+			if err := SetDefault(t.Context(), id); err == nil {
+				t.Fatalf("SetDefault(%q) error = nil, want error", id)
+			}
+			if _, err := os.Stat(record); !errors.Is(err, os.ErrNotExist) {
+				t.Errorf("pactl ran for invalid ID %q", id)
+			}
+		})
+	}
+}
+
+func TestSetDefaultToolNotFound(t *testing.T) {
+	t.Setenv("PATH", t.TempDir())
+	if err := SetDefault(t.Context(), "output:spk"); !errors.Is(err, ErrToolNotFound) {
+		t.Fatalf("SetDefault() error = %v, want ErrToolNotFound", err)
+	}
+}
