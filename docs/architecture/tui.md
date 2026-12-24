@@ -30,7 +30,9 @@
 
 ## Tela
 
-A tela tem cinco regiões, de cima para baixo: nome na linha 1, abas na linha 3, conteúdo da linha 5 até a antepenúltima, ações na penúltima e rodapé na última. O nome, as ações e o rodapé ficam na margem esquerda. As abas e o conteúdo ficam em um bloco central de até 72 colunas, com uma coluna de margem. O conteúdo que não cabe é cortado.
+A tela tem cinco regiões, de cima para baixo: nome, abas, conteúdo, ações e rodapé. O nome fica na linha 1, as ações na penúltima e o rodapé na última, sempre na margem esquerda.
+
+As abas, uma linha vazia e o conteúdo formam um bloco de até 72 colunas, com uma coluna de margem, centralizado na horizontal e na vertical. `size.blockTop` calcula a linha das abas a cada quadro, e a linha ímpar sobra embaixo. Com a lista na tela, a altura usada é a da maior aba (`reservedRows`), para que `Tab` não mova o bloco. No carregamento e na falha, vale a altura do texto. O conteúdo vai até `size.contentRows` linhas, e o que não cabe é cortado. Com ele cheio, as abas ficam na linha 3.
 
 A linha de ações mostra as teclas que funcionam no dispositivo selecionado, como `h/l volume` ou `h/l gain`, e fica vazia quando nenhuma funciona. A de navegação continua no rodapé.
 

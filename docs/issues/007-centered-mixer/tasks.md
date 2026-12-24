@@ -73,8 +73,8 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 
 **Arquivos:** `docs/architecture/tui.md`, `docs/issues/007-centered-mixer/status.md`
 
-- [ ] Atualizar a seção "Tela" de `docs/architecture/tui.md`: as linhas do nome, das ações e do rodapé são fixas, o bloco é centralizado na altura, e a altura usada é a da maior aba.
-- [ ] Conferir o programa real em 60×15, 80×24 e 120×40, usando só `Tab`, `j`, `k`, `t` e `q` (CA-007).
-- [ ] Rodar `make check` (CA-008).
-- [ ] Escrever `status.md`.
-- [ ] Commit: `docs: Conclui o mixer centralizado`
+- [x] Atualizar a seção "Tela" de `docs/architecture/tui.md`: as linhas do nome, das ações e do rodapé são fixas, o bloco é centralizado na altura, e a altura usada é a da maior aba.
+- [x] Conferir o programa real em 60×15, 80×24 e 120×40, usando só `Tab`, `j`, `k`, `t` e `q` (CA-007).
+- [x] Rodar `make check` (CA-008).
+- [x] Escrever `status.md`.
+- [x] Commit: `docs: Conclui o mixer centralizado`
