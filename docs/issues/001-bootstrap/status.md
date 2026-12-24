@@ -13,7 +13,6 @@
 ## Desvios
 
 - `cmd/knob/main.go`: o errcheck do lint apontou `fmt.Fprintf` no stderr. A escrita passou a ser descartada explicitamente, com comentário. Registrado no ledger.
-- Escopo de trabalho: direto na `main`, sem worktree, como manda o AGENTS.md.
 
 ## Pendências
 
