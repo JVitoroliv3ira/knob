@@ -40,12 +40,26 @@ func (m model) content(st styles) string {
 		return composeNotice(m.size, m.noticeLines(st))
 	}
 	return composeScreen(m.size, regions{
-		name:    m.nameLine(st),
-		tabs:    m.tabs(st),
-		content: m.body(st),
-		actions: st.secondary.Render(m.actionsText()),
-		footer:  st.secondary.Render(m.shortcuts()),
+		name:     m.nameLine(st),
+		tabs:     m.tabs(st),
+		content:  m.body(st),
+		actions:  st.secondary.Render(m.actionsText()),
+		footer:   st.secondary.Render(m.shortcuts()),
+		reserved: m.reservedRows(),
 	})
+}
+
+// reservedRows is the height of the tallest tab, so the block stays in place
+// when the tab changes. It is zero while there is no list on the screen.
+func (m model) reservedRows() int {
+	if m.status != ready {
+		return 0
+	}
+	rows := m.size.contentRows()
+	return max(
+		listHeight(len(m.listOf(audio.Output).devices), rows),
+		listHeight(len(m.listOf(audio.Input).devices), rows),
+	)
 }
 
 // nameLine is the name of the program. While updates are paused, it says so,

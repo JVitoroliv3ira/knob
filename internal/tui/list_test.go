@@ -1,6 +1,8 @@
 package tui
 
 import (
+	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/JVitoroliv3ira/knob/internal/audio"
@@ -90,6 +92,36 @@ func TestVisibleWindow(t *testing.T) {
 			}
 			if got := hiddenLabel(tt.total, w, i18n.English); got != tt.label {
 				t.Errorf("hiddenLabel = %q, want %q", got, tt.label)
+			}
+		})
+	}
+}
+
+// TestListHeight also checks that the height is the number of lines listText
+// draws: if they differed, the block would move when the tab changes.
+func TestListHeight(t *testing.T) {
+	tests := []struct {
+		total, rows, want int
+	}{
+		{total: 0, rows: 8, want: 1},
+		{total: 1, rows: 8, want: 2},
+		{total: 3, rows: 8, want: 8},
+		{total: 4, rows: 8, want: 8},
+		{total: 2, rows: 17, want: 5},
+		{total: 6, rows: 17, want: 17},
+		{total: 7, rows: 17, want: 17},
+	}
+	for _, tt := range tests {
+		t.Run(fmt.Sprintf("%d devices in %d rows", tt.total, tt.rows), func(t *testing.T) {
+			if got := listHeight(tt.total, tt.rows); got != tt.want {
+				t.Errorf("listHeight(%d, %d) = %d, want %d", tt.total, tt.rows, got, tt.want)
+			}
+			if tt.total == 0 {
+				return
+			}
+			drawn := listText(newList(numberedOutputs(tt.total)), tt.rows, 58, i18n.English, newStyles(theme{}))
+			if got := strings.Count(drawn, "\n") + 1; got != tt.want {
+				t.Errorf("listText draws %d lines, want %d", got, tt.want)
 			}
 		})
 	}

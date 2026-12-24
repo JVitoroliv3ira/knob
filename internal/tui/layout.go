@@ -59,7 +59,12 @@ func centralBlock(width int) block {
 
 // regions holds the texts of the screen, already styled or plain. The actions
 // are the keys that work for the selected device, and may be empty.
-type regions struct{ name, tabs, content, actions, footer string }
+type regions struct {
+	name, tabs, content, actions, footer string
+	// reserved is the least number of content rows used to center the block. A
+	// shorter content leaves the rest empty below it.
+	reserved int
+}
 
 // composeScreen places the regions in rows. The name, actions and footer keep
 // their rows at the left margin, while the tabs and content share a block
@@ -79,7 +84,7 @@ func composeScreen(s size, r regions) string {
 
 	set(nameRow, strings.Repeat(" ", margin)+truncate(r.name, s.width-margin))
 	content := contentLines(r.content, s.contentRows())
-	top := s.blockTop(len(content))
+	top := s.blockTop(max(len(content), r.reserved))
 	set(top, inBlock(b, r.tabs))
 	for i, line := range content {
 		set(top+contentOffset+i, inBlock(b, line))

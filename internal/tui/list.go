@@ -78,6 +78,15 @@ func visibleWindow(total, selected, rows int) window {
 	return window{first: first, count: count}
 }
 
+// listHeight is the number of lines listText draws for total devices in rows
+// lines. An empty tab takes one line, for its text.
+func listHeight(total, rows int) int {
+	if total == 0 {
+		return 1
+	}
+	return min(rowsPerDevice*total-1, rows)
+}
+
 // hiddenLabel tells how many devices are hidden above and below the window.
 // It is empty when every device is shown.
 func hiddenLabel(total int, w window, lang i18n.Language) string {

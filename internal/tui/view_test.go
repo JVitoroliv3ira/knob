@@ -197,6 +197,59 @@ func TestBlockIsCentered(t *testing.T) {
 	}
 }
 
+func TestBlockStaysInPlace(t *testing.T) {
+	list := func(outputs, inputs int) tea.Msg {
+		devices := numberedOutputs(outputs)
+		for i := 1; i <= inputs; i++ {
+			devices = append(devices, input(fmt.Sprintf("In %d", i), false))
+		}
+		return updateMsg{Devices: devices}
+	}
+
+	tests := []struct {
+		name          string
+		start         []tea.Msg
+		msgs          []tea.Msg
+		before, after int
+	}{
+		{name: "tab to the shorter list", start: []tea.Msg{resize(80, 24), list(2, 1)},
+			msgs: []tea.Msg{tabKey}, before: 9, after: 9},
+		{name: "tab to an empty list", start: []tea.Msg{resize(80, 24), list(3, 0)},
+			msgs: []tea.Msg{tabKey}, before: 8, after: 8},
+		{name: "tab to the taller list", start: []tea.Msg{resize(80, 24), list(1, 2)},
+			msgs: []tea.Msg{tabKey}, before: 9, after: 9},
+		{name: "selection", start: []tea.Msg{resize(80, 24), list(2, 1)},
+			msgs: []tea.Msg{key('j'), key('k')}, before: 9, after: 9},
+		{name: "scroll and tab", start: []tea.Msg{resize(60, 15), list(8, 1)},
+			msgs: []tea.Msg{key('j'), key('j'), key('j'), key('j'), tabKey}, before: 3, after: 3},
+		{name: "resize", start: []tea.Msg{resize(80, 24), list(2, 1)},
+			msgs: []tea.Msg{resize(120, 40)}, before: 9, after: 17},
+		{name: "taller list grows", start: []tea.Msg{resize(80, 24), list(2, 1)},
+			msgs: []tea.Msg{list(3, 1)}, before: 9, after: 8},
+		{name: "taller list shrinks", start: []tea.Msg{resize(80, 24), list(2, 1)},
+			msgs: []tea.Msg{list(1, 1)}, before: 9, after: 11},
+		{name: "shorter list grows", start: []tea.Msg{resize(80, 24), list(2, 1)},
+			msgs: []tea.Msg{list(2, 2)}, before: 9, after: 9},
+		{name: "updates paused", start: []tea.Msg{resize(80, 24), list(2, 1)},
+			msgs: []tea.Msg{updateMsg{Err: errors.New("boom")}}, before: 9, after: 9},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			m := send(New(noUpdates, Actions{}), tt.start...)
+			if got := tabsLine(t, m.View().Content); got != tt.before {
+				t.Errorf("tabs start on line %d, want %d", got, tt.before)
+			}
+			// Each step must keep or reach the line, so no message moves it halfway.
+			for i, msg := range tt.msgs {
+				m = send(m, msg)
+				if got := tabsLine(t, m.View().Content); got != tt.after {
+					t.Errorf("step %d: tabs on line %d, want %d", i+1, got, tt.after)
+				}
+			}
+		})
+	}
+}
+
 func TestDeviceList(t *testing.T) {
 	devices := []audio.Device{
 		output("Headphones", true),

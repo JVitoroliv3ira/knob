@@ -47,8 +47,8 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 
 **Produz:** `listHeight(total, rows int) int`, `model.reservedRows() int`, `regions.reserved`
 
-- [ ] Escrever `TestListHeight` como tabela: com 8 linhas, 0 dispositivos → 1, 1 → 2, 3 → 8 e 4 → 8; com 17 linhas, 2 → 5, 6 → 17 e 7 → 17. Em cada cenário com dispositivos, `listText` devolve o mesmo número de linhas.
-- [ ] Escrever `TestBlockStaysInPlace` como tabela. Cada cenário parte de uma tela, envia mensagens e compara `tabsLine` antes e depois:
+- [x] Escrever `TestListHeight` como tabela: com 8 linhas, 0 dispositivos → 1, 1 → 2, 3 → 8 e 4 → 8; com 17 linhas, 2 → 5, 6 → 17 e 7 → 17. Em cada cenário com dispositivos, `listText` devolve o mesmo número de linhas.
+- [x] Escrever `TestBlockStaysInPlace` como tabela. Cada cenário parte de uma tela, envia mensagens e compara `tabsLine` antes e depois:
 
 | Cenário | Tamanho | Mensagens | Antes | Depois |
 | --- | --- | --- | --- | --- |
@@ -63,11 +63,11 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 | A menor aba ganha um dispositivo | 80×24, 2 saídas e 1 entrada | lista com 2 saídas e 2 entradas | 9 | 9 |
 | Atualizações pausadas | 80×24, 2 saídas e 1 entrada | falha `boom` | 9 | 9 |
 
-- [ ] Rodar `go test ./internal/tui` e confirmar a falha: `listHeight` não existe e, depois de criada, o bloco ainda muda de linha com `Tab`.
-- [ ] Implementar `listHeight` com `rowsPerDevice`, `reservedRows` com o maior valor entre as duas abas no estado `ready` e zero nos demais, e o uso de `reserved` em `composeScreen`.
-- [ ] Rodar `go test ./internal/tui` e confirmar que passa.
-- [ ] Rodar `make check`.
-- [ ] Commit: `feat: Mantém o mixer no lugar ao trocar de aba`
+- [x] Rodar `go test ./internal/tui` e confirmar a falha: `listHeight` não existe e, depois de criada, o bloco ainda muda de linha com `Tab`.
+- [x] Implementar `listHeight` com `rowsPerDevice`, `reservedRows` com o maior valor entre as duas abas no estado `ready` e zero nos demais, e o uso de `reserved` em `composeScreen`.
+- [x] Rodar `go test ./internal/tui` e confirmar que passa.
+- [x] Rodar `make check`.
+- [x] Commit: `feat: Mantém o mixer no lugar ao trocar de aba`
 
 ## Task 3: conclusão
 
