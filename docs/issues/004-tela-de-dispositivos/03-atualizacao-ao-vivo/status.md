@@ -1,6 +1,6 @@
 # Status: atualização ao vivo
 
-**Resultado:** o código das tasks 1 a 5 está pronto, e `make check` passa com código 0. Falta restaurar o volume do fone no CA-008 e a captura de mudanças da task 1. CA-007 foi confirmado pelo usuário em terminal real. A subentrega não está concluída até as pendências restantes.
+**Resultado:** o código das tasks 1 a 5 está pronto, e `make check` passa com código 0. Falta a captura de mudanças da task 1. CA-007 foi confirmado pelo usuário em terminal real. A subentrega não está concluída até as pendências restantes.
 
 ## Critérios
 
@@ -9,7 +9,7 @@
 - CA-009: com o Knob parado por 60 s, o `pw-dump --monitor` foi o mesmo processo, e não havia outro.
 - CA-010: `make check` passa, e `go doc` de `internal/audio` não cita PipeWire, `pw-dump` nem JSON.
 - CA-007: o usuário testou em `./knob` e confirmou que a tela acompanha as mudanças.
-- CA-008: parcial. Com autorização, os serviços `pipewire`, `pipewire-pulse` e `wireplumber` foram reiniciados. O aviso apareceu em 2 s e a lista voltou em 4 s, sem ação do usuário. Padrões e a maior parte dos volumes voltaram ao anotado. O volume do fone `soundcore Space Q45` passou de 100% para 40%, e isso espera autorização para ser restaurado.
+- CA-008: com autorização, os serviços `pipewire`, `pipewire-pulse` e `wireplumber` foram reiniciados. O aviso apareceu em 2 s e a lista voltou em 4 s, sem ação do usuário. Padrões e volumes voltaram ao anotado, depois de restaurar o volume do fone `soundcore Space Q45` de 40% para 100%, com autorização.
 
 ## Desvios
 

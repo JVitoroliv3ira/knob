@@ -136,6 +136,6 @@ Todos os testes usam `synctest` e um `streamFunc` falso, que envia lotes em mome
 - [x] Com `make build` e `./knob`, pedir ao usuário que mude volume, mudo e padrão em outro programa e conecte e remova um aparelho, confirmando que a tela acompanha em até 1 segundo (CA-007).
 - [x] Deixar o Knob aberto por 1 minuto sem mudanças e confirmar que o PID do `pw-dump` é o mesmo e que não há outro (CA-009).
 - [x] Sair com `q` e com `Ctrl+C` e confirmar com `pgrep -a pw-dump` que nada sobrou (CA-006).
-- [ ] Pedir autorização para reiniciar o serviço de áudio. Só com ela, anotar volumes, mudos e padrões, reiniciar, confirmar o aviso e a recuperação e conferir se o estado voltou ao anotado (CA-008). Sem autorização, registrar o critério como não verificado.
+- [x] Pedir autorização para reiniciar o serviço de áudio. Só com ela, anotar volumes, mudos e padrões, reiniciar, confirmar o aviso e a recuperação e conferir se o estado voltou ao anotado (CA-008). Sem autorização, registrar o critério como não verificado.
 - [x] Escrever `status.md` com os critérios atendidos, desvios e pendências.
 - [ ] Commit: `docs: Conclui atualização ao vivo`
