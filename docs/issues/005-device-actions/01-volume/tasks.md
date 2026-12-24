@@ -50,7 +50,7 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 
 **Produz:** `fitDelta`, `volumeChange` e `pressed`
 
-- [ ] Escrever `TestFitDelta`:
+- [x] Escrever `TestFitDelta`:
 
 | Volume | Pedido | Resultado |
 | --- | --- | --- |
@@ -62,7 +62,7 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 | 160 | 5 e -5 | 0 e -5 |
 | 40 | 200 e -200 | 110 e -40 |
 
-- [ ] Escrever `TestVolumeChangePressed`, partindo de um comando de +5 já enviado:
+- [x] Escrever `TestVolumeChangePressed`, partindo de um comando de +5 já enviado:
 
 | `from` | `target` | Teclas | `pending` | `target` final |
 | --- | --- | --- | --- | --- |
@@ -73,10 +73,10 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 | 5 | 0 | `h h l` | 5 | 5 |
 
   Na última linha, o comando enviado é de -5.
-- [ ] Rodar `go test ./internal/tui` e confirmar a falha por `fitDelta` não existir.
-- [ ] Implementar `volume.go` só com o cálculo. Nesta task, `volumeChange` tem só `target` e `pending`: os outros campos, ainda sem uso, reprovariam o lint e entram na task 4 com as mensagens.
-- [ ] Rodar `go test ./internal/tui` e confirmar que passa.
-- [ ] Commit: `feat: Calcula os passos de volume dentro dos limites`
+- [x] Rodar `go test ./internal/tui` e confirmar a falha por `fitDelta` não existir.
+- [x] Implementar `volume.go` só com o cálculo. Nesta task, `volumeChange` tem só `target` e `pending`: os outros campos, ainda sem uso, reprovariam o lint e entram na task 4 com as mensagens.
+- [x] Rodar `go test ./internal/tui` e confirmar que passa.
+- [x] Commit: `feat: Calcula os passos de volume dentro dos limites`
 
 ## Task 3: rodapé de duas linhas
 
