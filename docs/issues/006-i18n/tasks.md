@@ -10,8 +10,8 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 
 **Produz:** `Language`, `Parse`, `FromEnv`, `Other`
 
-- [ ] Escrever `TestParse`: `en` e `pt-BR` são aceitos; `pt-br`, `pt`, `pt_BR`, `fr` e vazio são recusados com erro.
-- [ ] Escrever `TestFromEnv` como tabela. Cada linha é um ambiente, e o resultado é `en` ou `pt-BR`:
+- [x] Escrever `TestParse`: `en` e `pt-BR` são aceitos; `pt-br`, `pt`, `pt_BR`, `fr` e vazio são recusados com erro.
+- [x] Escrever `TestFromEnv` como tabela. Cada linha é um ambiente, e o resultado é `en` ou `pt-BR`:
 
 | Ambiente | Resultado |
 | --- | --- |
@@ -27,11 +27,11 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 | `LANG=ptx_X` | `en` (o prefixo é `pt`, mas não separado por `_`, `-`, `.` ou `@`) |
 | sem variáveis | `en` |
 
-- [ ] Escrever `TestOther`: `en` → `pt-BR`, `pt-BR` → `en`, e zero → `pt-BR`, porque o zero value vale como inglês.
-- [ ] Rodar `go test ./internal/i18n` e confirmar a falha.
-- [ ] Implementar. `FromEnv` separa o prefixo em `_`, `-`, `.` ou `@`, e compara sem diferenciar maiúsculas.
-- [ ] Rodar `go test -race ./internal/i18n` e confirmar que passa.
-- [ ] Commit: `feat: Define os idiomas da interface`
+- [x] Escrever `TestOther`: `en` → `pt-BR`, `pt-BR` → `en`, e zero → `pt-BR`, porque o zero value vale como inglês.
+- [x] Rodar `go test ./internal/i18n` e confirmar a falha.
+- [x] Implementar. `FromEnv` separa o prefixo em `_`, `-`, `.` ou `@`, e compara sem diferenciar maiúsculas.
+- [x] Rodar `go test -race ./internal/i18n` e confirmar que passa.
+- [x] Commit: `feat: Define os idiomas da interface`
 
 ## Task 2: textos traduzidos
 
