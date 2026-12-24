@@ -84,4 +84,4 @@ Cada task termina em um commit que inclui seus checkboxes marcados.
 - [x] Rodar `make check` em um clone limpo em diretório temporário (CA-003).
 - [x] Escrever `status.md` com os critérios atendidos e o CA-005 pendente.
 - [x] Commit: `docs: Conclui bootstrap do projeto`
-- [ ] Pedir autorização para o push, confirmar os dois jobs no GitHub e atualizar `status.md` (CA-005).
+- [x] Pedir autorização para o push, confirmar os dois jobs no GitHub e atualizar `status.md` (CA-005).
