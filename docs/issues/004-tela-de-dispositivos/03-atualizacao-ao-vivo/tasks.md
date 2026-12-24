@@ -10,13 +10,13 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 
 **Produz:** `decodeBatch`, `decodeObjects`, `objectState`, `apply` e `endpoints`
 
-- [ ] Confirmar que a 02 está concluída e que `list`, `status` e `New` são como no plano dela. Se não forem, atualizar o plano da 03 antes de seguir.
+- [x] Confirmar que a 02 está concluída e que `list`, `status` e `New` são como no plano dela. Se não forem, atualizar o plano da 03 antes de seguir.
 - [ ] Capturar uma sequência real com `pw-dump --monitor --no-colors`, gravada fora do repositório. Pedir ao usuário que, durante a captura, mude volume, mudo e padrão, troque a porta e conecte e remova um aparelho. O agente não altera o áudio.
 - [ ] Confirmar na captura que cada mudança traz o objeto inteiro, inclusive `params` e todas as entradas de `metadata`. Se não trouxer, parar e atualizar o plano.
 - [ ] Criar `testdata/pw-monitor.json` com a sequência reduzida: a lista inicial e um lote por mudança, com endereços e nomes pessoais trocados.
-- [ ] Separar `decodeDump` em `decodeBatch` e `decodeObjects`, movendo `decodeDump` para o arquivo de testes. Rodar `go test ./internal/audio` e confirmar que os testes atuais passam sem mudar os cenários.
-- [ ] Escrever `TestObjectStateSequence`: aplica os lotes da captura em ordem e, após cada um, compara os dispositivos esperados (volume, mudo, padrão, porta, conectado e removido).
-- [ ] Escrever `TestObjectStateApply`, verificando também o retorno `changed`:
+- [x] Separar `decodeDump` em `decodeBatch` e `decodeObjects`, movendo `decodeDump` para o arquivo de testes. Rodar `go test ./internal/audio` e confirmar que os testes atuais passam sem mudar os cenários.
+- [x] Escrever `TestObjectStateSequence`: aplica os lotes da captura em ordem e, após cada um, compara os dispositivos esperados (volume, mudo, padrão, porta, conectado e removido).
+- [x] Escrever `TestObjectStateApply`, verificando também o retorno `changed`:
 
 | Cenário | Resultado | `changed` |
 | --- | --- | --- |
@@ -28,9 +28,9 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 | Dois `Node` com o mesmo `node.name` | `ErrInvalidResponse` | `true` |
 | Lote seguinte remove o repetido | Lista válida | `true` |
 
-- [ ] Rodar `go test ./internal/audio` e confirmar a falha por `objectState` não existir.
-- [ ] Implementar `pipewire_state.go`.
-- [ ] Rodar `go test ./internal/audio` e confirmar que passa.
+- [x] Rodar `go test ./internal/audio` e confirmar a falha por `objectState` não existir.
+- [x] Implementar `pipewire_state.go`.
+- [x] Rodar `go test ./internal/audio` e confirmar que passa.
 - [ ] Commit: `feat: Aplica mudanças ao estado do áudio`
 
 ## Task 2: processo aberto

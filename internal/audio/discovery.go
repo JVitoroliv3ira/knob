@@ -50,7 +50,11 @@ func listDevices(ctx context.Context, lang language.Tag, query func(context.Cont
 		}
 		return nil, fmt.Errorf("list devices: %w", err)
 	}
-	endpoints, err := decodeDump(data)
+	objects, err := decodeBatch(data)
+	if err != nil {
+		return nil, fmt.Errorf("list devices: %w", err)
+	}
+	endpoints, err := decodeObjects(objects)
 	if err != nil {
 		return nil, fmt.Errorf("list devices: %w", err)
 	}

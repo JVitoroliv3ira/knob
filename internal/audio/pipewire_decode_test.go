@@ -16,6 +16,16 @@ const okValues = `"volume":1.0,"mute":false,"channelVolumes":[1.0,1.0]`
 func ptrInt(v int) *int    { return &v }
 func ptrBool(v bool) *bool { return &v }
 
+// decodeDump reads one response and returns its endpoints, as the scenarios
+// of this file expect.
+func decodeDump(data []byte) ([]endpoint, error) {
+	objects, err := decodeBatch(data)
+	if err != nil {
+		return nil, err
+	}
+	return decodeObjects(objects)
+}
+
 func dumpJSON(objects ...string) []byte {
 	return []byte("[" + strings.Join(objects, ",") + "]")
 }

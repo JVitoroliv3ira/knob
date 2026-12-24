@@ -85,14 +85,20 @@ type dumpState struct {
 	nodes       []audioNode
 }
 
-// decodeDump converts a pw-dump response into endpoints. Only audio nodes are
-// kept; any other object is skipped without being read.
-func decodeDump(data []byte) ([]endpoint, error) {
+// decodeBatch reads one response of pw-dump, which must be a JSON array of
+// objects.
+func decodeBatch(data []byte) ([]pwObject, error) {
 	var objects []pwObject
 	if err := json.Unmarshal(data, &objects); err != nil || objects == nil {
 		return nil, invalidResponse("expected a JSON array")
 	}
+	return objects, nil
+}
 
+// decodeObjects converts objects into endpoints. Only audio nodes are kept;
+// any other object is skipped without being read. Nodes can refer to devices
+// and defaults that come later in the list, so the order does not matter.
+func decodeObjects(objects []pwObject) ([]endpoint, error) {
 	state := dumpState{
 		devices:  make(map[int]pwDeviceInfo),
 		defaults: make(map[string]defaultSetting),
