@@ -104,9 +104,9 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 
 **Arquivos:** `README.md`, `docs/architecture/tui.md`, `status.md`
 
-- [ ] Atualizar o `README.md`: a tela lista os dispositivos, `j`/`k` movem a seleção, e a lista ainda não se atualiza sozinha. Incluir o `pw-dump` nos requisitos.
-- [ ] Atualizar `docs/architecture/tui.md`: estados da consulta, seleção, rolagem, cores Nível e Erro, gradiente e mapa de teclas.
-- [ ] Rodar `make check` e confirmar o código 0 (CA-009).
-- [ ] Conferir em um terminal real (CA-008) com `make run`, comparando com `wpctl status`, somente leitura: nomes, volumes, mudo e padrão, nos dois temas e com `NO_COLOR=1`. Executar também com o `pw-dump` fora do `PATH` e confirmar a tela de falha. O que o agente não puder ver fica para o usuário confirmar.
-- [ ] Escrever `status.md` com os critérios atendidos, desvios e pendências.
+- [x] Atualizar o `README.md`: a tela lista os dispositivos, `j`/`k` movem a seleção, e a lista ainda não se atualiza sozinha. Incluir o `pw-dump` nos requisitos.
+- [x] Atualizar `docs/architecture/tui.md`: estados da consulta, seleção, rolagem, cores Nível e Erro, gradiente e mapa de teclas.
+- [x] Rodar `make check` e confirmar o código 0 (CA-009).
+- [x] Conferir em um terminal real (CA-008) com `make run`, comparando com `wpctl status`, somente leitura: nomes, volumes, mudo e padrão, nos dois temas e com `NO_COLOR=1`. Executar também com o `pw-dump` fora do `PATH` e confirmar a tela de falha. O que o agente não puder ver fica para o usuário confirmar.
+- [x] Escrever `status.md` com os critérios atendidos, desvios e pendências.
 - [ ] Commit: `docs: Conclui listagem de dispositivos`

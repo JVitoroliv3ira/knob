@@ -43,12 +43,36 @@ O mínimo é de 60×15. Abaixo dele, `composeNotice` substitui a tela pelo aviso
 - As cores só entram após `tea.ColorProfileMsg` com perfil acima de `colorprofile.ASCII`. Sem cores, `newStyles` mantém só o negrito, a View não define fundo nem texto, `t` não faz nada e o atalho some do rodapé e do aviso.
 - A View define `BackgroundColor` e `ForegroundColor`. O Bubble Tea restaura as cores do terminal ao sair.
 
+## Consulta de dispositivos
+
+- `Init` pede o fundo do terminal e a consulta, em um único lote. A consulta roda `audio.ListDevices` em um `tea.Cmd`, e o resultado volta como `devicesMsg`.
+- O Model tem três estados, `loading` (o zero value), `ready` e `failed`. Antes da resposta, a tela mostra `Loading devices…`, sem número nas abas.
+- Com `ready`, cada aba recebe os seus dispositivos na ordem devolvida pela camada de áudio. As abas mostram a contagem, como `[Outputs 2]`. Uma aba sem dispositivos mostra `No output devices` ou `No input devices`.
+- Com `failed`, a tela mostra o título, a orientação do erro, quando há uma conhecida, e a causa em até 3 linhas. O erro é reconhecido com `errors.Is`, nunca pelo texto.
+- `run` em `cmd/knob` cria o contexto e o cancela ao retornar, para que uma consulta em andamento termine com o programa.
+
+## Seleção e rolagem
+
+- `list` guarda os dispositivos de uma aba e o índice selecionado. Ao receber a lista, a aba seleciona o padrão, ou o primeiro.
+- O Model guarda a seleção de cada aba. Ela sobrevive à troca de aba, ao resize e ao aviso de tamanho.
+- A rolagem não guarda posição. `visibleWindow` calcula a janela a cada quadro, a partir da seleção e da altura do conteúdo (`size.contentRows`). Só entram dispositivos inteiros, e `hiddenLabel` diz quantos ficam acima e abaixo, na última linha do conteúdo.
+- `j`/`k` não fazem nada durante o carregamento, em uma aba vazia ou com o aviso de tamanho na tela.
+
+## Cores da lista
+
+- A barra vai até 100% na cor Nível. Acima de 100%, ela passa em gradiente de Nível para Erro, com `lipgloss.Blend1D`, e a porcentagem mostra o valor real.
+- Um dispositivo mudo usa Secundário na barra, em qualquer volume. Um mudo desconhecido usa a cor normal, porque não se sabe se está mudo.
+- O nome selecionado usa Destaque, os demais Texto, e o estado Secundário. O título da falha usa Erro.
+- Sem cores, a barra e o título continuam legíveis: a porcentagem informa o excesso acima de 100%.
+- O contraste de Nível, Erro e de todos os 63 tons do gradiente é testado em `TestPaletteContrast`, com pelo menos 4,5:1.
+
 ## Teclas
 
 | Tecla | Ação | Quando |
 | --- | --- | --- |
 | `Tab` | Alterna a aba | Fora do aviso |
+| `j`, `k` | Move a seleção | Com dispositivos listados, fora do aviso |
 | `t` | Alterna o tema | Sempre, com cores |
 | `q`, `Ctrl+C` | Sair | Sempre |
 
-`j`/`k` e `h`/`l` ficam para as subentregas 02 e seguintes.
+`h`/`l` não fazem nada. Não há teclas para o início ou o fim da lista.

@@ -4,8 +4,10 @@ Interface de terminal (TUI) leve para gerenciar dispositivos de entrada e saída
 
 ## Estado atual
 
-O Knob abre em tela cheia, com as abas `Outputs` e `Inputs`, cada uma com um texto provisório. A camada de áudio já descobre os dispositivos de entrada e saída pelo PipeWire, mas a tela ainda não os mostra.
+O Knob abre em tela cheia, com as abas `Outputs` e `Inputs`. Cada aba lista os dispositivos do seu tipo, com nome, estado (`default` e `muted`), volume e barra. A lista é lida ao abrir o programa e não se atualiza sozinha: para ver mudanças, abra o Knob de novo.
 
+- Enquanto a consulta não termina, a tela mostra `Loading devices…`. Se ela falha, o motivo aparece no lugar da lista, e o Knob continua aberto.
+- `j` e `k` movem a seleção de um dispositivo por vez. Cada aba guarda a sua seleção. Quando a lista não cabe na tela, ela rola e indica quantos dispositivos estão ocultos.
 - `Tab` alterna entre as abas.
 - `t` alterna entre o tema escuro e o claro. A versão inicial segue o fundo do terminal.
 - A tela precisa de pelo menos 60×15. Abaixo disso, um aviso pede o redimensionamento.
@@ -17,6 +19,7 @@ O Knob abre em tela cheia, com as abas `Outputs` e `Inputs`, cada uma com um tex
 
 - [Go](https://go.dev/dl/) 1.26 ou superior.
 - [Make](https://www.gnu.org/software/make/).
+- Um serviço de áudio PipeWire, com o `pw-dump` no `PATH`. Sem ele, a lista não carrega e a tela mostra o motivo.
 - Um compilador C, usado pelos testes com `-race`.
 
 ## Comandos
