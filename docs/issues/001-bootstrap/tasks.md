@@ -67,11 +67,11 @@ Cada task termina em um commit que inclui seus checkboxes marcados.
 
 **Consome:** `make test`, `make test-race`, `make build` e `.golangci-lint-version`
 
-- [ ] Criar o workflow `CI`, acionado por push na `main`, com `permissions: contents: read`.
-- [ ] Job `test`: `actions/checkout@v7`, `actions/setup-go@v7` com `go-version-file: go.mod`, `make test`, `make test-race` e `make build`.
-- [ ] Job `lint`: mesmas duas actions e `golangci/golangci-lint-action@v10.0.0` com `version-file: .golangci-lint-version`.
-- [ ] Rodar `go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12` e confirmar que não há erros.
-- [ ] Commit: `ci: Adiciona validação de testes e lint`
+- [x] Criar o workflow `CI`, acionado por push na `main`, com `permissions: contents: read`.
+- [x] Job `test`: `actions/checkout@v7`, `actions/setup-go@v7` com `go-version-file: go.mod`, `make test`, `make test-race` e `make build`.
+- [x] Job `lint`: mesmas duas actions e `golangci/golangci-lint-action@v10.0.0` com `version-file: .golangci-lint-version`.
+- [x] Rodar `go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12` e confirmar que não há erros.
+- [x] Commit: `ci: Adiciona validação de testes e lint`
 
 ## Task 5: documentação e conclusão
 
