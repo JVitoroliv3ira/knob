@@ -19,6 +19,28 @@ func writeScript(t *testing.T, body string) string {
 	return path
 }
 
+// commandPath returns the script written for a row, or the row's command when
+// it has no script.
+func commandPath(t *testing.T, command, script string) string {
+	t.Helper()
+	if script != "" {
+		return writeScript(t, script)
+	}
+	return command
+}
+
+// commandContext returns the test context, cancelled when the row asks for it.
+func commandContext(t *testing.T, cancelled bool) context.Context {
+	t.Helper()
+	ctx := t.Context()
+	if !cancelled {
+		return ctx
+	}
+	ctx, cancel := context.WithCancel(ctx)
+	cancel()
+	return ctx
+}
+
 func TestRunCommand(t *testing.T) {
 	tests := []struct {
 		name      string
@@ -52,36 +74,33 @@ func TestRunCommand(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			command := tt.command
-			if tt.script != "" {
-				command = writeScript(t, tt.script)
-			}
-			ctx := t.Context()
-			if tt.cancelled {
-				var cancel context.CancelFunc
-				ctx, cancel = context.WithCancel(ctx)
-				cancel()
-			}
-
-			out, err := runCommand(ctx, command)
-			if tt.wantErr != nil {
-				if !errors.Is(err, tt.wantErr) {
-					t.Fatalf("error = %v, want %v", err, tt.wantErr)
-				}
-				if !strings.Contains(err.Error(), tt.wantText) {
-					t.Fatalf("error = %q, want it to contain %q", err, tt.wantText)
-				}
-				if out != nil {
-					t.Fatalf("output = %q, want nil on failure", out)
-				}
-				return
-			}
-			if err != nil {
-				t.Fatalf("runCommand() error = %v", err)
-			}
-			if string(out) != tt.wantOut {
-				t.Fatalf("output = %q, want %q", out, tt.wantOut)
-			}
+			ctx := commandContext(t, tt.cancelled)
+			out, err := runCommand(ctx, commandPath(t, tt.command, tt.script))
+			checkRunCommand(t, out, err, tt.wantOut, tt.wantErr, tt.wantText)
 		})
+	}
+}
+
+// checkRunCommand asserts either the expected output, or the expected error
+// with no output and a message that contains wantText.
+func checkRunCommand(t *testing.T, out []byte, err error, wantOut string, wantErr error, wantText string) {
+	t.Helper()
+	if wantErr != nil {
+		if !errors.Is(err, wantErr) {
+			t.Fatalf("error = %v, want %v", err, wantErr)
+		}
+		if !strings.Contains(err.Error(), wantText) {
+			t.Fatalf("error = %q, want it to contain %q", err, wantText)
+		}
+		if out != nil {
+			t.Fatalf("output = %q, want nil on failure", out)
+		}
+		return
+	}
+	if err != nil {
+		t.Fatalf("runCommand() error = %v", err)
+	}
+	if string(out) != wantOut {
+		t.Fatalf("output = %q, want %q", out, wantOut)
 	}
 }

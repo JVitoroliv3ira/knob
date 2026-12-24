@@ -129,22 +129,29 @@ func TestListDevices(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			devices, err := listDevices(t.Context(), tt.query)
-			if tt.wantErr != nil {
-				if !errors.Is(err, tt.wantErr) {
-					t.Fatalf("error = %v, want %v", err, tt.wantErr)
-				}
-				if devices != nil {
-					t.Fatalf("devices = %+v, want nil on failure", devices)
-				}
-				return
-			}
-			if err != nil {
-				t.Fatalf("listDevices() error = %v", err)
-			}
-			if devices == nil || len(devices) != tt.wantCount {
-				t.Fatalf("devices = %+v, want %d non-nil", devices, tt.wantCount)
-			}
+			checkListDevices(t, devices, err, tt.wantCount, tt.wantErr)
 		})
+	}
+}
+
+// checkListDevices asserts either the expected error with no devices, or a
+// successful non-nil list of the expected size.
+func checkListDevices(t *testing.T, devices []Device, err error, wantCount int, wantErr error) {
+	t.Helper()
+	if wantErr != nil {
+		if !errors.Is(err, wantErr) {
+			t.Fatalf("error = %v, want %v", err, wantErr)
+		}
+		if devices != nil {
+			t.Fatalf("devices = %+v, want nil on failure", devices)
+		}
+		return
+	}
+	if err != nil {
+		t.Fatalf("listDevices() error = %v", err)
+	}
+	if devices == nil || len(devices) != wantCount {
+		t.Fatalf("devices = %+v, want %d non-nil", devices, wantCount)
 	}
 }
 
