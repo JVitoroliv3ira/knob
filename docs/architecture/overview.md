@@ -36,7 +36,7 @@ cmd/knob ──> internal/tui ──> internal/audio ──> sistema de áudio
 
 ## Decisões em aberto
 
-A forma de comunicação com o sistema de áudio (por exemplo, `pactl`, `wpctl` ou protocolo nativo) e as versões das dependências serão decididas no `plan.md` da primeira entrega que precisar delas. Depois disso, este documento deve ser atualizado.
+A forma de comunicação com o sistema de áudio (por exemplo, `pactl`, `wpctl` ou protocolo nativo) será decidida no `plan.md` da primeira entrega que precisar delas. Depois disso, este documento deve ser atualizado.
 
 ## Detalhes por camada
 

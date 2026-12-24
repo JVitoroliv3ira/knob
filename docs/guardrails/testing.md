@@ -21,12 +21,8 @@ Correções de bug também começam por um teste que reproduz o problema.
 
 ## Validação completa
 
-Antes de concluir uma subentrega, todos os comandos devem passar, e `gofmt` não deve listar arquivos:
+Antes de concluir uma subentrega, `make check` deve passar. Ele roda testes, testes com `-race`, lint (que também verifica a formatação) e build:
 
 ```sh
-go test ./...
-go test -race ./...
-go vet ./...
-go build ./...
-gofmt -l .
+make check
 ```

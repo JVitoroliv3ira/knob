@@ -77,11 +77,11 @@ Cada task termina em um commit que inclui seus checkboxes marcados.
 
 **Arquivos:** `README.md`, `docs/guardrails/testing.md`, `docs/guardrails/agent.md`, `docs/architecture/overview.md`, `status.md`
 
-- [ ] Criar o README em pt-BR com o que é o Knob, o estado atual, os requisitos (Go 1.26, Make e compilador C) e os comandos.
-- [ ] Trocar a lista de comandos de validação em `testing.md` por `make check`.
-- [ ] Incluir `ci` nos tipos de commit de `agent.md`.
-- [ ] Remover as versões das dependências das decisões em aberto de `overview.md`.
-- [ ] Rodar `make check` em um clone limpo em diretório temporário (CA-003).
-- [ ] Escrever `status.md` com os critérios atendidos e o CA-005 pendente.
-- [ ] Commit: `docs: Conclui bootstrap do projeto`
+- [x] Criar o README em pt-BR com o que é o Knob, o estado atual, os requisitos (Go 1.26, Make e compilador C) e os comandos.
+- [x] Trocar a lista de comandos de validação em `testing.md` por `make check`.
+- [x] Incluir `ci` nos tipos de commit de `agent.md`.
+- [x] Remover as versões das dependências das decisões em aberto de `overview.md`.
+- [x] Rodar `make check` em um clone limpo em diretório temporário (CA-003).
+- [x] Escrever `status.md` com os critérios atendidos e o CA-005 pendente.
+- [x] Commit: `docs: Conclui bootstrap do projeto`
 - [ ] Pedir autorização para o push, confirmar os dois jobs no GitHub e atualizar `status.md` (CA-005).

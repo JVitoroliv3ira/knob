@@ -18,7 +18,7 @@ Limites para qualquer agente de IA que trabalhe neste repositório.
 ## Git
 
 - Trabalhe direto na `main`: não crie branches, worktrees nem pull requests, mesmo que uma skill sugira.
-- Faça commits pequenos, com uma única intenção, no formato `tipo: Descrição em português`. Tipos: `feat`, `fix`, `refactor`, `test`, `docs` e `chore`.
+- Faça commits pequenos, com uma única intenção, no formato `tipo: Descrição em português`. Tipos: `feat`, `fix`, `refactor`, `test`, `docs`, `chore` e `ci`.
 - Faça push somente quando o usuário pedir.
 - Não reescreva histórico publicado nem use force push.
 - Não commite segredos, binários ou arquivos temporários.
