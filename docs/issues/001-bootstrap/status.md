@@ -8,7 +8,7 @@
 - **CA-002:** atendido. Sem terminal, a saída é `knob: bubbletea: error opening TTY: ...` com código 1.
 - **CA-003:** atendido. `make check` passou em clone limpo em diretório temporário.
 - **CA-004:** atendido. `make lint` falhou isoladamente para gofmt, errcheck e funlen, em cópias temporárias. `make fmt` corrigiu o caso de gofmt.
-- **CA-005:** pendente. Depende do push e da autorização do usuário.
+- **CA-005:** atendido. Push para `origin/main` feito e os jobs `test` e `lint` passaram no GitHub.
 
 ## Desvios
 
@@ -16,4 +16,4 @@
 
 ## Pendências
 
-- CA-005: push para a `main` e conferência dos jobs `test` e `lint` no GitHub.
+Nenhuma.
