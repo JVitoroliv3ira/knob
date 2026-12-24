@@ -47,7 +47,7 @@ Cada task termina em um commit que inclui seus checkboxes marcados. Todos os arq
 
 **Produz:** `variant` (`dark`, `light`), `palette`, `theme`, `detected` e `toggled`
 
-- [ ] Escrever `TestThemeVariant`, orientado a tabela, partindo de `theme{colors: true}` salvo indicação:
+- [x] Escrever `TestThemeVariant`, orientado a tabela, partindo de `theme{colors: true}` salvo indicação:
 
 | Cenário | Ações | Versão |
 | --- | --- | --- |
@@ -60,11 +60,11 @@ Cada task termina em um commit que inclui seus checkboxes marcados. Todos os arq
 | Resposta tardia | `toggled()`, `detected(true)` | Clara |
 | Sem cores | `theme{}` com `toggled()` | Escura, e `chosen` continua `false` |
 
-- [ ] Escrever `TestPaletteContrast`: para `dark` e `light`, o contraste WCAG de `text`, `accent` e `secondary` com `background` é de pelo menos 4,5. O cálculo fica em uma função auxiliar do teste.
-- [ ] Rodar `go test ./internal/tui` e confirmar a falha por `theme` não existir.
-- [ ] Implementar `theme.go` com as cores do RF-012, sem Nível nem Erro.
-- [ ] Rodar `go test ./internal/tui` e confirmar que passa.
-- [ ] Commit: `feat: Adiciona tema claro e escuro`
+- [x] Escrever `TestPaletteContrast`: para `dark` e `light`, o contraste WCAG de `text`, `accent` e `secondary` com `background` é de pelo menos 4,5. O cálculo fica em uma função auxiliar do teste.
+- [x] Rodar `go test ./internal/tui` e confirmar a falha por `theme` não existir.
+- [x] Implementar `theme.go` com as cores do RF-012, sem Nível nem Erro.
+- [x] Rodar `go test ./internal/tui` e confirmar que passa.
+- [x] Commit: `feat: Adiciona tema claro e escuro`
 
 ## Task 3: tela, abas e teclas
 
