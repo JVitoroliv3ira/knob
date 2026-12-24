@@ -188,8 +188,8 @@ func TestListScrolls(t *testing.T) {
 		if name != fmt.Sprintf("Out %d", step+1) {
 			t.Fatalf("step %d: selected = %q, want %q", step, name, fmt.Sprintf("Out %d", step+1))
 		}
-		if got := strings.Count(strings.Join(lines, "\n"), "%"); got != 3 {
-			t.Errorf("step %d: %d devices shown, want 3", step, got)
+		if got := strings.Count(strings.Join(lines, "\n"), "%"); got != 2 {
+			t.Errorf("step %d: %d devices shown, want 2", step, got)
 		}
 		if !strings.Contains(lines[len(lines)-1], "j/k move") {
 			t.Errorf("step %d: last row = %q, want the footer", step, lines[len(lines)-1])
@@ -360,20 +360,36 @@ func TestResponseDuringNoticeAppearsAfterResize(t *testing.T) {
 // TestListHiddenLabelsAndRows checks the rows of the list at the start, the
 // middle and the end of 8 devices in 60x15: the label for what is hidden, the
 // empty row between two devices, and the label on the last content row.
+// TestThreeDevicesFitMinimum checks that a short list shows all its devices
+// at the minimum size, with no hidden-device label.
+func TestThreeDevicesFitMinimum(t *testing.T) {
+	devices := []audio.Device{output("Out 1", true), output("Out 2", false), output("Out 3", false)}
+	m := send(New(noUpdates), resize(minWidth, minHeight), updateMsg{Devices: devices})
+	screen := m.View().Content
+	for _, name := range []string{"Out 1", "Out 2", "Out 3"} {
+		if !strings.Contains(screen, name) {
+			t.Errorf("screen does not show %q:\n%s", name, screen)
+		}
+	}
+	if strings.Contains(screen, "more") {
+		t.Errorf("screen shows a hidden-device label:\n%s", screen)
+	}
+}
+
 func TestListHiddenLabelsAndRows(t *testing.T) {
 	var devices []audio.Device
 	for i := 1; i <= 8; i++ {
 		devices = append(devices, output(fmt.Sprintf("Out %d", i), false))
 	}
-	labels := map[int]string{0: "↓ 5 more", 4: "↑ 3 more · ↓ 2 more", 7: "↑ 5 more"}
+	labels := map[int]string{0: "↓ 6 more", 4: "↑ 3 more · ↓ 3 more", 7: "↑ 6 more"}
 	m := send(New(noUpdates), resize(60, 15), updateMsg{Devices: devices})
 	for step := 0; step < len(devices); step++ {
 		if step > 0 {
 			m = send(m, key('j'))
 		}
 		lines := screenLines(m.View().Content)
-		if want, ok := labels[step]; ok && !strings.Contains(lines[12], want) {
-			t.Errorf("step %d: last content row = %q, want label %q", step, lines[12], want)
+		if want, ok := labels[step]; ok && !strings.Contains(lines[11], want) {
+			t.Errorf("step %d: last content row = %q, want label %q", step, lines[11], want)
 		}
 		if step == 0 && strings.TrimSpace(lines[6]) != "" {
 			t.Errorf("row 6 = %q, want an empty row between devices", lines[6])

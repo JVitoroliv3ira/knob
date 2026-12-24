@@ -77,6 +77,9 @@ func TestVisibleWindow(t *testing.T) {
 		{name: "8 at top", total: 8, selected: 0, rows: 9, first: 0, count: 3, label: "↓ 5 more"},
 		{name: "8 in middle", total: 8, selected: 4, rows: 9, first: 3, count: 3, label: "↑ 3 more · ↓ 2 more"},
 		{name: "8 at bottom", total: 8, selected: 7, rows: 9, first: 5, count: 3, label: "↑ 5 more"},
+		{name: "3 fit in 8 rows", total: 3, selected: 2, rows: 8, first: 0, count: 3, label: ""},
+		{name: "4 scroll in 8 rows", total: 4, selected: 0, rows: 8, first: 0, count: 2, label: "↓ 2 more"},
+		{name: "8 in middle of 8 rows", total: 8, selected: 4, rows: 8, first: 3, count: 2, label: "↑ 3 more · ↓ 3 more"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

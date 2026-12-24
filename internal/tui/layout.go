@@ -19,9 +19,9 @@ const (
 	nameRow    = 0
 	tabsRow    = 2
 	contentRow = 4
-	// contentSpare counts the rows reserved below the content: an empty row
-	// and the footer row.
-	contentSpare = 2
+	// contentSpare counts the rows reserved below the content: an empty row,
+	// the actions row and the footer row.
+	contentSpare = 3
 )
 
 // size is the terminal size reported by Bubble Tea. The zero value means
@@ -48,8 +48,9 @@ func centralBlock(width int) block {
 	return block{left: (width - w) / 2, width: w}
 }
 
-// regions holds the texts of the screen, already styled or plain.
-type regions struct{ name, tabs, content, footer string }
+// regions holds the texts of the screen, already styled or plain. The actions
+// are the keys that work for the selected device, and may be empty.
+type regions struct{ name, tabs, content, actions, footer string }
 
 // composeScreen places the regions in rows. The name and footer sit at the
 // left margin, while the tabs and content share the central block. The
@@ -62,7 +63,7 @@ func composeScreen(s size, r regions) string {
 	b := centralBlock(s.width)
 	rows := make([]string, s.height)
 	set := func(row int, text string) {
-		if row < len(rows) {
+		if row >= 0 && row < len(rows) {
 			rows[row] = text
 		}
 	}
@@ -72,6 +73,7 @@ func composeScreen(s size, r regions) string {
 	for i, line := range contentLines(r.content, s.contentRows()) {
 		set(contentRow+i, inBlock(b, line))
 	}
+	set(s.height-2, strings.Repeat(" ", margin)+truncate(r.actions, s.width-margin))
 	// The footer is set last, so it wins on terminals too short for the
 	// rows above it.
 	set(s.height-1, strings.Repeat(" ", margin)+truncate(r.footer, s.width-margin))

@@ -73,13 +73,14 @@ func TestComposeScreen(t *testing.T) {
 		name:    "Knob",
 		tabs:    "[Outputs]   Inputs",
 		content: "Outputs will be listed here",
+		actions: "h/l volume",
 		footer:  "tab switch · t theme · q quit",
 	}
 
-	// 100 lines of 200 columns: only 9 rows fit at 60x15, each cut to 58 columns.
+	// 100 lines of 200 columns: only 8 rows fit at 60x15, each cut to 58 columns.
 	long := base
 	long.content = strings.TrimSuffix(strings.Repeat(strings.Repeat("x", 200)+"\n", 100), "\n")
-	cut := make([]string, 9)
+	cut := make([]string, 8)
 	for i := range cut {
 		cut[i] = strings.Repeat("x", 58)
 	}
@@ -90,27 +91,36 @@ func TestComposeScreen(t *testing.T) {
 		left          int
 		r             regions
 		wantContent   []string
+		wantActions   string
 	}{
 		{name: "60x15", width: 60, height: 15, left: 1, r: base,
-			wantContent: []string{"Outputs will be listed here"}},
+			wantContent: []string{"Outputs will be listed here"}, wantActions: "h/l volume"},
 		{name: "80x24", width: 80, height: 24, left: 4, r: base,
-			wantContent: []string{"Outputs will be listed here"}},
+			wantContent: []string{"Outputs will be listed here"}, wantActions: "h/l volume"},
 		{name: "120x40", width: 120, height: 40, left: 24, r: base,
-			wantContent: []string{"Outputs will be listed here"}},
+			wantContent: []string{"Outputs will be listed here"}, wantActions: "h/l volume"},
+		{name: "empty actions leave their row empty", width: 60, height: 15, left: 1,
+			r: withoutActions(base), wantContent: []string{"Outputs will be listed here"}, wantActions: ""},
 		{name: "content taller than space is cut and footer stays last", width: 60, height: 15, left: 1, r: long,
-			wantContent: cut},
+			wantContent: cut, wantActions: "h/l volume"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			got := strings.Split(composeScreen(size{tt.width, tt.height}, tt.r), "\n")
-			checkLines(t, got, wantScreen(tt.height, tt.left, tt.wantContent), tt.width)
+			checkLines(t, got, wantScreen(tt.height, tt.left, tt.wantContent, tt.wantActions), tt.width)
 		})
 	}
 }
 
+func withoutActions(r regions) regions {
+	r.actions = ""
+	return r
+}
+
 // wantScreen spells out the rows of a screen whose block starts at column
-// left: name, tabs, content and footer in place, every other row empty.
-func wantScreen(height, left int, content []string) []string {
+// left: name, tabs, content, actions and footer in place, every other row
+// empty.
+func wantScreen(height, left int, content []string, actions string) []string {
 	pad := spaces(left)
 	want := make([]string, height)
 	want[nameRow] = " Knob"
@@ -118,6 +128,7 @@ func wantScreen(height, left int, content []string) []string {
 	for i, line := range content {
 		want[contentRow+i] = pad + line
 	}
+	want[height-2] = " " + actions
 	want[height-1] = " tab switch · t theme · q quit"
 	return want
 }
@@ -170,8 +181,8 @@ func TestContentRows(t *testing.T) {
 		width, height int
 		want          int
 	}{
-		{name: "60x15", width: 60, height: 15, want: 9},
-		{name: "80x24", width: 80, height: 24, want: 18},
+		{name: "60x15", width: 60, height: 15, want: 8},
+		{name: "80x24", width: 80, height: 24, want: 17},
 		{name: "60x5 has no room", width: 60, height: 5, want: 0},
 	}
 	for _, tt := range tests {

@@ -86,9 +86,9 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 
 Os testes abaixo mudam porque a spec mudou o rodapé (RF-010 e RF-012).
 
-- [ ] Atualizar `TestContentRows`: 8 linhas em 60×15, 17 em 80×24 e 0 em 60×5.
-- [ ] Atualizar `TestComposeScreen` e `wantScreen`: `actions: "h/l volume"` aparece na penúltima linha, e `footer`, na última. O conteúdo longo em 60×15 é cortado em 8 linhas. Acrescentar um cenário com `actions` vazia, em que a penúltima linha fica vazia e o rodapé não muda de lugar.
-- [ ] Acrescentar a `TestVisibleWindow`, com 8 linhas:
+- [x] Atualizar `TestContentRows`: 8 linhas em 60×15, 17 em 80×24 e 0 em 60×5.
+- [x] Atualizar `TestComposeScreen` e `wantScreen`: `actions: "h/l volume"` aparece na penúltima linha, e `footer`, na última. O conteúdo longo em 60×15 é cortado em 8 linhas. Acrescentar um cenário com `actions` vazia, em que a penúltima linha fica vazia e o rodapé não muda de lugar.
+- [x] Acrescentar a `TestVisibleWindow`, com 8 linhas:
 
 | Total | Selecionado | Início | Quantidade | Indicação |
 | --- | --- | --- | --- | --- |
@@ -96,12 +96,12 @@ Os testes abaixo mudam porque a spec mudou o rodapé (RF-010 e RF-012).
 | 4 | 0 | 0 | 2 | `↓ 2 more` |
 | 8 | 4 | 3 | 2 | `↑ 3 more · ↓ 3 more` |
 
-- [ ] Atualizar `TestListScrolls` para 2 dispositivos por vez. Em `TestListHiddenLabelsAndRows`, a indicação passa para `lines[11]`, com os textos `↓ 6 more`, `↑ 3 more · ↓ 3 more` e `↑ 6 more`.
-- [ ] Escrever `TestThreeDevicesFitMinimum`: em 60×15, 3 saídas aparecem inteiras, sem indicação de ocultos.
-- [ ] Rodar `go test ./internal/tui` e confirmar que esses cenários falham.
-- [ ] Implementar: `contentSpare` igual a 3 e `actions` na linha `s.height-2`. Ignorar linhas negativas ao compor a tela.
-- [ ] Rodar `go test ./internal/tui` e confirmar que passa.
-- [ ] Commit: `feat: Reserva uma linha do rodapé para ações`
+- [x] Atualizar `TestListScrolls` para 2 dispositivos por vez. Em `TestListHiddenLabelsAndRows`, a indicação passa para `lines[11]`, com os textos `↓ 6 more`, `↑ 3 more · ↓ 3 more` e `↑ 6 more`.
+- [x] Escrever `TestThreeDevicesFitMinimum`: em 60×15, 3 saídas aparecem inteiras, sem indicação de ocultos.
+- [x] Rodar `go test ./internal/tui` e confirmar que esses cenários falham.
+- [x] Implementar: `contentSpare` igual a 3 e `actions` na linha `s.height-2`. Ignorar linhas negativas ao compor a tela.
+- [x] Rodar `go test ./internal/tui` e confirmar que passa.
+- [x] Commit: `feat: Reserva uma linha do rodapé para ações`
 
 ## Task 4: teclas de volume
 
