@@ -1,13 +1,19 @@
 package tui
 
 import (
+	"errors"
 	"fmt"
 	"image/color"
+	"regexp"
 	"strings"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/colorprofile"
+	"github.com/charmbracelet/x/ansi"
+
+	"github.com/JVitoroliv3ira/knob/internal/audio"
 )
 
 func colorProfile(p colorprofile.Profile) tea.ColorProfileMsg {
@@ -32,7 +38,7 @@ func hex(c color.Color) string {
 }
 
 func TestViewShowsNameAndQuitShortcut(t *testing.T) {
-	view := send(New(), resize(80, 24)).View()
+	view := send(New(noLoad), resize(80, 24)).View()
 
 	if !strings.Contains(view.Content, "Knob") {
 		t.Errorf("view content = %q, want it to contain %q", view.Content, "Knob")
@@ -77,8 +83,8 @@ func TestViewColors(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			view80 := send(New(), append([]tea.Msg{resize(80, 24)}, tt.msgs...)...).View()
-			view59 := send(New(), append([]tea.Msg{resize(59, 15)}, tt.msgs...)...).View()
+			view80 := send(New(noLoad), append([]tea.Msg{resize(80, 24)}, tt.msgs...)...).View()
+			view59 := send(New(noLoad), append([]tea.Msg{resize(59, 15)}, tt.msgs...)...).View()
 
 			checkPalette(t, view80, tt.wantBG, tt.wantFG)
 			checkFooter(t, "80x24", view80.Content, tt.foot80)
@@ -126,12 +132,227 @@ func checkNoColorSequences(t *testing.T, content string) {
 }
 
 func TestViewBeforeSizeIsEmpty(t *testing.T) {
-	view := New().View()
+	view := New(noLoad).View()
 
 	if view.Content != "" {
 		t.Errorf("view content = %q, want empty before the terminal reports its size", view.Content)
 	}
 	if !view.AltScreen {
 		t.Error("view.AltScreen = false, want true")
+	}
+}
+
+// screenLines splits the content of a screen into its rows.
+func screenLines(content string) []string {
+	return strings.Split(ansi.Strip(content), "\n")
+}
+
+func TestDeviceList(t *testing.T) {
+	devices := []audio.Device{
+		output("Headphones", true),
+		output("Speakers", false),
+		input("Mic A", true),
+	}
+	content := send(New(noLoad), session(devices...)...).View().Content
+	plain := ansi.Strip(content)
+
+	if !strings.Contains(plain, "[Outputs 2]") || !strings.Contains(plain, "Inputs 1") {
+		t.Errorf("content = %q, want tabs [Outputs 2] and Inputs 1", plain)
+	}
+	if strings.Contains(plain, "Mic A") {
+		t.Errorf("Outputs lists an input: %q", plain)
+	}
+	if strings.Index(plain, "Headphones") > strings.Index(plain, "Speakers") {
+		t.Errorf("Outputs are not in the received order: %q", plain)
+	}
+
+	inputs := send(New(noLoad), append(session(devices...), tabKey)...).View().Content
+	if !strings.Contains(ansi.Strip(inputs), "Mic A") || strings.Contains(ansi.Strip(inputs), "Speakers") {
+		t.Errorf("Inputs content = %q, want only Mic A", ansi.Strip(inputs))
+	}
+}
+
+func TestListScrolls(t *testing.T) {
+	var devices []audio.Device
+	for i := 1; i <= 8; i++ {
+		devices = append(devices, output(fmt.Sprintf("Out %d", i), false))
+	}
+	m := send(New(noLoad), resize(60, 15), devicesMsg{devices: devices})
+
+	for step := 0; step < len(devices); step++ {
+		if step > 0 {
+			m = send(m, key('j'))
+		}
+		lines := screenLines(m.View().Content)
+		name := selectedName(m.View().Content)
+		if name != fmt.Sprintf("Out %d", step+1) {
+			t.Fatalf("step %d: selected = %q, want %q", step, name, fmt.Sprintf("Out %d", step+1))
+		}
+		if got := strings.Count(strings.Join(lines, "\n"), "%"); got != 3 {
+			t.Errorf("step %d: %d devices shown, want 3", step, got)
+		}
+		if !strings.Contains(lines[len(lines)-1], "j/k move") {
+			t.Errorf("step %d: last row = %q, want the footer", step, lines[len(lines)-1])
+		}
+	}
+}
+
+func TestMoveShortcut(t *testing.T) {
+	two := []audio.Device{output("Speakers", false), output("TV", false)}
+	one := []audio.Device{output("Speakers", false)}
+	tests := []struct {
+		name string
+		msgs []tea.Msg
+		want bool
+	}{
+		{name: "two devices", msgs: session(two...), want: true},
+		{name: "one device", msgs: session(one...)},
+		{name: "no devices", msgs: session()},
+		{name: "loading", msgs: []tea.Msg{resize(80, 24)}},
+		{name: "failure", msgs: []tea.Msg{resize(80, 24), devicesMsg{err: errors.New("boom")}}},
+		{name: "notice", msgs: append(session(two...), resize(59, 15))},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			content := send(New(noLoad), tt.msgs...).View().Content
+			if got := strings.Contains(ansi.Strip(content), "j/k move"); got != tt.want {
+				t.Errorf("j/k move shown = %v, want %v in %q", got, tt.want, ansi.Strip(content))
+			}
+		})
+	}
+}
+
+func TestEmptyTab(t *testing.T) {
+	tests := []struct {
+		name     string
+		devices  []audio.Device
+		keys     []tea.Msg
+		wantText string
+		wantTab  string
+	}{
+		{name: "no outputs", devices: []audio.Device{input("Mic", true)},
+			wantText: "No output devices", wantTab: "[Outputs 0]"},
+		{name: "no inputs", devices: []audio.Device{output("Speakers", true)}, keys: []tea.Msg{tabKey},
+			wantText: "No input devices", wantTab: "[Inputs 0]"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			content := ansi.Strip(send(New(noLoad), append(session(tt.devices...), tt.keys...)...).View().Content)
+			if !strings.Contains(content, tt.wantText) || !strings.Contains(content, tt.wantTab) {
+				t.Errorf("content = %q, want %q and %q", content, tt.wantText, tt.wantTab)
+			}
+		})
+	}
+}
+
+// failureHints lists the guidance of every known cause.
+var failureHints = []string{
+	"Install the missing audio tool.",
+	"Check that the audio service is running.",
+	"The audio service did not respond in time.",
+	"The audio service sent an unexpected response.",
+}
+
+func TestFailureKnownCauses(t *testing.T) {
+	tests := []struct {
+		name string
+		err  error
+		hint string
+	}{
+		{name: "tool not found", err: fmt.Errorf("list devices: %w", audio.ErrToolNotFound), hint: failureHints[0]},
+		{name: "service unavailable", err: fmt.Errorf("list devices: %w", audio.ErrServiceUnavailable), hint: failureHints[1]},
+		{name: "timeout", err: fmt.Errorf("list devices: %w", audio.ErrTimeout), hint: failureHints[2]},
+		{name: "invalid response", err: fmt.Errorf("list devices: %w", audio.ErrInvalidResponse), hint: failureHints[3]},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			content := ansi.Strip(send(New(noLoad), resize(80, 24), devicesMsg{err: tt.err}).View().Content)
+			for _, want := range []string{"Could not read audio devices", tt.hint, tt.err.Error()} {
+				if !strings.Contains(content, want) {
+					t.Errorf("content = %q, want it to contain %q", content, want)
+				}
+			}
+			if regexp.MustCompile(`(Outputs|Inputs) \d`).MatchString(content) {
+				t.Errorf("content = %q, want the tabs without a number", content)
+			}
+		})
+	}
+}
+
+func TestFailureUnknownCause(t *testing.T) {
+	content := ansi.Strip(send(New(noLoad), resize(80, 24), devicesMsg{err: errors.New("boom")}).View().Content)
+	if !strings.Contains(content, "Could not read audio devices") || !strings.Contains(content, "boom") {
+		t.Errorf("content = %q, want the title and the cause", content)
+	}
+	for _, hint := range failureHints {
+		if strings.Contains(content, hint) {
+			t.Errorf("content = %q, want no guidance for an unknown cause", content)
+		}
+	}
+}
+
+func TestFailureLongCauseIsCut(t *testing.T) {
+	long := strings.Repeat("x", 500) + "\n\x1b]0;evil\x07" + strings.Repeat("y", 500)
+	const width = 80
+	content := send(New(noLoad), resize(width, 24), devicesMsg{err: errors.New(long)}).View().Content
+
+	causeRows := 0
+	for _, line := range screenLines(content) {
+		if w := lipgloss.Width(line); w > width {
+			t.Errorf("row width = %d, want <= %d", w, width)
+		}
+		if strings.ContainsAny(line, "xy") {
+			causeRows++
+		}
+		if strings.Contains(line, "evil") {
+			t.Errorf("row %q shows the escape sequence payload", line)
+		}
+	}
+	if causeRows == 0 || causeRows > maxCauseLines {
+		t.Errorf("cause takes %d rows, want 1 to %d", causeRows, maxCauseLines)
+	}
+}
+
+func TestKeysWorkWhileLoadingAndAfterFailure(t *testing.T) {
+	tests := []struct {
+		name string
+		msgs []tea.Msg
+	}{
+		{name: "loading", msgs: nil},
+		{name: "failure", msgs: []tea.Msg{devicesMsg{err: errors.New("boom")}}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			base := append([]tea.Msg{resize(80, 24), colorProfile(colorprofile.TrueColor), backgroundMsg(true)}, tt.msgs...)
+
+			tabbed := send(New(noLoad), append(base, tabKey)...).View().Content
+			if !strings.Contains(ansi.Strip(tabbed), "[Inputs]") {
+				t.Errorf("Tab did not switch to Inputs: %q", ansi.Strip(tabbed))
+			}
+
+			themed := send(New(noLoad), append(base, key('t'))...).View()
+			if got := hex(themed.BackgroundColor); got != "#FAF9FB" {
+				t.Errorf("background after t = %q, want the light %q", got, "#FAF9FB")
+			}
+
+			_, cmd := send(New(noLoad), base...).Update(key('q'))
+			if cmd == nil {
+				t.Fatal("q returned no command, want quit")
+			}
+			if _, ok := cmd().(tea.QuitMsg); !ok {
+				t.Errorf("q command = %#v, want tea.QuitMsg", cmd())
+			}
+		})
+	}
+}
+
+func TestResponseDuringNoticeAppearsAfterResize(t *testing.T) {
+	m := send(New(noLoad), resize(80, 24), resize(59, 15), devicesMsg{devices: []audio.Device{output("Speakers", true)}})
+	if strings.Contains(ansi.Strip(m.View().Content), "Speakers") {
+		t.Errorf("notice shows the device list: %q", ansi.Strip(m.View().Content))
+	}
+	content := send(m, resize(60, 15)).View().Content
+	if !strings.Contains(ansi.Strip(content), "Speakers") {
+		t.Errorf("content after resize = %q, want the device list", ansi.Strip(content))
 	}
 }

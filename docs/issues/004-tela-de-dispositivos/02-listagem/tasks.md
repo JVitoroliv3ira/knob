@@ -77,27 +77,27 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 
 **Produz:** `New(load func() ([]audio.Device, error)) tea.Model` e `run(stderr, load, opts...)`
 
-- [ ] Adaptar os testes atuais à nova assinatura de `New`. Em `TestTabs`, o texto provisório dá lugar a `Loading devices…`. `TestInitRequestsBackground` passa a verificar que o lote de `Init` contém o pedido de fundo e um `devicesMsg` com o resultado de `load`. As duas mudanças vêm da spec (RF-012).
-- [ ] Escrever `TestDeviceList` em 80×24, com 2 saídas e 1 entrada: a aba mostra `[Outputs 2]` e `Inputs 1`, só os seus dispositivos e na ordem recebida.
-- [ ] Escrever `TestSelection`, verificando qual nome tem `❯`:
+- [x] Adaptar os testes atuais à nova assinatura de `New`. Em `TestTabs`, o texto provisório dá lugar a `Loading devices…`. `TestInitRequestsBackground` passa a verificar que o lote de `Init` contém o pedido de fundo e um `devicesMsg` com o resultado de `load`. As duas mudanças vêm da spec (RF-012).
+- [x] Escrever `TestDeviceList` em 80×24, com 2 saídas e 1 entrada: a aba mostra `[Outputs 2]` e `Inputs 1`, só os seus dispositivos e na ordem recebida.
+- [x] Escrever `TestSelection`, verificando qual nome tem `❯`:
   - abre no padrão de cada aba;
   - `j` e `k` movem e param nas pontas;
   - a seleção de `Outputs` é mantida após `Tab` duas vezes, após resize e após o aviso de tamanho;
   - `j` durante o aviso não muda a seleção;
   - `j` e `k` durante o carregamento e em uma aba vazia não têm efeito em nenhuma aba.
-- [ ] Escrever `TestListScrolls`: com 8 saídas em 60×15, percorrer a lista com `j` até o fim. A cada passo, o selecionado está visível, há exatamente 3 dispositivos com as duas linhas, e o rodapé está na última linha.
-- [ ] Escrever `TestMoveShortcut`: `j/k move · tab switch · q quit` com 2 dispositivos na aba; sem `j/k move` com 0 ou 1, no carregamento, na falha e no aviso.
-- [ ] Escrever `TestOtherStates`:
+- [x] Escrever `TestListScrolls`: com 8 saídas em 60×15, percorrer a lista com `j` até o fim. A cada passo, o selecionado está visível, há exatamente 3 dispositivos com as duas linhas, e o rodapé está na última linha.
+- [x] Escrever `TestMoveShortcut`: `j/k move · tab switch · q quit` com 2 dispositivos na aba; sem `j/k move` com 0 ou 1, no carregamento, na falha e no aviso.
+- [x] Escrever `TestOtherStates`:
   - aba vazia mostra `No output devices` ou `No input devices`, com a contagem `0`;
   - cada erro de `internal/audio`, embrulhado com `%w`, mostra `Could not read audio devices`, a orientação da spec e a causa, com as abas sem número;
   - um erro qualquer mostra o título e a causa, sem orientação;
   - uma causa de 1.000 letras com quebras de linha e sequências de controle ocupa no máximo 3 linhas dentro da largura;
   - no carregamento e na falha, `Tab`, `t` e `q` funcionam;
   - uma resposta recebida durante o aviso aparece ao voltar para 60×15.
-- [ ] Adaptar `cmd/knob/main_test.go` com um `load` falso e escrever `TestRunCancelsLoad`: um `load` que só termina com o contexto é liberado depois que `q` encerra o programa.
+- [x] Adaptar `cmd/knob/main_test.go` com um `load` falso e escrever `TestRunCancelsLoad`: um `load` que só termina com o contexto é liberado depois que `q` encerra o programa.
 - [ ] Rodar `go test ./...` e confirmar que os cenários novos falham.
-- [ ] Implementar os estados, a consulta em `Init`, as teclas e a View. Remover `placeholder`. Ligar `audio.ListDevices` em `cmd/knob/main.go`.
-- [ ] Rodar `go test ./...` e confirmar que passa.
+- [x] Implementar os estados, a consulta em `Init`, as teclas e a View. Remover `placeholder`. Ligar `audio.ListDevices` em `cmd/knob/main.go`.
+- [x] Rodar `go test ./...` e confirmar que passa.
 - [ ] Commit: `feat: Lista os dispositivos de áudio na tela`
 
 ## Task 4: verificação e conclusão
