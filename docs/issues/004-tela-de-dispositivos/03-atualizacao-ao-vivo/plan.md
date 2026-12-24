@@ -34,8 +34,10 @@ Verificado no `pw-dump` 1.6.9, em somente leitura:
 | Remoção | `{"id": 100, "info": null}`, sem `type` |
 | Número de um removido | Reutilizado por outro objeto |
 | Servidor ausente | Código 255 e a causa em stderr |
+| Mudança de nó ou dispositivo | Objeto inteiro, com `params` e `props` (captura da task 1) |
+| Mudança de metadata | Só as entradas alteradas, sem as demais (captura da task 1) |
 
-Falta confirmar que mudanças de volume, mudo, porta e padrão trazem o objeto **inteiro**. Isso exige alterar o áudio, então a task 1 começa por uma captura feita com o usuário.
+A captura feita com o usuário (volume, mudo, padrão de saída, porta, conexão e remoção de aparelho) confirmou que nós e dispositivos chegam inteiros, mas que o objeto `default` da metadata traz **só a entrada alterada**. Por isso o `apply` precisa mesclar a metadata por chave, e não trocá-la inteira.
 
 ## Arquivos
 
@@ -98,6 +100,7 @@ Falta confirmar que mudanças de volume, mudo, porta e padrão trazem o objeto *
 ## Decisões
 
 - **Estado:** guarda só `Node`, `Device` e `Metadata`. Qualquer outro tipo, ou `info` nulo, remove o `id` do mapa, o que também resolve números reutilizados. `apply` devolve `false` quando nada guardado mudou, como nos avisos de outros programas.
+- **Metadata:** cada entrada do lote substitui a mesma `key` guardada, e as outras chaves permanecem. Uma entrada com `value` nulo ou ausente remove a chave (a captura não mostrou esse caso; a regra é preventiva). Nós e dispositivos são trocados inteiros.
 - **Ordem de interpretação:** os objetos são lidos por `id` crescente, para que o resultado não dependa da ordem do mapa.
 
 | Tempo | Valor | Regra |
@@ -131,7 +134,7 @@ Falta confirmar que mudanças de volume, mudo, porta e padrão trazem o objeto *
 
 ## Riscos
 
-- Se a captura mostrar objetos parciais, a regra de `apply` muda. Nesse caso, pare e atualize este plano.
+- A captura mostrou metadata parcial. A regra de `apply` foi atualizada acima, e a task 1 ganhou um teste de regressão com o lote real.
 - Não foi verificado como o `pw-dump` se comporta quando o serviço reinicia. Se ele não encerrar, a queda não será percebida. A task 5 testa isso, com autorização.
 - Se o Knob for morto com `SIGKILL`, o processo pode sobrar até a próxima mudança do sistema. O RF-014 não cobre esse caso.
 
