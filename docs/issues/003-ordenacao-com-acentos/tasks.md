@@ -36,8 +36,8 @@ Cada task termina em um commit que inclui seus checkboxes marcados.
 
 **Arquivos:** `docs/architecture/audio.md`, `docs/issues/003-ordenacao-com-acentos/status.md`, `docs/issues/002-descoberta-de-dispositivos/status.md`
 
-- [ ] Atualizar `docs/architecture/audio.md` com a regra de ordem e de idioma.
-- [ ] Rodar `make check` (CA-004) e `go mod tidy -diff`, que deve estar vazio.
-- [ ] Rodar um programa temporário com `ListDevices` e apagá-lo em seguida, conferindo que `Áudio interno` aparece antes de `HDA NVidia`.
-- [ ] Escrever `status.md` da 003 e marcar a pendência 2 da 002 como resolvida.
-- [ ] Commit: `docs: Conclui ordenação com acentos`
+- [x] Atualizar `docs/architecture/audio.md` com a regra de ordem e de idioma.
+- [x] Rodar `make check` (CA-004) e `go mod tidy -diff`, que deve estar vazio.
+- [x] Rodar um programa temporário com `ListDevices` e apagá-lo em seguida, conferindo que `Áudio interno` aparece antes de `HDA NVidia`.
+- [x] Escrever `status.md` da 003 e marcar a pendência 2 da 002 como resolvida.
+- [x] Commit: `docs: Conclui ordenação com acentos`

@@ -28,3 +28,7 @@ O PipeWire é o primeiro backend. A consulta de `ListDevices` tem três etapas, 
 3. `finishDevices` aplica o nome com porta, quando o nome se repete, e a ordem. Não conhece o backend (`discovery.go`).
 
 Um novo backend substitui as etapas 1 e 2 e produz a mesma lista de `endpoint`.
+
+## Idioma da ordenação
+
+`ListDevices` recebe o idioma como `language.Tag`. O valor zero significa português do Brasil. A ordem dos nomes segue as regras do idioma, via `golang.org/x/text/collate`, ignorando apenas a caixa. Acentos continuam valendo, porque um `Ö` sueco fica depois de `Z`. Quem consulta é quem escolhe o idioma: a camada de áudio não guarda nenhuma configuração.

@@ -22,5 +22,5 @@
 ## Pendências
 
 1. Decidido: o fone Bluetooth aparece como entrada, como o `pactl` o lista. O comportamento atual foi mantido, sem mudança de código.
-2. A ordem é alfabética simples, então `Áudio interno` vem depois de `soundcore`. Ordenar pelas regras do português exigiria `golang.org/x/text`.
+2. Resolvida na entrega 003: a ordem segue as regras do idioma (padrão: português do Brasil).
 3. A tela ainda não mostra os dispositivos. Isso fica para a próxima entrega.
