@@ -52,3 +52,18 @@ func runControl(ctx context.Context, timeout time.Duration, name string, args ..
 	}
 	return commandError(ErrRefused, name, err, stderr.String())
 }
+
+// muteArgs returns the pactl arguments that set the final mute state of a
+// device. Setting the state, and not toggling it, keeps a change made by
+// another program from being undone by mistake.
+func muteArgs(direction Direction, name string, muted bool) []string {
+	command := "set-sink-mute"
+	if direction == Input {
+		command = "set-source-mute"
+	}
+	state := "0"
+	if muted {
+		state = "1"
+	}
+	return []string{"--", command, name, state}
+}

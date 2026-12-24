@@ -18,3 +18,12 @@ func ChangeVolume(ctx context.Context, id string, delta int) error {
 	}
 	return runControl(ctx, controlTimeout, pactl, volumeArgs(direction, name, delta)...)
 }
+
+// SetMuted mutes or unmutes a device. It leaves the volume as it is.
+func SetMuted(ctx context.Context, id string, muted bool) error {
+	direction, name, err := parseDeviceID(id)
+	if err != nil {
+		return err
+	}
+	return runControl(ctx, controlTimeout, pactl, muteArgs(direction, name, muted)...)
+}

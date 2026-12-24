@@ -118,3 +118,50 @@ func TestChangeVolumeToolNotFound(t *testing.T) {
 		t.Errorf("error text = %q, want %q", got, want)
 	}
 }
+
+func TestSetMuted(t *testing.T) {
+	tests := []struct {
+		name  string
+		id    string
+		muted bool
+		want  []string
+	}{
+		{name: "output mutes", id: "output:spk", muted: true, want: []string{"--", "set-sink-mute", "spk", "1"}},
+		{name: "output unmutes", id: "output:spk", muted: false, want: []string{"--", "set-sink-mute", "spk", "0"}},
+		{name: "input mutes", id: "input:mic", muted: true, want: []string{"--", "set-source-mute", "mic", "1"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			record := fakePactl(t)
+			if err := SetMuted(t.Context(), tt.id, tt.muted); err != nil {
+				t.Fatalf("SetMuted() error = %v", err)
+			}
+			got := readRecord(t, record)
+			want := append([]string{"LC_ALL=C"}, tt.want...)
+			if !reflect.DeepEqual(got, want) {
+				t.Errorf("pactl got %q, want %q", got, want)
+			}
+		})
+	}
+}
+
+func TestSetMutedRejectsInvalidID(t *testing.T) {
+	for _, id := range []string{"alsa_output.pci", "other:x", "output:", ""} {
+		t.Run(id, func(t *testing.T) {
+			record := fakePactl(t)
+			if err := SetMuted(t.Context(), id, true); err == nil {
+				t.Fatalf("SetMuted(%q) error = nil, want error", id)
+			}
+			if _, err := os.Stat(record); !errors.Is(err, os.ErrNotExist) {
+				t.Errorf("pactl ran for invalid ID %q", id)
+			}
+		})
+	}
+}
+
+func TestSetMutedToolNotFound(t *testing.T) {
+	t.Setenv("PATH", t.TempDir())
+	if err := SetMuted(t.Context(), "output:spk", true); !errors.Is(err, ErrToolNotFound) {
+		t.Fatalf("SetMuted() error = %v, want ErrToolNotFound", err)
+	}
+}

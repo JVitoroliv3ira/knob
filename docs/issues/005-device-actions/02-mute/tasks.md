@@ -12,8 +12,8 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 
 **Produz:** `SetMuted`
 
-- [ ] Confirmar que a 01 está concluída e que `Actions`, `audioSystem`, `runControl` e `confirmWait` são como no plano dela. Conferir a spec da 02 contra o resultado. Se algo divergir, atualizar a spec ou este plano antes de seguir.
-- [ ] Escrever `TestSetMuted`:
+- [x] Confirmar que a 01 está concluída e que `Actions`, `audioSystem`, `runControl` e `confirmWait` são como no plano dela. Conferir a spec da 02 contra o resultado. Se algo divergir, atualizar a spec ou este plano antes de seguir.
+- [x] Escrever `TestSetMuted`:
 
 | ID | Mudo | Argumentos |
 | --- | --- | --- |
@@ -22,10 +22,10 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 | `input:mic` | `true` | `--`, `set-source-mute`, `mic`, `1` |
 
   Um ID inválido devolve erro sem executar o `pactl`, e o `pactl` ausente devolve `ErrToolNotFound`.
-- [ ] Rodar `go test ./internal/audio` e confirmar a falha por `SetMuted` não existir.
-- [ ] Implementar.
-- [ ] Rodar `go test -race ./internal/audio` e confirmar que passa.
-- [ ] Commit: `feat: Altera o mudo de um dispositivo`
+- [x] Rodar `go test ./internal/audio` e confirmar a falha por `SetMuted` não existir.
+- [x] Implementar.
+- [x] Rodar `go test -race ./internal/audio` e confirmar que passa.
+- [x] Commit: `feat: Altera o mudo de um dispositivo`
 
 ## Task 2: tecla de mudo
 
