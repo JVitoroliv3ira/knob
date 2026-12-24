@@ -9,15 +9,6 @@ import (
 	"github.com/JVitoroliv3ira/knob/internal/audio"
 )
 
-// muteChange is a mute change in progress. Each press inverts wanted, and the
-// state after the last press is the one that gets sent.
-type muteChange struct {
-	seq      int  // tells this command from an older one
-	sent     bool // state asked by the last command
-	wanted   bool // state after every key press
-	returned bool // the command ended and its confirmation is missing
-}
-
 // muteDoneMsg reports the end of the command of a mute change.
 type muteDoneMsg struct {
 	id  string
@@ -51,6 +42,7 @@ func (m model) pressMute() (tea.Model, tea.Cmd) {
 	if !changing {
 		return m.sendMute(d.ID, !*d.Muted)
 	}
+	// Each press inverts the state wanted, so the last press decides it.
 	c.wanted = !c.wanted
 	if c.returned {
 		return m.sendMute(d.ID, c.wanted)
@@ -61,7 +53,7 @@ func (m model) pressMute() (tea.Model, tea.Cmd) {
 // sendMute starts the command that sets the state of a device.
 func (m model) sendMute(id string, muted bool) (model, tea.Cmd) {
 	m.commandSeq++
-	c := muteChange{seq: m.commandSeq, sent: muted, wanted: muted}
+	c := request[bool]{seq: m.commandSeq, sent: muted, wanted: muted}
 	return m.withMute(id, c), m.setMute(id, muted, c.seq)
 }
 
@@ -87,11 +79,11 @@ func (m model) muteDone(msg muteDoneMsg) (model, tea.Cmd) {
 		m.actionErr = actionFailure{action: muteAction(c.sent), err: msg.err}
 		return m, nil
 	}
-	if c.wanted != c.sent {
+	if c.changed() {
 		return m.sendMute(msg.id, c.wanted)
 	}
 	shown, known := m.shownMuted(msg.id)
-	if !known || shown == c.sent {
+	if !known || c.confirmed(shown) {
 		return m.withoutMute(msg.id), nil
 	}
 	c.returned = true
@@ -115,7 +107,7 @@ func (m model) settleMutes() model {
 	for _, id := range slices.Sorted(maps.Keys(m.mutes)) {
 		c := m.mutes[id]
 		shown, known := m.shownMuted(id)
-		if !known || (c.returned && shown == c.sent) {
+		if !known || (c.returned && c.confirmed(shown)) {
 			m = m.withoutMute(id)
 		}
 	}
@@ -133,7 +125,7 @@ func (m model) shownMuted(id string) (bool, bool) {
 }
 
 // withMute returns m with the mute change of a device replaced by c.
-func (m model) withMute(id string, c muteChange) model {
+func (m model) withMute(id string, c request[bool]) model {
 	m.mutes = withEntry(m.mutes, id, c)
 	return m
 }

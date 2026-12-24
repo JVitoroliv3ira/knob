@@ -48,7 +48,7 @@ type model struct {
 	actions Actions
 	// volumes and mutes hold the changes in progress, by device ID.
 	volumes map[string]volumeChange
-	mutes   map[string]muteChange
+	mutes   map[string]request[bool]
 	// commandSeq numbers the commands of both kinds, so a message of an older
 	// command is recognized. It only grows.
 	commandSeq int

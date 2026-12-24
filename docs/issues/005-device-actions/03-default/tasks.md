@@ -34,10 +34,10 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 
 **Produz:** `request[T]`
 
-- [ ] Rodar `go test ./internal/tui` e confirmar que passa antes de mover o código.
-- [ ] Extrair de `mute.go` para `request.go` as regras que não dependem do mudo: inverter ou trocar o desejado, decidir o próximo envio no fim do comando e reconhecer a confirmação. `muteChange` dá lugar a `request[bool]`.
-- [ ] Rodar `go test -race ./internal/tui` e confirmar que passa, sem mudar nenhum teste.
-- [ ] Commit: `refactor: Separa o pedido em andamento do mudo`
+- [x] Rodar `go test ./internal/tui` e confirmar que passa antes de mover o código.
+- [x] Extrair de `mute.go` para `request.go` as regras que não dependem do mudo: inverter ou trocar o desejado, decidir o próximo envio no fim do comando e reconhecer a confirmação. `muteChange` dá lugar a `request[bool]`.
+- [x] Rodar `go test -race ./internal/tui` e confirmar que passa, sem mudar nenhum teste.
+- [x] Commit: `refactor: Separa o pedido em andamento do mudo`
 
 ## Task 3: tecla do padrão
 
