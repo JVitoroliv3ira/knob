@@ -121,4 +121,4 @@ Cada task termina em um commit que inclui seus checkboxes marcados. Todos os arq
 - [x] Rodar `make check` e confirmar o código 0 (CA-008).
 - [x] Conferir em um terminal real (CA-007): abertura, `Tab`, `t`, resize abaixo e acima do mínimo, `NO_COLOR=1 make run` e cores do terminal restauradas ao sair com `q` e com `Ctrl+C`. Repetir dentro e fora do tmux. O que o agente não puder ver fica para o usuário confirmar.
 - [x] Escrever `status.md` com os critérios atendidos, desvios e pendências.
-- [ ] Commit: `docs: Conclui layout e tema`
+- [x] Commit: `docs: Conclui layout e tema`
