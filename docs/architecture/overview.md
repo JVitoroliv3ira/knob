@@ -28,6 +28,8 @@ cmd/knob ──> internal/tui ──> internal/audio ──> sistema de áudio
 3. A camada de áudio fala com o sistema e devolve dados do domínio ou um erro.
 4. A TUI atualiza seu estado e renderiza a tela.
 
+Mudanças que chegam do sistema, feitas pelo usuário em outro programa ou pelo próprio Knob, seguem outro caminho: a camada de áudio mantém um acompanhamento aberto com o sistema e envia uma nova lista ou uma falha. A TUI lê cada atualização em um comando, pede a próxima e redesenha a tela.
+
 ## Princípios
 
 - **O sistema é a fonte da verdade.** O Knob mostra o estado confirmado pelo sistema, não o que supõe ter aplicado.
@@ -36,7 +38,7 @@ cmd/knob ──> internal/tui ──> internal/audio ──> sistema de áudio
 
 ## Decisões
 
-- **Sistema de áudio:** a camada de áudio consulta o PipeWire pelo `pw-dump`, em modo somente leitura. O motivo está no [plano da entrega 002](../issues/002-descoberta-de-dispositivos/plan.md). Outros backends entram dentro de `internal/audio`, sem mudar a interface pública.
+- **Sistema de áudio:** a camada de áudio acompanha o PipeWire pelo `pw-dump --monitor`, em modo somente leitura. Usar o aviso só para refazer a consulta não bastaria, porque cada consulta gera novos avisos. Por isso o estado é mantido no Knob. O motivo está no [plano da entrega 002](../issues/002-descoberta-de-dispositivos/plan.md). Outros backends entram dentro de `internal/audio`, sem mudar a interface pública.
 
 ## Detalhes por camada
 

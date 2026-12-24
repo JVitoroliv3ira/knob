@@ -24,16 +24,30 @@
 - Um dispositivo é um nó de áudio que o usuário escolhe: saída, entrada ou virtual. Monitores ficam de fora.
 - Os nós que o Bluetooth cria para um fone (`bluez5.loopback` verdadeiro) ficam de fora. Isso inclui o microfone do fone, que é a única entrada pública dele: a consulta não o lista. Foi uma decisão do usuário na entrega 004/02, que contraria a RF-001 da 002. Outros fluxos de loopback não são afetados.
 
-## Consulta de dispositivos
+## Acompanhamento dos dispositivos
 
-O PipeWire é o primeiro backend. A consulta de `ListDevices` tem três etapas, cada uma em um arquivo:
+O PipeWire é o primeiro backend. `Watch` mantém um `pw-dump --monitor --no-colors` aberto, que envia o estado inicial e um lote a cada mudança. Cada lote passa por quatro etapas, cada uma em um arquivo:
 
-1. `runCommand` executa `pw-dump --no-colors`, com tempo limite e classificação das falhas (`pipewire.go`).
-2. `decodeDump` converte a resposta em `endpoint`, sem executar nada (`pipewire_decode.go`).
-3. `finishDevices` aplica o nome com porta, quando o nome se repete, e a ordem. Não conhece o backend (`discovery.go`).
+1. `streamCommand` executa o processo e envia cada valor JSON como um lote. Um fluxo que termina é falha, mesmo com código 0. Cancelar o contexto encerra o processo, e o erro é o do contexto (`pipewire.go`).
+2. `decodeBatch` exige um array. `objectState.apply` junta os objetos por `id` e diz se algo guardado mudou. Guarda só `Node`, `Device` e `Metadata`. Outro tipo, ou `info` nulo, remove o `id`, o que também cobre números reutilizados (`pipewire_state.go`).
+3. `objectState.endpoints` interpreta os objetos por `id` crescente, e `decodeObjects` converte os nós de áudio em `endpoint` (`pipewire_decode.go`).
+4. `finishDevices` aplica o nome com porta, quando o nome se repete, e a ordem. Não conhece o backend (`discovery.go`).
 
-Um novo backend substitui as etapas 1 e 2 e produz a mesma lista de `endpoint`.
+`watch` (`watch.go`) junta essas etapas em sessões. Cada abertura do processo é uma sessão, com estado vazio, e a sessão termina com a primeira falha. Depois, o processo é aberto de novo. O canal de `Update` só fecha depois que o processo terminou.
+
+Tempos, todos em `watch.go`:
+
+| Tempo | Valor | Regra |
+| --- | --- | --- |
+| Agrupamento | 100 ms | Conta da primeira mudança e não é renovado |
+| Estado inválido | 1 s | Um estado que não pode ser interpretado espera a próxima mudança. Se durar mais, é falha |
+| Primeira lista | 4 s | Sem nenhuma lista nesse prazo, é falha por tempo esgotado |
+| Nova abertura | 2 s | Conta do fim da sessão que falhou |
+
+Um lote que não é array é falha na hora, porque os lotes seguintes não seriam confiáveis. A lista só é enviada quando difere da última enviada na sessão. Depois de uma falha, a primeira lista da sessão seguinte é sempre enviada.
+
+Um novo backend substitui o processo e a decodificação, e produz a mesma lista de `endpoint`.
 
 ## Idioma da ordenação
 
-`ListDevices` recebe o idioma como `language.Tag`. O valor zero significa português do Brasil. A ordem dos nomes segue as regras do idioma, via `golang.org/x/text/collate`, ignorando apenas a caixa. Acentos continuam valendo, porque um `Ö` sueco fica depois de `Z`. Quem consulta é quem escolhe o idioma: a camada de áudio não guarda nenhuma configuração.
+`Watch` recebe o idioma como `language.Tag`. O valor zero significa português do Brasil. A ordem dos nomes segue as regras do idioma, via `golang.org/x/text/collate`, ignorando apenas a caixa. Acentos continuam valendo, porque um `Ö` sueco fica depois de `Z`. Quem consulta é quem escolhe o idioma: a camada de áudio não guarda nenhuma configuração.

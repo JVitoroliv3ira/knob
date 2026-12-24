@@ -43,17 +43,18 @@ O mínimo é de 60×15. Abaixo dele, `composeNotice` substitui a tela pelo aviso
 - As cores só entram após `tea.ColorProfileMsg` com perfil acima de `colorprofile.ASCII`. Sem cores, `newStyles` mantém só o negrito, a View não define fundo nem texto, `t` não faz nada e o atalho some do rodapé e do aviso.
 - A View define `BackgroundColor` e `ForegroundColor`. O Bubble Tea restaura as cores do terminal ao sair.
 
-## Consulta de dispositivos
+## Atualização ao vivo
 
-- `Init` pede o fundo do terminal e a consulta, em um único lote. A consulta roda `audio.ListDevices` em um `tea.Cmd`, e o resultado volta como `devicesMsg`.
-- O Model tem três estados, `loading` (o zero value), `ready` e `failed`. Antes da resposta, a tela mostra `Loading devices…`, sem número nas abas.
-- Com `ready`, cada aba recebe os seus dispositivos na ordem devolvida pela camada de áudio. As abas mostram a contagem, como `[Outputs 2]`. Uma aba sem dispositivos mostra `No output devices` ou `No input devices`.
-- Com `failed`, a tela mostra o título, a orientação do erro, quando há uma conhecida, e a causa em até 3 linhas. O erro é reconhecido com `errors.Is`, nunca pelo texto.
-- `run` em `cmd/knob` cria o contexto e o cancela ao retornar, para que uma consulta em andamento termine com o programa.
+- `Init` pede o fundo do terminal e espera a primeira atualização, em um único lote. Cada `updateMsg` devolve um `tea.Cmd` que lê a próxima atualização do canal. Um canal fechado encerra a espera sem mensagem.
+- O Model tem três estados, `loading` (o zero value), `ready` e `failed`, e a flag `paused`. Antes da primeira lista, a tela mostra `Loading devices…`, sem número nas abas.
+- Com `ready`, cada aba recebe os seus dispositivos na ordem devolvida pela camada de áudio. As abas mostram a contagem, como `[Outputs 2]`. Uma aba sem dispositivos mostra `No output devices` ou `No input devices`. Uma aba vazia também conta como lista.
+- Uma falha com lista na tela liga `paused` e mantém o estado `ready`: as listas continuam, e a primeira linha mostra `Knob` e `Updates paused · reconnecting…` em Erro. Uma lista nova desliga o aviso. Sem lista, a falha leva a `failed`.
+- Com `failed`, a tela mostra o título, a orientação do erro, quando há uma conhecida, e a causa em até 3 linhas. O erro é reconhecido com `errors.Is`, nunca pelo texto. Outra falha troca a causa, e uma lista substitui a tela de falha.
+- `run` em `cmd/knob` cancela o contexto da camada de áudio ao sair e lê o canal até ele fechar, para que nenhum processo fique para trás.
 
 ## Seleção e rolagem
 
-- `list` guarda os dispositivos de uma aba e o índice selecionado. Ao receber a lista, a aba seleciona o padrão, ou o primeiro.
+- `list` guarda os dispositivos de uma aba e o índice selecionado. A primeira lista seleciona o padrão, ou o primeiro. Nas listas seguintes, a seleção continua no mesmo ID. Se o dispositivo sumiu, ela fica na mesma posição, limitada ao último.
 - O Model guarda a seleção de cada aba. Ela sobrevive à troca de aba, ao resize e ao aviso de tamanho.
 - A rolagem não guarda posição. `visibleWindow` calcula a janela a cada quadro, a partir da seleção e da altura do conteúdo (`size.contentRows`). Só entram dispositivos inteiros, e `hiddenLabel` diz quantos ficam acima e abaixo, na última linha do conteúdo.
 - `j`/`k` não fazem nada durante o carregamento, em uma aba vazia ou com o aviso de tamanho na tela.

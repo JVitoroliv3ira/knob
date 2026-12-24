@@ -130,12 +130,12 @@ Todos os testes usam `synctest` e um `streamFunc` falso, que envia lotes em mome
 
 **Arquivos:** `README.md`, `docs/architecture/overview.md`, `audio.md`, `tui.md`, `status.md`
 
-- [ ] Atualizar o `README.md`: a lista acompanha o sistema e se recupera sozinha.
-- [ ] Atualizar a arquitetura: `audio.md` com `Watch`, o estado e os tempos, no lugar de `ListDevices`; `overview.md` com o fluxo do sistema para a tela; `tui.md` com a leitura do canal, a seleção por ID e o aviso.
-- [ ] Rodar `make check` e confirmar o código 0. Conferir com `go doc -all ./internal/audio` que nada exportado cita o backend (CA-010).
+- [x] Atualizar o `README.md`: a lista acompanha o sistema e se recupera sozinha.
+- [x] Atualizar a arquitetura: `audio.md` com `Watch`, o estado e os tempos, no lugar de `ListDevices`; `overview.md` com o fluxo do sistema para a tela; `tui.md` com a leitura do canal, a seleção por ID e o aviso.
+- [x] Rodar `make check` e confirmar o código 0. Conferir com `go doc -all ./internal/audio` que nada exportado cita o backend (CA-010).
 - [ ] Com `make build` e `./knob`, pedir ao usuário que mude volume, mudo e padrão em outro programa e conecte e remova um aparelho, confirmando que a tela acompanha em até 1 segundo (CA-007).
-- [ ] Deixar o Knob aberto por 1 minuto sem mudanças e confirmar que o PID do `pw-dump` é o mesmo e que não há outro (CA-009).
-- [ ] Sair com `q` e com `Ctrl+C` e confirmar com `pgrep -a pw-dump` que nada sobrou (CA-006).
+- [x] Deixar o Knob aberto por 1 minuto sem mudanças e confirmar que o PID do `pw-dump` é o mesmo e que não há outro (CA-009).
+- [x] Sair com `q` e com `Ctrl+C` e confirmar com `pgrep -a pw-dump` que nada sobrou (CA-006).
 - [ ] Pedir autorização para reiniciar o serviço de áudio. Só com ela, anotar volumes, mudos e padrões, reiniciar, confirmar o aviso e a recuperação e conferir se o estado voltou ao anotado (CA-008). Sem autorização, registrar o critério como não verificado.
-- [ ] Escrever `status.md` com os critérios atendidos, desvios e pendências.
+- [x] Escrever `status.md` com os critérios atendidos, desvios e pendências.
 - [ ] Commit: `docs: Conclui atualização ao vivo`

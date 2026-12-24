@@ -4,9 +4,10 @@ Interface de terminal (TUI) leve para gerenciar dispositivos de entrada e saída
 
 ## Estado atual
 
-O Knob abre em tela cheia, com as abas `Outputs` e `Inputs`. Cada aba lista os dispositivos do seu tipo, com nome, estado (`default` e `muted`), volume e barra. A lista é lida ao abrir o programa e não se atualiza sozinha: para ver mudanças, abra o Knob de novo.
+O Knob abre em tela cheia, com as abas `Outputs` e `Inputs`. Cada aba lista os dispositivos do seu tipo, com nome, estado (`default` e `muted`), volume e barra. A lista acompanha o sistema: mudanças de volume, mudo, padrão, porta e dispositivos conectados ou removidos aparecem em até 1 segundo, inclusive as feitas por outros programas.
 
-- Enquanto a consulta não termina, a tela mostra `Loading devices…`. Se ela falha, o motivo aparece no lugar da lista, e o Knob continua aberto.
+- Enquanto a primeira lista não chega, a tela mostra `Loading devices…`. Se o serviço de áudio falha antes disso, o motivo aparece no lugar da lista, e o Knob continua aberto.
+- Se o serviço cai depois da primeira lista, a lista continua na tela com o aviso `Updates paused · reconnecting…`. O Knob tenta de novo sozinho, e a lista volta a se atualizar quando o serviço responde.
 - `j` e `k` movem a seleção de um dispositivo por vez. Cada aba guarda a sua seleção. Quando a lista não cabe na tela, ela rola e indica quantos dispositivos estão ocultos.
 - `Tab` alterna entre as abas.
 - `t` alterna entre o tema escuro e o claro. A versão inicial segue o fundo do terminal.
