@@ -13,7 +13,8 @@ Correções de bug também começam por um teste que reproduz o problema.
 - Use o pacote `testing` padrão, com os arquivos `*_test.go` ao lado do código testado.
 - Teste comportamento, não detalhes de implementação.
 - Cubra erros e casos de borda, não só o caminho feliz.
-- Use testes orientados a tabela quando vários cenários compartilham a mesma lógica.
+- Prefira testes orientados a tabela a testes individuais: reúna os cenários de um mesmo comportamento em uma tabela, cada um com nome próprio e executado com `t.Run`. Um cenário novo entra como linha na tabela existente.
+- Escreva um teste individual somente quando houver um único cenário ou quando a preparação ou as verificações forem tão diferentes que a tabela exigiria condicionais no corpo do teste.
 - Mantenha os testes determinísticos: sem hardware, serviço de áudio, rede ou esperas por tempo real.
 - Prefira fakes simples a frameworks de mock.
 - Nunca altere um teste só para fazer a implementação passar. Se o comportamento esperado mudou, a spec muda primeiro.
