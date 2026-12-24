@@ -19,8 +19,11 @@ type objectState map[int]pwObject
 func (s objectState) apply(objects []pwObject) (changed bool) {
 	for _, object := range objects {
 		if keeps(object) {
-			if prev, ok := s[object.ID]; ok && sameObject(prev, object) {
-				continue
+			if prev, ok := s[object.ID]; ok {
+				object = mergeMetadata(prev, object)
+				if sameObject(prev, object) {
+					continue
+				}
 			}
 			s[object.ID] = object
 			changed = true
@@ -30,6 +33,78 @@ func (s objectState) apply(objects []pwObject) (changed bool) {
 		}
 	}
 	return changed
+}
+
+// mergeMetadata returns next with the entries of prev that it does not
+// update. PipeWire sends a metadata update with only the entries that changed,
+// so replacing the object would drop the rest. Other objects are sent whole and
+// are returned unchanged. An update that cannot be read is returned unchanged
+// too, so the decoder reports it.
+func mergeMetadata(prev, next pwObject) pwObject {
+	if next.Type != metadataType {
+		return next
+	}
+	merged, ok := metadataEntries(prev.Metadata)
+	if !ok {
+		return next
+	}
+	updates, ok := metadataEntries(next.Metadata)
+	if !ok {
+		return next
+	}
+	for _, update := range updates {
+		merged = putEntry(merged, update)
+	}
+	raw, err := json.Marshal(merged)
+	if err != nil {
+		return next
+	}
+	next.Metadata = raw
+	return next
+}
+
+// metadataEntry reads the key of one entry of a metadata object. A missing or
+// null value means the key is removed.
+type metadataEntry struct {
+	Key   string          `json:"key"`
+	Value json.RawMessage `json:"value"`
+}
+
+// metadataEntries splits the entries of a metadata object into raw values, so
+// they are written back as PipeWire sent them.
+func metadataEntries(raw json.RawMessage) ([]json.RawMessage, bool) {
+	var entries []json.RawMessage
+	if len(raw) == 0 {
+		return nil, true
+	}
+	if json.Unmarshal(raw, &entries) != nil {
+		return nil, false
+	}
+	return entries, true
+}
+
+// putEntry replaces the entry with the same key, appends a new key, or removes
+// the key when the update has no value.
+func putEntry(entries []json.RawMessage, update json.RawMessage) []json.RawMessage {
+	var parsed metadataEntry
+	if json.Unmarshal(update, &parsed) != nil {
+		return entries
+	}
+	removed := len(parsed.Value) == 0 || bytes.Equal(bytes.TrimSpace(parsed.Value), []byte("null"))
+	for i, entry := range entries {
+		var current metadataEntry
+		if json.Unmarshal(entry, &current) == nil && current.Key == parsed.Key {
+			if removed {
+				return slices.Delete(entries, i, i+1)
+			}
+			entries[i] = update
+			return entries
+		}
+	}
+	if removed {
+		return entries
+	}
+	return append(entries, update)
 }
 
 // endpoints interprets the stored objects in ID order, so the result does not

@@ -13,9 +13,9 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 - [x] Confirmar que a 02 está concluída e que `list`, `status` e `New` são como no plano dela. Se não forem, atualizar o plano da 03 antes de seguir.
 - [x] Capturar uma sequência real com `pw-dump --monitor --no-colors`, gravada fora do repositório. Pedir ao usuário que, durante a captura, mude volume, mudo e padrão, troque a porta e conecte e remova um aparelho. O agente não altera o áudio. (Captura de 331 lotes feita com o usuário; a remoção de aparelho não foi feita.)
 - [x] Confirmar na captura que cada mudança traz o objeto inteiro, inclusive `params` e todas as entradas de `metadata`. Se não trouxer, parar e atualizar o plano. Resultado: nós e dispositivos vieram inteiros; a metadata `default` veio parcial (uma entrada por lote). O plano foi atualizado: `apply` mescla a metadata por chave.
-- [ ] Criar `testdata/pw-monitor.json` com a sequência reduzida: a lista inicial e um lote por mudança, com endereços e nomes pessoais trocados.
+- [x] Criar `testdata/pw-monitor.json` com a sequência reduzida: a lista inicial e um lote por mudança, com endereços e nomes pessoais trocados.
 - [x] Separar `decodeDump` em `decodeBatch` e `decodeObjects`, movendo `decodeDump` para o arquivo de testes. Rodar `go test ./internal/audio` e confirmar que os testes atuais passam sem mudar os cenários.
-- [x] Escrever `TestObjectStateSequence`: aplica os lotes da captura em ordem e, após cada um, compara os dispositivos esperados (volume, mudo, padrão, porta, conectado e removido).
+- [x] Escrever `TestObjectStateSequence`: aplica os lotes da captura em ordem e, após cada um, compara os dispositivos esperados (volume, mudo, padrão, porta, conectado e removido). Os checkpoints cobrem volume e padrão; conexão e remoção não foram capturadas.
 - [x] Escrever `TestObjectStateApply`, verificando também o retorno `changed`:
 
 | Cenário | Resultado | `changed` |

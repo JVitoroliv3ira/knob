@@ -129,9 +129,10 @@ type wantDevice struct {
 	def, muted bool
 }
 
-// TestObjectStateSequence applies the captured batches in order and compares
-// the devices after each one. The expected values match wpctl status for the
-// first batch.
+// TestObjectStateSequence applies the captured sequence in order. Every batch
+// must leave a readable state, and the checkpoints compare the devices with the
+// values of the capture: the initial state, a volume change, the default output
+// moving to another device and moving back.
 func TestObjectStateSequence(t *testing.T) {
 	data, err := os.ReadFile("testdata/pw-monitor.json")
 	if err != nil {
@@ -141,15 +142,35 @@ func TestObjectStateSequence(t *testing.T) {
 	if err := json.Unmarshal(data, &batches); err != nil {
 		t.Fatalf("decode testdata: %v", err)
 	}
-	wants := [][]wantDevice{{
-		{id: "output:alsa_output.pci-0000_00_1f.3.analog-stereo", name: "Áudio interno", volume: 100},
-		{id: "output:alsa_output.pci-0000_01_00.1.hdmi-stereo", name: "HDA NVidia", volume: 40},
-		{id: "output:bluez_output.00_11_22_33_44_55.1", name: "soundcore Space Q45", volume: 87, def: true},
-		{id: "input:alsa_input.pci-0000_00_1f.3.analog-stereo", name: "Áudio interno", volume: 100},
-		{id: "input:alsa_input.usb-HP__Inc_HyperX_SoloCast-00.analog-stereo", name: "HyperX SoloCast", volume: 59, def: true},
-	}}
-	if len(batches) != len(wants) {
-		t.Fatalf("testdata has %d batches, want %d", len(batches), len(wants))
+	checkpoints := map[int][]wantDevice{
+		0: {
+			{id: "output:alsa_output.pci-0000_00_1f.3.analog-stereo", name: "Áudio interno", volume: 100},
+			{id: "output:alsa_output.pci-0000_01_00.1.hdmi-stereo", name: "HDA NVidia", volume: 40},
+			{id: "output:bluez_output.00_11_22_33_44_55.1", name: "soundcore Space Q45", volume: 100, def: true},
+			{id: "input:alsa_input.pci-0000_00_1f.3.analog-stereo", name: "Áudio interno", volume: 100},
+			{id: "input:alsa_input.usb-HP__Inc_HyperX_SoloCast-00.analog-stereo", name: "HyperX SoloCast", volume: 80, def: true},
+		},
+		127: {
+			{id: "output:alsa_output.pci-0000_00_1f.3.analog-stereo", name: "Áudio interno", volume: 76},
+			{id: "output:alsa_output.pci-0000_01_00.1.hdmi-stereo", name: "HDA NVidia", volume: 40},
+			{id: "output:bluez_output.00_11_22_33_44_55.1", name: "soundcore Space Q45", volume: 100, def: true},
+			{id: "input:alsa_input.pci-0000_00_1f.3.analog-stereo", name: "Áudio interno", volume: 100},
+			{id: "input:alsa_input.usb-HP__Inc_HyperX_SoloCast-00.analog-stereo", name: "HyperX SoloCast", volume: 80, def: true},
+		},
+		128: {
+			{id: "output:alsa_output.pci-0000_00_1f.3.analog-stereo", name: "Áudio interno", volume: 76, def: true},
+			{id: "output:alsa_output.pci-0000_01_00.1.hdmi-stereo", name: "HDA NVidia", volume: 40},
+			{id: "output:bluez_output.00_11_22_33_44_55.1", name: "soundcore Space Q45", volume: 100},
+			{id: "input:alsa_input.pci-0000_00_1f.3.analog-stereo", name: "Áudio interno", volume: 100},
+			{id: "input:alsa_input.usb-HP__Inc_HyperX_SoloCast-00.analog-stereo", name: "HyperX SoloCast", volume: 80, def: true},
+		},
+		134: {
+			{id: "output:alsa_output.pci-0000_00_1f.3.analog-stereo", name: "Áudio interno", volume: 76},
+			{id: "output:alsa_output.pci-0000_01_00.1.hdmi-stereo", name: "HDA NVidia", volume: 40},
+			{id: "output:bluez_output.00_11_22_33_44_55.1", name: "soundcore Space Q45", volume: 100, def: true},
+			{id: "input:alsa_input.pci-0000_00_1f.3.analog-stereo", name: "Áudio interno", volume: 100},
+			{id: "input:alsa_input.usb-HP__Inc_HyperX_SoloCast-00.analog-stereo", name: "HyperX SoloCast", volume: 80, def: true},
+		},
 	}
 
 	state := objectState{}
@@ -159,7 +180,9 @@ func TestObjectStateSequence(t *testing.T) {
 		if err != nil {
 			t.Fatalf("batch %d: endpoints() error = %v", i, err)
 		}
-		checkWantDevices(t, finishDevices(endpoints, language.Tag{}), wants[i])
+		if want, ok := checkpoints[i]; ok {
+			checkWantDevices(t, finishDevices(endpoints, language.Tag{}), want)
+		}
 	}
 }
 
@@ -183,5 +206,53 @@ func checkWantDevices(t *testing.T, devices []Device, want []wantDevice) {
 		if d.Muted == nil || *d.Muted != w.muted {
 			t.Errorf("%s muted = %v, want %t", d.ID, d.Muted, w.muted)
 		}
+	}
+}
+
+// TestObjectStateMetadataMerge checks that a metadata update carrying only the
+// default output keeps the default input, as PipeWire sends it in the capture.
+func TestObjectStateMetadataMerge(t *testing.T) {
+	state := objectState{}
+	state.apply(batchOf(t,
+		nodeJSON(1, "Audio/Sink", "a", "a", "", okValues),
+		nodeJSON(2, "Audio/Source", "b", "b", "", okValues),
+		nodeJSON(3, "Audio/Sink", "c", "c", "", okValues),
+		metadataJSON(defaultJSON(defaultSinkKey, "a"), defaultJSON(defaultSourceKey, "b")),
+	))
+	state.apply(batchOf(t, metadataJSON(defaultJSON(defaultSinkKey, "c"))))
+
+	endpoints, err := state.endpoints()
+	if err != nil {
+		t.Fatalf("endpoints() error = %v", err)
+	}
+	wantDefault := map[string]bool{"output:a": false, "output:c": true, "input:b": true}
+	devices := finishDevices(endpoints, language.Tag{})
+	if len(devices) != len(wantDefault) {
+		t.Fatalf("got %d devices, want %d", len(devices), len(wantDefault))
+	}
+	for _, d := range devices {
+		if d.Default == nil || *d.Default != wantDefault[d.ID] {
+			t.Errorf("%s default = %v, want %t", d.ID, d.Default, wantDefault[d.ID])
+		}
+	}
+}
+
+// TestObjectStateMetadataRemoval checks that an entry with no value removes its
+// key, and that the other keys stay.
+func TestObjectStateMetadataRemoval(t *testing.T) {
+	state := objectState{}
+	state.apply(batchOf(t,
+		nodeJSON(2, "Audio/Source", "b", "b", "", okValues),
+		metadataJSON(defaultJSON(defaultSinkKey, "a"), defaultJSON(defaultSourceKey, "b")),
+	))
+	state.apply(batchOf(t, metadataJSON(`{"subject":0,"key":"default.audio.source","type":"Spa:String:JSON","value":null}`)))
+
+	endpoints, err := state.endpoints()
+	if err != nil {
+		t.Fatalf("endpoints() error = %v", err)
+	}
+	devices := finishDevices(endpoints, language.Tag{})
+	if len(devices) != 1 || devices[0].Default == nil || *devices[0].Default {
+		t.Fatalf("devices = %+v, want the source without default", devices)
 	}
 }

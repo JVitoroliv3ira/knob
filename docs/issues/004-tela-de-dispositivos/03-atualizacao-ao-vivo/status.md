@@ -13,12 +13,13 @@
 
 ## Desvios
 
-- Task 1: a captura de mudanças (passos 2 e 3) não foi feita. O `testdata/pw-monitor.json` tem só a abertura, reduzida e sem o MAC do Bluetooth. `TestObjectStateSequence` cobre esse lote. A regra de que cada mudança traz o objeto inteiro ainda não foi confirmada.
+- Task 1: a captura real (331 lotes, com volume, mudo, padrão e porta) mostrou que a metadata `default` chega só com as entradas alteradas. Trocar o objeto inteiro faria o padrão de entrada sumir ao mudar o padrão de saída. O plano foi atualizado antes do código, e `apply` mescla a metadata por chave. Testes: `TestObjectStateMetadataMerge`, `TestObjectStateMetadataRemoval` e a sequência de checkpoints. A remoção de chave (`value` nulo) é uma regra preventiva: a captura não a mostrou.
+- Task 1: a conexão e a remoção de aparelho não foram capturadas, porque o usuário não conseguiu fazer esse passo. O `testdata/pw-monitor.json` tem 150 lotes da captura, reduzidos aos objetos que o Knob lê e sem MAC.
 - `streamPipeWire` ficou na task 3, e não na 2: sem uso, ela reprovaria o lint no commit da 2.
 - Task 4: `updated` e o aviso foram escritos antes de `TestListUpdated` e `TestInterruption`, então o checkbox de ver os cenários falharem ficou desmarcado. Compensação: mutações em `updated` (seleção por posição) e no aviso foram pegas pelos testes. A tabela ganhou duas linhas que separam seleção por ID de seleção por posição, que a tabela do plano não distinguia.
 - `TestWatchEmptyListIsNotFailure` cobre o caso de `[]`, que era do `listDevices` removido.
 
 ## Pendências
 
-- Captura real (task 1, passos 2 e 3): com `pw-dump --monitor` rodando, o usuário muda volume, mudo e padrão, troca a porta e conecta e remove um aparelho. Depois disso, o `testdata` ganha os lotes reais.
+- Conexão e remoção de aparelho com `pw-dump --monitor` aberto: não capturadas. A regra de remoção de nó já é coberta por testes com lotes sintéticos.
 - Risco conhecido: com `SIGKILL`, o `pw-dump` pode sobrar até a próxima mudança do sistema. O RF-014 não cobre esse caso.
