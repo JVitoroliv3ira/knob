@@ -1,6 +1,6 @@
 # Status: atualização ao vivo
 
-**Resultado:** o código das tasks 1 a 5 está pronto, e `make check` passa com código 0. Faltam duas verificações em terminal real que dependem do usuário (CA-007 e CA-008) e a captura de mudanças da task 1. A subentrega não está concluída até elas.
+**Resultado:** o código das tasks 1 a 5 está pronto, e `make check` passa com código 0. Falta a verificação de CA-008 (exige autorização para reiniciar o serviço de áudio) e a captura de mudanças da task 1. CA-007 foi confirmado pelo usuário em terminal real. A subentrega não está concluída até as pendências restantes.
 
 ## Critérios
 
@@ -8,7 +8,8 @@
 - CA-006: teste com processo falso (`TestStreamCommandStops`). No terminal, `q` e `Ctrl+C` não deixaram `pw-dump` rodando.
 - CA-009: com o Knob parado por 60 s, o `pw-dump --monitor` foi o mesmo processo, e não havia outro.
 - CA-010: `make check` passa, e `go doc` de `internal/audio` não cita PipeWire, `pw-dump` nem JSON.
-- CA-007 e CA-008: pendentes (ver abaixo).
+- CA-007: o usuário testou em `./knob` e confirmou que a tela acompanha as mudanças.
+- CA-008: pendente (ver abaixo).
 
 ## Desvios
 
@@ -20,6 +21,5 @@
 ## Pendências
 
 - Captura real (task 1, passos 2 e 3): com `pw-dump --monitor` rodando, o usuário muda volume, mudo e padrão, troca a porta e conecta e remove um aparelho. Depois disso, o `testdata` ganha os lotes reais.
-- CA-007: o usuário confere, em `./knob`, que a tela acompanha as mudanças em até 1 segundo.
 - CA-008: precisa de autorização para reiniciar o serviço de áudio. Até lá, o comportamento de `pw-dump` após reinício fica não verificado.
 - Risco conhecido: com `SIGKILL`, o `pw-dump` pode sobrar até a próxima mudança do sistema. O RF-014 não cobre esse caso.
