@@ -21,5 +21,4 @@
 ## Pendências
 
 - Captura real (task 1, passos 2 e 3): com `pw-dump --monitor` rodando, o usuário muda volume, mudo e padrão, troca a porta e conecta e remove um aparelho. Depois disso, o `testdata` ganha os lotes reais.
-- CA-008: restaurar o volume do fone para 100%, que exige autorização para alterar o áudio.
 - Risco conhecido: com `SIGKILL`, o `pw-dump` pode sobrar até a próxima mudança do sistema. O RF-014 não cobre esse caso.
