@@ -50,16 +50,16 @@ Cada task termina em um commit que inclui seus checkboxes marcados.
 
 **Produz:** os comandos do RF-004
 
-- [ ] Criar `.golangci-lint-version` com `v2.16.0` e `.golangci.yml` (`version: "2"`) com as regras do plano.
-- [ ] Criar o Makefile com `help` como alvo padrão. O lint roda `go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@<versão>`, com a versão lida do arquivo: `run ./...` em `lint` e `fmt ./...` em `fmt`.
-- [ ] Validar a configuração com `golangci-lint config verify`.
-- [ ] Rodar `make help` e `make check` e confirmar que passam.
-- [ ] Em cópias temporárias fora do repositório, confirmar que `make lint` falha isoladamente para (CA-004):
+- [x] Criar `.golangci-lint-version` com `v2.16.0` e `.golangci.yml` (`version: "2"`) com as regras do plano.
+- [x] Criar o Makefile com `help` como alvo padrão. O lint roda `go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@<versão>`, com a versão lida do arquivo: `run ./...` em `lint` e `fmt ./...` em `fmt`.
+- [x] Validar a configuração com `golangci-lint config verify`.
+- [x] Rodar `make help` e `make check` e confirmar que passam.
+- [x] Em cópias temporárias fora do repositório, confirmar que `make lint` falha isoladamente para (CA-004):
   - indentação com espaços: `gofmt`;
   - retorno de `os.Remove` ignorado: `errcheck`;
   - função de mais de 60 linhas: `funlen`.
-- [ ] Confirmar que `make fmt` corrige o primeiro caso.
-- [ ] Commit: `chore: Adiciona Makefile e configuração de lint`
+- [x] Confirmar que `make fmt` corrige o primeiro caso.
+- [x] Commit: `chore: Adiciona Makefile e configuração de lint`
 
 ## Task 4: workflow do GitHub
 

@@ -15,7 +15,9 @@ import (
 func run(stderr io.Writer, opts ...tea.ProgramOption) int {
 	program := tea.NewProgram(tui.New(), opts...)
 	if _, err := program.Run(); err != nil {
-		fmt.Fprintf(stderr, "knob: %v\n", err)
+		// A failed write to stderr has nowhere left to be reported; the exit
+		// code 1 still signals the failure.
+		_, _ = fmt.Fprintf(stderr, "knob: %v\n", err)
 		return 1
 	}
 	return 0
