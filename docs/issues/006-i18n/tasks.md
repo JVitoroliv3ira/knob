@@ -178,16 +178,16 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 
 **Produz:** `settings`, `startupSettings`
 
-- [ ] Escrever `TestStartupSettings` como tabela, com `t.TempDir()` e um `getenv` falso: arquivo com `pt-BR` vence `LANG=en_US`; arquivo ausente usa o ambiente, sem erro e sem criar nada; arquivo inválido usa o ambiente e devolve o erro; `configDir` com erro usa o ambiente, devolve o erro, e `save` falha com a mesma causa.
-- [ ] Escrever `TestSettingsSurviveRestart` (CA-005): depois de `save` com `pt-BR`, um novo `startupSettings` na mesma pasta, com `LANG=en_US.UTF-8`, devolve `pt-BR`.
-- [ ] Escrever `TestRunLanguage` (CA-005), com um `save` falso em `settings` e nada em disco: `i` a partir de `pt-BR` chama `save` com `en`, o que prova que o idioma inicial chegou à TUI; `i` a partir do zero value chama com `pt-BR`; `iiiq` de uma vez termina com a última chamada em `pt-BR` (CA-008); só `q` não chama `save`.
-- [ ] Escrever `TestSavePending`: uma escolha pendente é gravada com o seu número; sem escolha pendente, `save` não é chamado; uma falha aparece em stderr com o prefixo `knob:`. O teste chama a função direto, com um modelo que recebeu `i` e nenhuma resposta, para não depender do momento em que o comando roda.
-- [ ] Ajustar as chamadas de `run` nos testes existentes para passar `settings{}`. Nenhum valor esperado muda.
-- [ ] Rodar `go test ./cmd/knob` e confirmar a falha.
-- [ ] Implementar. `startupSettings` monta `save` sobre `config.Store`. `main` chama `startupSettings(os.UserConfigDir, os.Getenv)` uma vez e passa o resultado a `run`. `watchDevices` não muda. `run` cria a TUI com `WithLanguage` e `WithSettingsErr`, e a gravação passa por `changes`, para que o programa espere por ela ao sair. Depois de `running.close()`, `savePending(stderr, final, prefs.save)` grava a escolha que `tui.UnsavedLanguage` ainda devolver.
-- [ ] Rodar `go test -race ./cmd/knob` e confirmar que passa.
-- [ ] Rodar `make check`.
-- [ ] Commit: `feat: Liga o idioma salvo à inicialização`
+- [x] Escrever `TestStartupSettings` como tabela, com `t.TempDir()` e um `getenv` falso: arquivo com `pt-BR` vence `LANG=en_US`; arquivo ausente usa o ambiente, sem erro e sem criar nada; arquivo inválido usa o ambiente e devolve o erro; `configDir` com erro usa o ambiente, devolve o erro, e `save` falha com a mesma causa.
+- [x] Escrever `TestSettingsSurviveRestart` (CA-005): depois de `save` com `pt-BR`, um novo `startupSettings` na mesma pasta, com `LANG=en_US.UTF-8`, devolve `pt-BR`.
+- [x] Escrever `TestRunLanguage` (CA-005), com um `save` falso em `settings` e nada em disco: `i` a partir de `pt-BR` chama `save` com `en`, o que prova que o idioma inicial chegou à TUI; `i` a partir do zero value chama com `pt-BR`; `iiiq` de uma vez termina com a última chamada em `pt-BR` (CA-008); só `q` não chama `save`.
+- [x] Escrever `TestSavePending`: uma escolha pendente é gravada com o seu número; sem escolha pendente, `save` não é chamado; uma falha aparece em stderr com o prefixo `knob:`. O teste chama a função direto, com um modelo que recebeu `i` e nenhuma resposta, para não depender do momento em que o comando roda.
+- [x] Ajustar as chamadas de `run` nos testes existentes para passar `settings{}`. Nenhum valor esperado muda.
+- [x] Rodar `go test ./cmd/knob` e confirmar a falha.
+- [x] Implementar. `startupSettings` monta `save` sobre `config.Store`. `main` chama `startupSettings(os.UserConfigDir, os.Getenv)` uma vez e passa o resultado a `run`. `watchDevices` não muda. `run` cria a TUI com `WithLanguage` e `WithSettingsErr`, e a gravação passa por `changes`, para que o programa espere por ela ao sair. Depois de `running.close()`, `savePending(stderr, final, prefs.save)` grava a escolha que `tui.UnsavedLanguage` ainda devolver.
+- [x] Rodar `go test -race ./cmd/knob` e confirmar que passa.
+- [x] Rodar `make check`.
+- [x] Commit: `feat: Liga o idioma salvo à inicialização`
 
 ## Task 7: documentação e conferência
 

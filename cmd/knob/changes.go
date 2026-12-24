@@ -8,7 +8,7 @@ import (
 // errClosing refuses a change asked after the program started to end.
 var errClosing = errors.New("program is closing")
 
-// changes runs the audio changes of the program and keeps track of the ones in
+// changes runs the changes of the program and keeps track of the ones in
 // progress, so the program can wait for them before it ends.
 type changes struct {
 	mu      sync.Mutex

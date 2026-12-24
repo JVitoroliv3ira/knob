@@ -57,7 +57,7 @@ func TestRunQuits(t *testing.T) {
 			defer cancel()
 
 			var stderr bytes.Buffer
-			code := run(&stderr, audioSystem{watch: noUpdates},
+			code := run(&stderr, audioSystem{watch: noUpdates}, settings{},
 				tea.WithContext(ctx),
 				tea.WithInput(strings.NewReader(tt.input)),
 				tea.WithOutput(io.Discard),
@@ -85,7 +85,7 @@ func TestRunReportsFailure(t *testing.T) {
 	defer cancel()
 
 	var stderr bytes.Buffer
-	code := run(&stderr, audioSystem{watch: noUpdates},
+	code := run(&stderr, audioSystem{watch: noUpdates}, settings{},
 		tea.WithContext(ctx),
 		tea.WithInput(failingReader{}),
 		tea.WithOutput(io.Discard),
@@ -120,7 +120,7 @@ func TestRunWaitsForWatch(t *testing.T) {
 
 			var stopped atomic.Bool
 			var stderr bytes.Buffer
-			run(&stderr, audioSystem{watch: watchUntilCanceled(&stopped)},
+			run(&stderr, audioSystem{watch: watchUntilCanceled(&stopped)}, settings{},
 				tea.WithContext(ctx),
 				tea.WithInput(tt.input),
 				tea.WithOutput(io.Discard),
@@ -181,7 +181,7 @@ func TestRunWaitsForChange(t *testing.T) {
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
-		code = run(io.Discard, audioSystem{watch: watch, changeVolume: changeVolume},
+		code = run(io.Discard, audioSystem{watch: watch, changeVolume: changeVolume}, settings{},
 			tea.WithContext(ctx),
 			tea.WithInput(input),
 			tea.WithOutput(io.Discard),
