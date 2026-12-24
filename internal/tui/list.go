@@ -1,10 +1,10 @@
 package tui
 
 import (
-	"fmt"
 	"strings"
 
 	"github.com/JVitoroliv3ira/knob/internal/audio"
+	"github.com/JVitoroliv3ira/knob/internal/i18n"
 )
 
 // list holds the devices of one tab and the index of the selected one. An
@@ -80,13 +80,16 @@ func visibleWindow(total, selected, rows int) window {
 
 // hiddenLabel tells how many devices are hidden above and below the window.
 // It is empty when every device is shown.
-func hiddenLabel(total int, w window) string {
+func hiddenLabel(total int, w window, lang i18n.Language) string {
+	count := func(id string, n int) string {
+		return i18n.Message(lang, id, map[string]any{"Count": n})
+	}
 	var parts []string
 	if w.first > 0 {
-		parts = append(parts, fmt.Sprintf("↑ %d more", w.first))
+		parts = append(parts, count("hidden.above", w.first))
 	}
 	if below := total - w.first - w.count; below > 0 {
-		parts = append(parts, fmt.Sprintf("↓ %d more", below))
+		parts = append(parts, count("hidden.below", below))
 	}
 	return strings.Join(parts, " · ")
 }

@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/JVitoroliv3ira/knob/internal/audio"
+	"github.com/JVitoroliv3ira/knob/internal/i18n"
 )
 
 func boolPtr(b bool) *bool { return &b }
@@ -87,7 +88,7 @@ func TestVisibleWindow(t *testing.T) {
 			if w.first != tt.first || w.count != tt.count {
 				t.Errorf("window = %+v, want first %d count %d", w, tt.first, tt.count)
 			}
-			if got := hiddenLabel(tt.total, w); got != tt.label {
+			if got := hiddenLabel(tt.total, w, i18n.English); got != tt.label {
 				t.Errorf("hiddenLabel = %q, want %q", got, tt.label)
 			}
 		})

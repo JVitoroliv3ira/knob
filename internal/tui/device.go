@@ -9,6 +9,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 
 	"github.com/JVitoroliv3ira/knob/internal/audio"
+	"github.com/JVitoroliv3ira/knob/internal/i18n"
 )
 
 const (
@@ -26,7 +27,6 @@ const (
 	barGap   = "  "
 	barFull  = "█"
 	barEmpty = "░"
-	unknown  = "unknown"
 )
 
 // cleanText keeps a system string from breaking the screen: escape sequences
@@ -60,10 +60,10 @@ func isBidiControl(r rune) bool {
 
 // deviceState joins the default and mute flags. An unknown flag says so
 // instead of hiding.
-func deviceState(d audio.Device) string {
+func deviceState(d audio.Device, lang i18n.Language) string {
 	parts := []string{
-		flagText(d.Default, "default", "default unknown"),
-		flagText(d.Muted, "muted", "mute unknown"),
+		flagText(d.Default, i18n.Message(lang, "state.default", nil), i18n.Message(lang, "state.default_unknown", nil)),
+		flagText(d.Muted, i18n.Message(lang, "state.muted", nil), i18n.Message(lang, "state.mute_unknown", nil)),
 	}
 	var shown []string
 	for _, p := range parts {
@@ -130,26 +130,27 @@ func filledBar(volume int, muted bool, n int, st styles) string {
 // renderDevice returns the two lines of a device: the name with its state on
 // the right, then the volume bar with its percentage. The name is cut with …
 // when it does not fit beside the state.
-func renderDevice(d audio.Device, selected bool, width int, st styles) []string {
+func renderDevice(d audio.Device, selected bool, width int, lang i18n.Language, st styles) []string {
 	mark, nameStyle := plainMark, st.text
 	if selected {
 		mark, nameStyle = selectedMark, st.accent
 	}
 
-	state := deviceState(d)
+	state := deviceState(d, lang)
 	stateWidth := lipgloss.Width(state)
 	name := ansi.Truncate(cleanText(d.Name), max(0, width-lipgloss.Width(mark)-nameGap-stateWidth), "…")
 	gap := width - lipgloss.Width(mark) - lipgloss.Width(name) - stateWidth
 
 	first := mark + nameStyle.Render(name) + strings.Repeat(" ", gap) + st.secondary.Render(state)
-	return []string{first, renderVolume(d, width, st)}
+	return []string{first, renderVolume(d, width, lang, st)}
 }
 
 // renderVolume is the second line: the bar and the percentage, or the word
 // unknown where a volume could not be read.
-func renderVolume(d audio.Device, width int, st styles) string {
+func renderVolume(d audio.Device, width int, lang i18n.Language, st styles) string {
 	if d.Volume == nil {
-		return indent + st.secondary.Render(unknown) + strings.Repeat(" ", width-len(indent)-len(unknown))
+		unknown := i18n.Message(lang, "volume.unknown", nil)
+		return indent + st.secondary.Render(unknown) + strings.Repeat(" ", width-len(indent)-lipgloss.Width(unknown))
 	}
 	volume := *d.Volume
 	muted := d.Muted != nil && *d.Muted

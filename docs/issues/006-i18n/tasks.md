@@ -135,20 +135,18 @@ Cada task termina em um commit que inclui seus checkboxes marcados, depois de `m
 
 ## Task 4: textos na tela
 
-**Arquivos:** `internal/tui/model.go`, `view.go`, `device.go`, `actions.go`, `list.go`, `view_test.go`, `device_test.go`, `list_test.go`
+**Arquivos:** `internal/tui/model.go`, `view.go`, `device.go`, `actions.go`, `list.go`, `language_test.go`, `device_test.go`, `list_test.go`
 
 **Consome:** `Message`, `Language`
 
 **Produz:** `Option`, `WithLanguage`
 
-- [ ] Escrever `TestWithLanguage` com a tela em `pt-BR` de 80×24 e uma lista com duas saídas: aparecem `Saídas 2`, `Carregando dispositivos…` antes da lista, `padrão` e `mudo` nos estados, `Atualizações pausadas · reconectando…` com pausa, `Não foi possível ler os dispositivos de áudio` na falha, e `Terminal muito pequeno` no aviso de 59×15. Os textos vêm das chaves da task 2.
-- [ ] Escrever `TestScreensInEachLanguage` como tabela de telas × idiomas (CA-001): carregamento, lista com itens ocultos, estados e volume desconhecidos, linha de ações nas duas abas, aba vazia, falha com cada orientação, atualizações pausadas, cada falha de alteração e tamanho mínimo. Cada caso confere os textos esperados e que os do outro idioma não aparecem, exceto `h/l volume`, igual nos dois. Um caso que mostra uma chave, como `tab.outputs`, falha.
-- [ ] Escrever `TestTextsFitSmallestScreen` (CA-009): nos dois idiomas, com cores e mais de um dispositivo, o rodapé e as abas aparecem inteiros em 60×15, e o aviso de tamanho, em 59×15.
-- [ ] Escrever `TestWithLanguageFallsBackToEnglish`: sem `WithLanguage`, a tela segue em inglês e nenhum texto de `pt-BR` aparece.
-- [ ] Rodar `go test ./internal/tui` e confirmar a falha por `WithLanguage` não existir.
-- [ ] Implementar `Option` e `New(updates, actions, opts ...Option)`. Trocar cada texto fixo de `view.go`, `device.go`, `actions.go` e `list.go` por `i18n.Message(m.lang, id, data)`. As funções que geram texto recebem o idioma por parâmetro, sem variável global. `renderVolume` passa a medir `unknown` com `lipgloss.Width`, e não com `len`.
-- [ ] Rodar `go test -race ./internal/tui` e confirmar que todos os testes existentes continuam passando sem mudança nos valores esperados. Só mudam as chamadas de funções que ganharam o idioma, como `deviceState`, `renderDevice` e `hiddenLabel`.
-- [ ] Commit: `feat: Mostra os textos da tela no idioma escolhido`
+- [x] Escrever `TestScreensInEachLanguage` como tabela de telas × idiomas (CA-001), com `en`, `pt-BR` e sem `WithLanguage`, que deve dar inglês: carregamento, lista com itens ocultos, estados e volume desconhecidos, linha de ações nas duas abas, aba vazia, falha com cada orientação, atualizações pausadas, cada falha de alteração e tamanho mínimo. Cada caso confere os textos esperados e que os do outro idioma não aparecem, exceto `h/l volume`, igual nos dois. Um caso que mostra uma chave, como `tab.outputs`, falha.
+- [x] Escrever `TestTextsFitSmallestScreen` (CA-009): nos dois idiomas, com cores e mais de um dispositivo, o rodapé e as abas aparecem inteiros em 60×15, e o aviso de tamanho, em 59×15.
+- [x] Rodar `go test ./internal/tui` e confirmar a falha por `WithLanguage` não existir.
+- [x] Implementar `Option` e `New(updates, actions, opts ...Option)`. Trocar cada texto fixo de `view.go`, `device.go`, `actions.go` e `list.go` por `i18n.Message(m.lang, id, data)`. As funções que geram texto recebem o idioma por parâmetro, sem variável global. `renderVolume` passa a medir `unknown` com `lipgloss.Width`, e não com `len`.
+- [x] Rodar `go test -race ./internal/tui` e confirmar que todos os testes existentes continuam passando sem mudança nos valores esperados. Só mudam as chamadas de funções que ganharam o idioma, como `deviceState`, `renderDevice` e `hiddenLabel`.
+- [x] Commit: `feat: Mostra os textos da tela no idioma escolhido`
 
 ## Task 5: tecla `i`
 

@@ -10,6 +10,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 
 	"github.com/JVitoroliv3ira/knob/internal/audio"
+	"github.com/JVitoroliv3ira/knob/internal/i18n"
 )
 
 // maxCauseLines bounds the cause of a failure, so a long message cannot push
@@ -54,7 +55,7 @@ func (m model) nameLine(st styles) string {
 	line := st.accent.Render("Knob")
 	switch {
 	case m.paused:
-		line += "  " + st.failure.Render("Updates paused · reconnecting…")
+		line += "  " + st.failure.Render(m.text("paused"))
 	case m.actionErr.err != nil:
 		line += "  " + m.changeNotice(st)
 	}
@@ -64,16 +65,19 @@ func (m model) nameLine(st styles) string {
 // changeNotice names the change that failed and its cause. It is cut with an
 // ellipsis to fit the row beside the name.
 func (m model) changeNotice(st styles) string {
-	text := m.actionErr.title() + ": " + cleanText(m.actionErr.err.Error())
+	text := m.text(m.actionErr.titleID()) + ": " + cleanText(m.actionErr.err.Error())
 	room := m.size.width - margin - lipgloss.Width("Knob  ")
 	return st.failure.Render(ansi.Truncate(text, max(room, 0), "…"))
 }
 
 func (m model) noticeLines(st styles) []string {
+	sized := func(id string, s size) string {
+		return i18n.Message(m.lang, id, map[string]any{"Width": s.width, "Height": s.height})
+	}
 	return []string{
-		st.accent.Render("Terminal too small"),
-		st.text.Render(fmt.Sprintf("Resize to at least %d×%d", minWidth, minHeight)),
-		st.text.Render(fmt.Sprintf("Current size: %d×%d", m.size.width, m.size.height)),
+		st.accent.Render(m.text("notice.title")),
+		st.text.Render(sized("notice.resize", size{width: minWidth, height: minHeight})),
+		st.text.Render(sized("notice.current", m.size)),
 		"",
 		st.secondary.Render(m.shortcuts()),
 	}
@@ -85,15 +89,15 @@ func (m model) noticeLines(st styles) []string {
 func (m model) shortcuts() string {
 	parts := []string{}
 	if m.canMove() {
-		parts = append(parts, "j/k move")
+		parts = append(parts, m.text("key.move"))
 	}
 	if m.size.fits() {
-		parts = append(parts, "tab switch")
+		parts = append(parts, m.text("key.tab"))
 	}
 	if m.theme.colors {
-		parts = append(parts, "t theme")
+		parts = append(parts, m.text("key.theme"))
 	}
-	parts = append(parts, "q quit")
+	parts = append(parts, m.text("key.quit"))
 	return strings.Join(parts, " · ")
 }
 
@@ -110,9 +114,9 @@ func (m model) tabs(st styles) string {
 }
 
 func (m model) tabLabel(d audio.Direction) string {
-	name := "Outputs"
+	name := m.text("tab.outputs")
 	if d == audio.Input {
-		name = "Inputs"
+		name = m.text("tab.inputs")
 	}
 	if m.status != ready {
 		return name
@@ -135,37 +139,38 @@ func (m model) body(st styles) string {
 	width := centralBlock(m.size.width).width
 	switch m.status {
 	case loading:
-		return st.secondary.Render("Loading devices…")
+		return st.secondary.Render(m.text("loading"))
 	case failed:
-		return strings.Join(failureLines(m.err, width, st), "\n")
+		return strings.Join(failureLines(m.err, width, m.lang, st), "\n")
 	}
 	l := m.listOf(m.active)
 	if len(l.devices) == 0 {
-		return st.secondary.Render(emptyText(m.active))
+		return st.secondary.Render(m.text(emptyTextID(m.active)))
 	}
-	return listText(l, m.size.contentRows(), width, st)
+	return listText(l, m.size.contentRows(), width, m.lang, st)
 }
 
-func emptyText(d audio.Direction) string {
+// emptyTextID is the ID of the text of a tab without devices.
+func emptyTextID(d audio.Direction) string {
 	if d == audio.Input {
-		return "No input devices"
+		return "empty.inputs"
 	}
-	return "No output devices"
+	return "empty.outputs"
 }
 
 // listText draws the devices that fit in rows lines, each followed by an
 // empty line except the last. When some are hidden, the last row says how many
 // are above and below.
-func listText(l list, rows, width int, st styles) string {
+func listText(l list, rows, width int, lang i18n.Language, st styles) string {
 	w := visibleWindow(len(l.devices), l.selected, rows)
 	var lines []string
 	for i := w.first; i < w.first+w.count; i++ {
 		if i > w.first {
 			lines = append(lines, "")
 		}
-		lines = append(lines, renderDevice(l.devices[i], i == l.selected, width, st)...)
+		lines = append(lines, renderDevice(l.devices[i], i == l.selected, width, lang, st)...)
 	}
-	if label := hiddenLabel(len(l.devices), w); label != "" {
+	if label := hiddenLabel(len(l.devices), w, lang); label != "" {
 		for len(lines) < rows-1 {
 			lines = append(lines, "")
 		}
@@ -176,10 +181,10 @@ func listText(l list, rows, width int, st styles) string {
 
 // failureLines is the title of a failed query, the guidance for its cause when
 // there is one, and the cause itself in at most maxCauseLines lines.
-func failureLines(err error, width int, st styles) []string {
-	lines := []string{st.failure.Render("Could not read audio devices")}
-	if hint := guidance(err); hint != "" {
-		lines = append(lines, st.text.Render(hint))
+func failureLines(err error, width int, lang i18n.Language, st styles) []string {
+	lines := []string{st.failure.Render(i18n.Message(lang, "failure.title", nil))}
+	if id := guidanceID(err); id != "" {
+		lines = append(lines, st.text.Render(i18n.Message(lang, id, nil)))
 	}
 	lines = append(lines, "")
 	for _, line := range causeLines(err, width) {
@@ -188,18 +193,18 @@ func failureLines(err error, width int, st styles) []string {
 	return lines
 }
 
-// guidance tells the user what to do about a known cause, and is empty for any
-// other error.
-func guidance(err error) string {
+// guidanceID is the ID of the text that tells the user what to do about a known
+// cause, and is empty for any other error.
+func guidanceID(err error) string {
 	switch {
 	case errors.Is(err, audio.ErrToolNotFound):
-		return "Install the missing audio tool."
+		return "failure.install_tool"
 	case errors.Is(err, audio.ErrServiceUnavailable):
-		return "Check that the audio service is running."
+		return "failure.service"
 	case errors.Is(err, audio.ErrTimeout):
-		return "The audio service did not respond in time."
+		return "failure.timeout"
 	case errors.Is(err, audio.ErrInvalidResponse):
-		return "The audio service sent an unexpected response."
+		return "failure.response"
 	}
 	return ""
 }

@@ -5,6 +5,7 @@ import (
 	"github.com/charmbracelet/colorprofile"
 
 	"github.com/JVitoroliv3ira/knob/internal/audio"
+	"github.com/JVitoroliv3ira/knob/internal/i18n"
 )
 
 // status is the state of the device query. Loading is the zero value, so a
@@ -35,6 +36,7 @@ type model struct {
 	size    size
 	active  audio.Direction
 	theme   theme
+	lang    i18n.Language
 	updates <-chan audio.Update
 
 	status status
@@ -59,9 +61,27 @@ type model struct {
 }
 
 // New returns the initial model of the interface. It opens on Outputs, shows
-// each update read from updates, and asks actions for the changes.
-func New(updates <-chan audio.Update, actions Actions) tea.Model {
-	return model{active: audio.Output, updates: updates, actions: actions}
+// each update read from updates, and asks actions for the changes. Without
+// options, its texts are in English.
+func New(updates <-chan audio.Update, actions Actions, opts ...Option) tea.Model {
+	m := model{active: audio.Output, updates: updates, actions: actions}
+	for _, opt := range opts {
+		opt(&m)
+	}
+	return m
+}
+
+// Option changes the initial model that New returns.
+type Option func(*model)
+
+// WithLanguage shows the texts in lang.
+func WithLanguage(lang i18n.Language) Option {
+	return func(m *model) { m.lang = lang }
+}
+
+// text returns the text id in the language of the interface.
+func (m model) text(id string) string {
+	return i18n.Message(m.lang, id, nil)
 }
 
 // Init asks the terminal for its background color and waits for the first

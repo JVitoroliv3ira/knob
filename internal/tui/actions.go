@@ -25,17 +25,17 @@ type actionFailure struct {
 	err    error
 }
 
-// title names the change that failed, the way the notice shows it.
-func (f actionFailure) title() string {
+// titleID is the ID of the text that names the change that failed.
+func (f actionFailure) titleID() string {
 	switch f.action {
 	case actionMute:
-		return "Could not mute"
+		return "error.mute"
 	case actionUnmute:
-		return "Could not unmute"
+		return "error.unmute"
 	case actionDefault:
-		return "Could not set default"
+		return "error.default"
 	}
-	return "Could not change volume"
+	return "error.volume"
 }
 
 // muteAction returns the action that sets the mute state to muted.
@@ -52,23 +52,24 @@ func muteAction(muted bool) action {
 func (m model) actionsText() string {
 	var parts []string
 	if _, ok := m.volumeTarget(); ok {
-		parts = append(parts, m.volumeLabel())
+		parts = append(parts, m.text(m.volumeLabelID()))
 	}
 	if _, ok := m.muteTarget(); ok {
-		parts = append(parts, "m mute")
+		parts = append(parts, m.text("action.mute"))
 	}
 	if _, ok := m.defaultTarget(); ok {
-		parts = append(parts, "d default")
+		parts = append(parts, m.text("action.default"))
 	}
 	return strings.Join(parts, " · ")
 }
 
-// volumeLabel names the key that changes the volume of the active tab.
-func (m model) volumeLabel() string {
+// volumeLabelID is the ID of the text that names the keys that change the
+// volume of the active tab.
+func (m model) volumeLabelID() string {
 	if m.active == audio.Input {
-		return "h/l gain"
+		return "action.gain"
 	}
-	return "h/l volume"
+	return "action.volume"
 }
 
 // withEntry returns a copy of entries with key set to value. The copy leaves

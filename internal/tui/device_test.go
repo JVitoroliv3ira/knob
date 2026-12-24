@@ -9,6 +9,7 @@ import (
 	"charm.land/lipgloss/v2"
 
 	"github.com/JVitoroliv3ira/knob/internal/audio"
+	"github.com/JVitoroliv3ira/knob/internal/i18n"
 )
 
 func intPtr(n int) *int { return &n }
@@ -50,7 +51,7 @@ func TestDeviceState(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			d := audio.Device{Default: tt.defaultDev, Muted: tt.mut}
-			if got := deviceState(d); got != tt.want {
+			if got := deviceState(d, i18n.English); got != tt.want {
 				t.Errorf("deviceState() = %q, want %q", got, tt.want)
 			}
 		})
@@ -77,7 +78,7 @@ func TestFilledCells(t *testing.T) {
 
 // renderDeviceNoColor renders d with the plain styles of a terminal without color.
 func renderDeviceNoColor(d audio.Device, selected bool, width int) []string {
-	return renderDevice(d, selected, width, newStyles(theme{}))
+	return renderDevice(d, selected, width, i18n.English, newStyles(theme{}))
 }
 
 // deviceAt is a device with a volume of 40%, the default, and not muted.
@@ -232,11 +233,11 @@ func TestRenderDeviceCleansName(t *testing.T) {
 func TestRenderDeviceNameAndStateStyles(t *testing.T) {
 	st := colored()
 	d := deviceAt("soundcore")
-	selected := renderDevice(d, true, 58, st)[0]
+	selected := renderDevice(d, true, 58, i18n.English, st)[0]
 	if !strings.Contains(selected, st.accent.Render("soundcore")) {
 		t.Errorf("selected name is not in accent: %q", selected)
 	}
-	plain := renderDevice(d, false, 58, st)[0]
+	plain := renderDevice(d, false, 58, i18n.English, st)[0]
 	if !strings.Contains(plain, st.text.Render("soundcore")) {
 		t.Errorf("unselected name is not in text: %q", plain)
 	}
@@ -250,7 +251,7 @@ func TestRenderVolumeMutedAboveHundredIsNotGradient(t *testing.T) {
 	d := deviceAt("soundcore")
 	d.Volume = intPtr(108)
 	d.Muted = boolPtr(true)
-	line := renderDevice(d, false, 58, st)[1]
+	line := renderDevice(d, false, 58, i18n.English, st)[1]
 	if strings.Contains(line, st.failure.Render("█")) {
 		t.Errorf("muted device at 108%% shows the failure color: %q", line)
 	}
