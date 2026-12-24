@@ -39,10 +39,10 @@ Cada task termina em um commit que inclui seus checkboxes marcados. Todos os arq
 
 **Produz:** `decodeDump(data []byte) ([]endpoint, error)`
 
-- [ ] Criar `testdata/pw-dump.json` a partir de uma resposta real reduzida, com endereços e nomes pessoais trocados. Incluir placa interna com entrada e saída, HDMI, microfone USB, saída virtual sem aparelho, portas de monitor e um fluxo de aplicativo.
-- [ ] Escrever `TestDecodeDumpRealResponse`: aplica `finishDevices` ao resultado e compara os seis dados de cada dispositivo. Monitores e fluxos ficam de fora (CA-001).
-- [ ] Escrever `TestDecodeDumpName`: nome do aparelho com acento; aparelho ausente, vazio ou `(null)` usa `node.description`; sem os dois, usa `node.name`.
-- [ ] Escrever `TestDecodeDumpVolume`, com `channelVolumes` e resultado:
+- [x] Criar `testdata/pw-dump.json` a partir de uma resposta real reduzida, com endereços e nomes pessoais trocados. Incluir placa interna com entrada e saída, HDMI, microfone USB, saída virtual sem aparelho, portas de monitor e um fluxo de aplicativo.
+- [x] Escrever `TestDecodeDumpRealResponse`: aplica `finishDevices` ao resultado e compara os seis dados de cada dispositivo. Monitores e fluxos ficam de fora (CA-001).
+- [x] Escrever `TestDecodeDumpName`: nome do aparelho com acento; aparelho ausente, vazio ou `(null)` usa `node.description`; sem os dois, usa `node.name`.
+- [x] Escrever `TestDecodeDumpVolume`, com `channelVolumes` e resultado:
 
 | Cenário | Canais | Volume |
 | --- | --- | --- |
@@ -53,8 +53,8 @@ Cada task termina em um commit que inclui seus checkboxes marcados. Todos os arq
 | Mudo mantém o volume | `[0.203532]`, `mute: true` | 59 |
 | Ausente, vazio, negativo ou texto | n/a, `[]`, `[-1]`, `"x"` | Desconhecido |
 
-- [ ] Escrever `TestDecodeDumpMuted`: `true`, `false`, e desconhecido para campo ausente ou texto.
-- [ ] Escrever `TestDecodeDumpDefault`, com uma saída e uma entrada na resposta:
+- [x] Escrever `TestDecodeDumpMuted`: `true`, `false`, e desconhecido para campo ausente ou texto.
+- [x] Escrever `TestDecodeDumpDefault`, com uma saída e uma entrada na resposta:
 
 | Metadados | Saída | Entrada |
 | --- | --- | --- |
@@ -65,13 +65,13 @@ Cada task termina em um commit que inclui seus checkboxes marcados. Todos os arq
 | Valor da saída ilegível | Desconhecido | `true` |
 | Sem o objeto `default` | Desconhecido | Desconhecido |
 
-- [ ] Escrever `TestDecodeDumpClasses`: cada `media.class` do plano gera as direções esperadas, e `Audio/Duplex` gera dois IDs diferentes.
-- [ ] Escrever `TestDecodeDumpInvalid`, verificando `ErrInvalidResponse` e lista `nil`: vazio, `null`, objeto no lugar da lista, JSON cortado, dispositivo sem `node.name` e `node.name` repetido na mesma direção.
-- [ ] Escrever `TestDecodeDumpIgnoresUnrelated`: `[]` devolve lista vazia sem erro, e um objeto de outro tipo com `info` em formato inesperado não afeta os demais.
-- [ ] Rodar `go test ./internal/audio` e confirmar a falha por `decodeDump` não existir.
-- [ ] Implementar `decodeDump`. Interpretar `info` só nos tipos usados, e os campos opcionais um a um, para que um valor ilegível não invalide a resposta.
-- [ ] Rodar `go test ./internal/audio` e confirmar que passa.
-- [ ] Commit: `feat: Interpreta dispositivos do PipeWire`
+- [x] Escrever `TestDecodeDumpClasses`: cada `media.class` do plano gera as direções esperadas, e `Audio/Duplex` gera dois IDs diferentes.
+- [x] Escrever `TestDecodeDumpInvalid`, verificando `ErrInvalidResponse` e lista `nil`: vazio, `null`, objeto no lugar da lista, JSON cortado, dispositivo sem `node.name` e `node.name` repetido na mesma direção.
+- [x] Escrever `TestDecodeDumpIgnoresUnrelated`: `[]` devolve lista vazia sem erro, e um objeto de outro tipo com `info` em formato inesperado não afeta os demais.
+- [x] Rodar `go test ./internal/audio` e confirmar a falha por `decodeDump` não existir.
+- [x] Implementar `decodeDump`. Interpretar `info` só nos tipos usados, e os campos opcionais um a um, para que um valor ilegível não invalide a resposta.
+- [x] Rodar `go test ./internal/audio` e confirmar que passa.
+- [x] Commit: `feat: Interpreta dispositivos do PipeWire`
 
 ## Task 3: execução e consulta
 
