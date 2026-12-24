@@ -4,7 +4,7 @@ Interface de terminal (TUI) leve para gerenciar dispositivos de entrada e saída
 
 ## Estado atual
 
-Versão inicial: o Knob abre em tela cheia, mostra o nome e o atalho de saída. A gestão de áudio ainda não foi implementada.
+Versão inicial: o Knob abre em tela cheia, mostra o nome e o atalho de saída. A camada de áudio já descobre os dispositivos de entrada e saída pelo PipeWire, mas a tela ainda não os mostra.
 
 - `q` ou `Ctrl+C` encerram o programa com código 0.
 - Uma falha da interface é mostrada em stderr com o prefixo `knob:` e encerra com código 1.
